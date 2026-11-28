@@ -1,5 +1,6 @@
 {
   "ep": "ai07",
+  "folder": "AI时事07-一家公司为什么离不开一个人",
   "badge": "",
   "series": "AI经济学",
   "photos": "ai07/photos",
@@ -742,15 +743,6 @@
           "text": "过度依赖某一个人",
           "at": 0,
           "delay": 127
-        },
-        {
-          "type": "t",
-          "text": "翻译一下：",
-          "at": 0,
-          "delay": 185,
-          "until": 0,
-          "untilDelay": 379,
-          "box": "tr"
         },
         {
           "type": "h",

@@ -63,11 +63,8 @@ def photo_regions(sec):
     return out
 
 
-def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    md, card, ep = args[:3]
-    force = "--force" in sys.argv
-    txt = open(md, encoding="utf-8").read()
+def scene_marks(txt, points):
+    """发布清单全文 + 讲稿卡要点 → ([(讲稿卡下标, 分场景表的一行)], {S 编号: 文字区域})。表有错就 sys.exit 说明哪一行错了"""
     sec = section(txt, "画面与素材清单")
     regions = photo_regions(sec)   # 每张图的文字区域
     # 只读「### 分场景」这一张表（后面还有出图清单表）
@@ -78,7 +75,6 @@ def main():
         sec = sec[:j.start()] if j else sec
     rows = table_rows(sec)
     if not rows: sys.exit("没找到分场景表格")
-    points = parse_card(card)
     order = {p["id"]: n for n, p in enumerate(points)}
 
     # 先过一遍起始要点：讲稿卡里有、按讲稿卡顺序、章节卡那行用 chapter
@@ -100,6 +96,17 @@ def main():
     for n, (k, _) in enumerate(marks):
         if points[k]["n"] == 0 and (n + 1 == len(marks) or marks[n + 1][0] != k + 1):
             sys.exit(f"章节卡 {points[k]['id']} 的下一行要从 {points[k]['chapter']}.1 开始（章节卡只占自己那 2 秒）")
+    return marks, regions
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    md, card, ep = args[:3]
+    force = "--force" in sys.argv
+    txt = open(md, encoding="utf-8").read()
+    points = parse_card(card)
+    marks, regions = scene_marks(txt, points)
+    folder = os.path.basename(os.path.dirname(os.path.abspath(md)))   # 选题文件夹名：check_ep / deliver 按它找讲稿卡和发布清单
 
     scenemap, names, scenes, photos = {}, {}, [], []
     for n, (k, r) in enumerate(marks):
@@ -162,18 +169,18 @@ def main():
     ms = re.search(r"<!--\s*SERIES\s+(.+?)\s*-->", txt)
     series_name = ms.group(1).strip() if ms else ("AI经济学" if is_ai else "100 个经济学原理")
     if force or not os.path.exists(pj):
-        spec = {"ep": ep, "badge": badge, "series": series_name, "photos": f"{ep}/photos", "chapterPhoto": photos[-1] if photos else "S01", "scenes": scenes}
+        spec = {"ep": ep, "folder": folder, "badge": badge, "series": series_name, "photos": f"{ep}/photos", "chapterPhoto": photos[-1] if photos else "S01", "scenes": scenes}
         if style: spec["style"] = style
         json.dump(spec, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         print(f"写入 {pj}（骨架，接下来手工调）")
     else:
-        if style:
-            spec = json.load(open(pj, encoding="utf-8"))
-            if spec.get("style") != style:
-                spec["style"] = style
-                json.dump(spec, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-                print(f"{pj} 已存在，只更新了 style（来自 STYLE_DNA）")
-            else: print(f"{pj} 已存在，未覆盖（--force 重写）")
+        spec = json.load(open(pj, encoding="utf-8"))
+        changed = []
+        if style and spec.get("style") != style: spec["style"] = style; changed.append("style（来自 STYLE_DNA）")
+        if spec.get("folder") != folder: spec["folder"] = folder; changed.append(f"folder = {folder}")
+        if changed:
+            json.dump(spec, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+            print(f"{pj} 已存在，只更新了 " + "、".join(changed))
         else: print(f"{pj} 已存在，未覆盖（--force 重写）")
     if style: print("本期视觉方案 style:", json.dumps(style, ensure_ascii=False))
     print(f"栏目：{series_name}" + (f"　期号 {badge}" if badge else ""))
@@ -190,4 +197,5 @@ def main():
         print(f"  {scenemap[points[k]['id']]:10s} {span:9s} {plain(points[k]['text'])[:28]}")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -14,9 +14,8 @@ render.py / render_seq.py 渲出镜层合成前自动调 ensure()：没有脸轨
 """
 import glob, json, os, subprocess, sys, time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from common import FPS, ROOT, comp_of
 MODEL = f"{ROOT}/assets/models/face_detection_yunet_2023mar.onnx"
-FPS = 30
 DET_W = 480       # 检测分辨率（宽）。正常半身机位脸约占画面宽 11%，480 宽时约 50 px，YuNet 的框和眼睛点都稳
 JUMP = 0.012      # 相邻两帧脸挪了画面宽的 1.2% 以上 = 跳剪换位。AI04 逐帧实测：说话晃动单帧最多 0.9%，换位的跳剪 1.2%–9.3%
 TOL_PX = 36       # 同一条里挪出 ±36 px（1080p）才重新对中：260 圆里约 14 px，看不出偏
@@ -25,11 +24,6 @@ MIN_HOLD = 60     # 一个取景至少停 2 秒
 PAN = 30          # 重新对中的平移 1 秒（慢进慢出在 aroll.tsx 里做）
 NOTE = "aroll_face.py 生成。keys = [帧, x, y]，x 脸框中心、y 两眼连线，都是 A-roll 画面的比例；相邻两个关键帧之间慢进慢出，帧号只差 1 的是跳剪处硬切"
 
-
-def comp_of(ep):
-    if ep.lower().startswith("ep"): return "Ep" + ep[2:].upper()
-    if ep.lower().startswith("ai"): return "Ai" + ep[2:]
-    return ep
 
 
 def track_path(ep):

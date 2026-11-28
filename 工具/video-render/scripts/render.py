@@ -13,18 +13,25 @@
   python scripts/render.py <epN> arollsheet         出镜层拼图 → out/<epN>-full-sheet.jpg
   python scripts/render.py <epN> arollclip <起帧> <止帧>   切换片段核对 → out/_check/<epN>-aroll-<起>-<止>.mp4
 合成 id 由期号推出：ep7 → Ep7Photo / Ep7PhotoCheck / Ep7Sheet；ai01 → Ai01Photo…
+渲之前先跑 scripts/check_ep.py：拼图、小样按时间轴的阶段查，全片（full / fullcheck / aroll）按录后标准查；有「拦」就停。--skip-check 跳过（只在排查问题时用）。
 """
 import os, re, subprocess, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from common import ROOT, comp_of, free_port
+skip_check = "--skip-check" in sys.argv
+sys.argv = [a for a in sys.argv if a != "--skip-check"]
 ep, mode = sys.argv[1], sys.argv[2]
 arg = sys.argv[3] if len(sys.argv) > 3 else None
-comp = ("Ep" + ep[2:].upper()) if ep.lower().startswith("ep") else ("Ai" + ep[2:]) if ep.lower().startswith("ai") else ep
+comp = comp_of(ep)
 os.makedirs(f"{ROOT}/out/_check", exist_ok=True)
 base = ["npx", "remotion"]
 if mode in ("arollcheck", "arollsheet", "arollclip"):   # 出镜层合成先确认脸轨（aroll 走 render_seq.py，在那边查）
     import aroll_face
     aroll_face.ensure(ep)
+if not skip_check and mode in ("sheet", "check", "full", "fullcheck", "aroll", "arollcheck", "arollsheet"):
+    import check_ep
+    if not check_ep.gate(ep, "final" if mode in ("full", "fullcheck", "aroll") else None):
+        sys.exit("检查有「拦」，改完再渲（python scripts/check_ep.py %s 看全部）" % ep)
 if mode == "sheet":
     cmd = base + ["still", "src/index.ts", f"{comp}Sheet", f"out/{ep}-sheet.jpg", "--frame=0", "--jpeg-quality=85"]
 elif mode == "still":
@@ -49,7 +56,6 @@ elif mode == "arollclip":
 else:
     sys.exit(__doc__)
 if cmd[:2] == base:
-    from render_seq import free_port   # Windows 常把 Remotion 默认的 3000–3100 端口整段保留，换一个空闲的
-    cmd.append(f"--port={free_port()}")
+    cmd.append(f"--port={free_port()}")   # Windows 常把 Remotion 默认的 3000–3100 端口整段保留，换一个空闲的
 print(" ".join(cmd))
 sys.exit(subprocess.call(cmd, cwd=ROOT, shell=(os.name == "nt")))

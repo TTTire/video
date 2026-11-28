@@ -15,7 +15,9 @@ python3 scripts/make_timeline.py "<讲稿卡.md>" epN [--cpm 200]               
 python3 scripts/make_timeline.py "<讲稿卡.md>" epN --starts src/epN/starts.json --srt "<粗剪.srt>"   # 录后：按要点起点表
 python3 scripts/aroll_face.py epN                                                      # 出镜层跟脸 → src/epN/aroll-face.json（渲出镜层合成时缺了会自动跑；要 pip install opencv-python-headless）
 python3 scripts/aroll_cues.py epN                                                      # 出镜表，列名「要点」
+python3 scripts/check_ep.py epN                                                        # 渲之前查一遍：拦 / 提醒（render.py 渲拼图、小样、全片前自动跑，有拦就停）
 python3 scripts/render.py epN sheet | check 40 | full | fullcheck                     # 拼图 / 40 秒小样 / 全片 / 全片带字幕
+python3 -m pytest tests/                                                               # 检查脚本回归：AI07 拦 0，种进去的 6 类问题都要拦下
 ```
 
 全片（`full` / `fullcheck`）走分段渲染 `scripts/render_seq.py`：并行出图片序列 → 查花屏兜底 → 编码 → 合音频，可断点续渲（改过代码加 `--fresh`）。浏览器用 Remotion 自带的 chrome-headless-shell，不要用本机 Chrome（会随机出花屏帧）。测试记录见 `docs/渲染方式测试-2026-10-28.md`；`python scripts/glitch_check.py <成片.mp4>` 可单独查花屏。

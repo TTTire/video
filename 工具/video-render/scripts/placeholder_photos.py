@@ -1,6 +1,6 @@
 """图还没到之前，给每个编号生成一张占位图（深色渐变 + 大编号），先渲拼图看版式。
 用法：python scripts/placeholder_photos.py <期号如 ep7> [编号...]   不给编号时读 photo.json 里用到的全部编号
-已存在的真图不会被覆盖。
+已存在的真图不会被覆盖。占位图在 JPEG 注释里写了 placeholder，check_ep.py 靠它认出还没换真图的编号。
 """
 import json, os, re, sys
 from PIL import Image, ImageDraw
@@ -25,5 +25,5 @@ for i, c in enumerate(codes):
     d.ellipse([1150, 250, 1750, 850], fill=(70 + hue % 30, 55, 45))
     d.text((1300, 480), c, fill=(230, 215, 200), font_size=160)
     d.text((40, 1020), f"占位图 {c}", fill=(160, 150, 140), font_size=36)
-    im.save(path, quality=80)
+    im.save(path, quality=80, comment=b"placeholder")
     print(f"  占位 {c}.jpg")

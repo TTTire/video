@@ -25,30 +25,12 @@
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FPS = 30
+from common import FPS, ROOT, comp_of, free_port
 JPEG_MB = 0.4  # 每帧 jpeg 约 0.37 MB
-
-
-def comp_of(ep):
-    if ep.lower().startswith("ep"):
-        return "Ep" + ep[2:].upper()
-    if ep.lower().startswith("ai"):
-        return "Ai" + ep[2:]
-    return ep
 
 
 def log(msg):
     print(time.strftime("[%H:%M:%S] ") + msg, flush=True)
-
-
-def free_port():
-    """给 Remotion 的本地服务要一个空闲端口。它默认只在 3000–3100 里找；Windows 开了 Hyper-V / WSL 时这一段常被系统整段保留，
-    渲染就报 No available ports found。并行的几个进程各要各的。"""
-    import socket
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 def run(cmd, timeout=None):

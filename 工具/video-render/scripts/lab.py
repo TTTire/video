@@ -6,11 +6,9 @@
 """
 import os, subprocess, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from common import ROOT, free_port   # free_port：Windows 常把 Remotion 默认的 3000–3100 端口整段保留
 OUT = os.path.join(ROOT, 'out', 'stylelab')
 os.makedirs(OUT, exist_ok=True)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from render_seq import free_port   # Windows 常把 Remotion 默认的 3000–3100 端口整段保留
 
 NAMES = {
     0: '字号刻度', 1: 'card-solid', 2: 'card-paper', 3: 'card-notch',
