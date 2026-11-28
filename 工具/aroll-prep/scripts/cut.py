@@ -1,9 +1,10 @@
 """按剪切清单剪成片：边界吸附到音频最安静处、再对齐到整帧，一条 ffmpeg filter_complex 输出；可选把字幕重定时。
 
 用法: python scripts/cut.py <同步后视频> <剪切清单.md> [--words words.json] [--out 成片路径]
-      [--height 1080] [--fps 30] [--snap 0.3] [--margin 0.08] [--encoder auto|h264_nvenc|libx264]
+      [--height 1080] [--fps 30] [--snap 0.3] [--margin 0.08] [--encoder auto|h264_nvenc|h264_videotoolbox|libx264]
+（Mac 上用 python3。--encoder auto：Windows 试 h264_nvenc、Mac 试 h264_videotoolbox，试编不成就 libx264。）
 
-剪完把清单头部的状态行改成 `状态: 已执行（成片 mm:ss.sss）`。
+剪完把清单头部的状态行改成 `状态: 已执行（成片 mm:ss.sss）`。剪辑映射.json 里的路径都相对它自己所在的文件夹（换机器也认）。
 """
 from __future__ import annotations
 
@@ -15,14 +16,15 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import (cutlist_cells, ensure_venv, ffmpeg_bin, ffprobe_json, fmt_srt_time, fmt_time, h264_args,  # noqa: E402
-                     load_json, media_duration, parse_time, pick_h264_encoder, read_audio, run, set_status,
-                     write_json, write_text)
+from _common import (ENCODERS, cutlist_cells, ensure_venv, ffmpeg_bin, ffprobe_json, fmt_srt_time, fmt_time,  # noqa: E402
+                     h264_args, load_json, media_duration, parse_time, pick_h264_encoder, read_audio, rel_path, run,
+                     set_status, write_json, write_text)
 
 ensure_venv()
 import numpy as np  # noqa: E402
 
 DELETE_WORDS = {"删", "删除", "剪", "cut", "x", "✓"}
+EXACT_TYPES = {"审看"}   # edit_cuts.py 按用户的话、对着音频量好的范围：不吸附，只对齐到整帧
 MERGE_GAP = 0.25
 FRAME = 0.02  # RMS 帧长（秒）
 
@@ -101,13 +103,16 @@ def on_frame(t: float, lo: float, hi: float, fps: int) -> float:
 def plan_cuts(rows: list[dict], db: np.ndarray, duration: float, radius: float, margin: float,
               fps: int) -> list[dict]:
     """删除段：吸附到安静区，再对齐到整帧（离话音 ≥ margin 的范围里取最近的整帧），相距 < MERGE_GAP 的合并。
-    片头（≤ 0.05s）对齐到 0，片尾（离结尾 ≤ 0.05s）对齐到源结尾。"""
+    片头（≤ 0.05s）对齐到 0，片尾（离结尾 ≤ 0.05s）对齐到源结尾。「审看」行不吸附，只取最近的整帧。"""
     cuts = []
     for r in rows:
         if not r["delete"]:
             continue
-        a = on_frame(*snap_start(r["start"], db, radius, margin), fps)
-        b = on_frame(*snap_end(r["end"], db, radius, margin), fps)
+        if r["type"] in EXACT_TYPES:
+            a, b = round(r["start"] * fps) / fps, round(r["end"] * fps) / fps
+        else:
+            a = on_frame(*snap_start(r["start"], db, radius, margin), fps)
+            b = on_frame(*snap_end(r["end"], db, radius, margin), fps)
         if r["start"] <= 0.05:
             a = 0.0
         if r["end"] >= duration - 0.05:
@@ -169,6 +174,34 @@ def remap(t: float, keeps: list[dict]) -> float | None:
     return None
 
 
+UNSURE_RE = re.compile(r"^(- U\d+ )([\d:.]+)（(.*?)(?:，粗剪 [^）]*)?）：")
+
+
+def mark_unsure(md: str, cuts: list[dict], keeps: list[dict]) -> tuple[str, int]:
+    """剪切清单「## 拿不准」一节每条注上它在粗剪上的位置（清单里的时间是同步素材的，问用户要说粗剪上的）→ (新清单, 注了几条)。
+    这条的行剪掉了（或时间落在剪掉的段里）写「粗剪 mm:ss.s 处剪掉了」，没剪写「粗剪 mm:ss.s」；重剪再跑会换成新位置。"""
+    head, sep, tail = md.partition("\n## 拿不准\n")
+    if not sep:
+        return md, 0
+    n = 0
+
+    def at(m: re.Match) -> str:
+        nonlocal n
+        t = parse_time(m.group(2))
+        row = re.match(r"第 (\d+) 行", m.group(3))
+        cut = next((c for c in cuts if (row and int(row.group(1)) in c["n"]) or c["start"] - 1e-3 <= t < c["end"] - 1e-3), None)
+        if cut:
+            pos = next((k["dst_end"] for k in keeps if abs(k["src_end"] - cut["start"]) < 1e-3), 0.0)
+            where = f"粗剪 {fmt_time(pos, 1)} 处剪掉了"
+        else:
+            pos = remap(t, keeps)
+            where = f"粗剪 {fmt_time(pos, 1)}" if pos is not None else "粗剪里没有"
+        n += 1
+        return f"{m.group(1)}{m.group(2)}（{m.group(3)}，{where}）："
+
+    return head + sep + "\n".join(UNSURE_RE.sub(at, line, count=1) for line in tail.split("\n")), n
+
+
 def retime_words(data: dict, keeps: list[dict]) -> dict:
     segs = []
     for s in data["segments"]:
@@ -227,7 +260,7 @@ def write_srt(cues: list[dict], path: Path) -> None:
         if i < len(cues) and end > cues[i]["start"]:
             end = max(cues[i]["start"] - 0.001, s["start"] + 0.1)
         lines += [str(i), f"{fmt_srt_time(s['start'])} --> {fmt_srt_time(end)}", s["text"], ""]
-    path.write_text("\n".join(lines), encoding="utf-8")
+    write_text(path, "\n".join(lines), newline="\r\n")  # srt 按惯例用 CRLF，两台机器写出来一样
 
 
 # ---------------------------------------------------------------- 主流程
@@ -249,7 +282,7 @@ def main() -> None:
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--snap", type=float, default=0.3, help="边界吸附搜索半径秒（默认 0.3）")
     ap.add_argument("--margin", type=float, default=0.08, help="吸附后各留多少秒余量（默认 0.08）")
-    ap.add_argument("--encoder", default="auto", choices=["auto", "h264_nvenc", "libx264"])
+    ap.add_argument("--encoder", default="auto", choices=["auto", *ENCODERS])
     args = ap.parse_args()
 
     video = args.video.resolve()
@@ -276,21 +309,37 @@ def main() -> None:
 
     enc = pick_h264_encoder() if args.encoder == "auto" else args.encoder
     t0 = time.time()
-    render(video, keeps, out, args.height, args.fps, enc)
-    print(f"[cut] 编码 {enc}，{time.time() - t0:.1f}s → {out}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(out.stem + ".tmp" + out.suffix)   # 先编到临时文件：帧数对了才换掉旧粗剪（旧的可能正开在播放器里）
+    render(video, keeps, tmp, args.height, args.fps, enc)
+    print(f"[cut] 编码 {enc}，{time.time() - t0:.1f}s → {tmp.name}")
+    got = int(next((s for s in ffprobe_json(tmp)["streams"] if s.get("codec_type") == "video"), {}).get("nb_frames", -1))
+    if got != frames:   # 帧数不对，起点表、字幕、出镜层全都对不上；剪辑映射和清单状态都不写
+        tmp.unlink(missing_ok=True)
+        sys.exit(f"[cut] 成片 {got} 帧，应为 {frames}：剪辑映射没写。重跑一遍；还不对就加 --encoder libx264")
+    try:
+        tmp.replace(out)
+    except PermissionError:
+        sys.exit(f"[cut] {out.name} 被别的程序开着（播放器、剪映），换不了：关掉再重跑同一条命令（剪好的在 {tmp.name}，剪辑映射还没改）")
+    print(f"[cut] → {out}")
 
-    write_json(out.parent / "剪辑映射.json", {
-        "source": str(video), "output": str(out), "source_duration": duration, "output_duration": new_dur,
-        "fps": args.fps, "output_frames": frames, "cutlist": str(args.cutlist.resolve()), "words": str(args.words.resolve()) if args.words else None,
+    base = out.parent  # 剪辑映射.json 所在文件夹；路径都相对它记，Windows / Mac 换着用都认
+    write_json(base / "剪辑映射.json", {
+        "source": rel_path(video, base), "output": rel_path(out, base), "source_duration": duration,
+        "output_duration": new_dur, "fps": args.fps, "output_frames": frames,
+        "cutlist": rel_path(args.cutlist.resolve(), base),
+        "words": rel_path(args.words.resolve(), base) if args.words else None,
         "params": {"snap": args.snap, "margin": args.margin, "height": args.height},   # 重剪（video-render 的 recut.py）照这几个参数剪，剪点才不会整体挪
         "cuts": cuts, "keeps": keeps})
     status = f"已执行（成片 {fmt_time(new_dur)}）"
-    write_text(args.cutlist, set_status(args.cutlist.read_text(encoding="utf-8"), status))
-    print(f"[cut] 清单状态 → {status}")
+    md, marked = mark_unsure(set_status(args.cutlist.read_text(encoding="utf-8"), status), cuts, keeps)
+    write_text(args.cutlist, md)
+    print(f"[cut] 清单状态 → {status}" + (f"；拿不准 {marked} 条注上了粗剪上的位置" if marked else ""))
     if args.words:
         data = load_json(args.words)
         retimed = retime_words(data, keeps)
-        retimed["media"] = str(out)
+        retimed["media"] = rel_path(out, out.parent)
+        retimed["retimed_from"] = rel_path(video, out.parent)
         retimed["duration"] = round(new_dur, 3)
         write_json(out.with_name(out.stem + ".words.json"), retimed)
         cues = cues_from_segments(retimed["segments"])

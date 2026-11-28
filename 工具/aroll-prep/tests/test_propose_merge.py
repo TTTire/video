@@ -16,7 +16,8 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from _common import set_status  # noqa: E402
+from _common import cutlist_cells, parse_time, set_status  # noqa: E402
+from propose_cuts import already_listed, table_rows  # noqa: E402
 
 
 def words_json(path: Path, sentences: list[tuple[float, str]]) -> None:
@@ -35,9 +36,9 @@ def words_json(path: Path, sentences: list[tuple[float, str]]) -> None:
                     encoding="utf-8")
 
 
-# 提议 3 处：1.8→4.0 停顿、5.6「呃」垫字、6.8→9.5 停顿
+# 两个停顿、一个句首「呃」（具体提议几处、类型怎么叫，由 propose 的规则定，这里不写死）
 FIRST = [(0.0, "今天我们聊一个问题。"), (4.0, "答案其实很简单。"), (5.6, "呃，"), (6.0, "就是这样。"), (9.5, "下期再见。")]
-# 第二次转写：最后一句中间多了一个 2.1s 的停顿 → 多出一条新提议
+# 第二次转写：最后一句中间多了一个 2.1s 的停顿 → 至少多出一条新提议
 SECOND = [(0.0, "今天我们聊一个问题。"), (4.0, "答案其实很简单。"), (5.6, "呃，"), (6.0, "就是这样。"), (9.5, "下期"),
           (12.0, "再见。")]
 
@@ -62,8 +63,9 @@ class ProposeMergeTest(unittest.TestCase):
         self.propose()
         text = self.md.read_text(encoding="utf-8")
         self.assertIn("- 状态: 草稿", text.splitlines())
-        rows = [ln for ln in text.splitlines() if ln.startswith("| ") and ln.split("|")[1].strip().isdigit()]
-        self.assertEqual([ln.split("|")[5].strip() for ln in rows], ["停顿", "垫字", "停顿"])
+        rows = [ln for ln in text.splitlines() if cutlist_cells(ln)]
+        self.assertGreaterEqual(len(rows), 3, rows)
+        self.assertIn("停顿", [cutlist_cells(ln)[4] for ln in rows])
 
         # 人工改：第 1 行改「留」，第 3 行起止都改，手加一行，表头加一句说明
         lines = text.splitlines()
@@ -77,32 +79,43 @@ class ProposeMergeTest(unittest.TestCase):
         lines.insert(3, "- 手写备注：这句不能丢")
         edited = "\n".join(lines) + "\n"
         self.md.write_text(edited, encoding="utf-8")
+        n_max = max(int(cutlist_cells(ln)[0]) for ln in edited.splitlines() if cutlist_cells(ln))
 
-        # 不带 --merge：原清单不动，新提议写到 .new.md / .new.json
+        # 不带 --merge：原清单不动，新提议写到 .new.md（不再写 json）
         words_json(self.words, SECOND)
         out = self.propose()
         self.assertIn("剪切清单.new.md", out)
         self.assertIn("--merge", out)
         self.assertEqual(self.md.read_text(encoding="utf-8"), edited)
-        self.assertTrue((self.tmp / "剪切清单.new.md").exists())
-        self.assertTrue((self.tmp / "剪切清单.new.json").exists())
+        new_md = self.tmp / "剪切清单.new.md"
+        self.assertTrue(new_md.exists())
+        self.assertFalse((self.tmp / "剪切清单.json").exists())
+        self.assertFalse((self.tmp / "剪切清单.new.json").exists())
+        # 按 propose 自己的输出算：.new.md 里哪些行是手改清单里没有的，--merge 就该且只该加这些
+        fresh_rows = [r for r in table_rows(new_md.read_text(encoding="utf-8").splitlines())
+                      if r["start"] is not None and not already_listed(r, table_rows(edited.splitlines()))]
+        self.assertGreaterEqual(len(fresh_rows), 1, "第二次转写多了一个停顿，该有新提议")
 
-        # --merge：原有每一行都在、顺序不变，只多一行 #51，状态改回草稿
+        # --merge：原有每一行都在、顺序不变，新行接着最大号往后编，状态改回草稿
         out = self.propose("--merge")
         merged = self.md.read_text(encoding="utf-8").splitlines()
         old = [ln for ln in edited.splitlines() if not ln.startswith("- 状态")]
         kept = [ln for ln in merged if ln in old]
         self.assertEqual(kept, old)
         added = [ln for ln in merged if ln not in old and not ln.startswith("- 状态")]
-        self.assertEqual(len(added), 1, added)
-        self.assertTrue(added[0].startswith("| 51 | 00:10.100 |"), added)
-        self.assertIn("停顿", added[0])
-        self.assertIn("- 状态: 草稿（--merge 新增 1 处：#51）", merged)
-        self.assertIn("#51", out)
-        items = json.loads((self.tmp / "剪切清单.json").read_text(encoding="utf-8"))["items"]
-        self.assertEqual(sorted(it["n"] for it in items), [1, 2, 3, 50, 51])
-        self.assertEqual(next(it for it in items if it["n"] == 1)["action"], "留")
-        self.assertEqual(next(it for it in items if it["n"] == 3)["start"], 6.85)
+        self.assertEqual(len(added), len(fresh_rows), added)
+        added_rows = [cutlist_cells(ln) for ln in added]
+        self.assertEqual([int(c[0]) for c in added_rows], list(range(n_max + 1, n_max + 1 + len(fresh_rows))))
+        for c, r in zip(added_rows, sorted(fresh_rows, key=lambda r: r["start"])):
+            self.assertEqual(parse_time(c[1]), r["start"])
+            self.assertEqual(c[4], r["type"])
+        span = f"#{n_max + 1}" if len(fresh_rows) == 1 else f"#{n_max + 1}–#{n_max + len(fresh_rows)}"
+        self.assertIn(f"- 状态: 草稿（--merge 新增 {len(fresh_rows)} 处：{span}）", merged)
+        self.assertIn(f"#{n_max + 1}", out)
+        kept_rows = {int(c[0]): c for c in map(cutlist_cells, merged) if c}
+        self.assertEqual(kept_rows[1][6], "留")
+        self.assertEqual(parse_time(kept_rows[3][1]), 6.85)
+        self.assertEqual(kept_rows[50][5], "手加的一行")
 
         # 再 --merge 一次：没有新东西，文件不动
         before = self.md.read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 """P0-12：多段相机 + 多条录音笔自动配对、拿不准就停、逐窗核对抓录音笔丢样。
 
-用法: .venv/Scripts/python.exe -m unittest tests.test_sync_pairing -v   （在 工具/aroll-prep 下）
+用法: .venv/Scripts/python.exe -m unittest tests.test_sync_pairing -v   （Mac 上 .venv/bin/python；在 工具/aroll-prep 下）
 素材全用 numpy 现造（8kHz「音节」噪声块），不读文件。
 """
 from __future__ import annotations

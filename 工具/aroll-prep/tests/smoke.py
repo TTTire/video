@@ -1,8 +1,8 @@
 """aroll-prep 冒烟测试：现造测试素材 → 跑 sync / transcribe / propose_cuts / cut → 核对关键数字 → 删临时文件。
 
-用法: python tests/smoke.py [--keep] [--skip-asr]
+用法: python tests/smoke.py [--keep] [--skip-asr]          （Mac 上用 python3）
 依赖: ffmpeg（对齐用的「口播」全用 ffmpeg 现造：粉噪按音节开关、句间停顿）、
-      Windows SAPI 中文语音（转写链路用，没有就跳过）。不用 video-render 的任何产物。
+      中文合成语音（转写链路用：Windows 用 SAPI，Mac 用 say；没有就跳过）。不用 video-render 的任何产物。
 有一项对不上就列出来并以退出码 1 结束。
 """
 from __future__ import annotations
@@ -21,6 +21,21 @@ SCRIPTS = ROOT / "scripts"
 TMP = ROOT / "tests" / "_tmp"
 PY = sys.executable
 ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+sys.path.insert(0, str(SCRIPTS))
+from _common import cutlist_cells  # noqa: E402
+
+# 转写链路的合成口播：(句子, 句后停顿 ms)。一句读两遍、中间 3s 静音、一处句首「呃」
+SPEECH = [
+    ("大家好，今天我们聊一个很多人都遇到过的问题：为什么海底捞涨价之后，还要专门出来道歉。", 600),
+    ("答案藏在一个经济学概念里，叫做需求价格弹性。", 900),
+    ("答案藏在一个经济学概念里，叫做需求价格弹性。", 3000),
+    ("呃，", 250),
+    ("简单说，弹性就是价格变动一点，销量会跟着变多少。", 500),
+    ("如果一涨价顾客就跑光，那就是弹性大；如果涨了价大家还是照样来，那就是弹性小。", 500),
+    ("火锅这个品类，替代品太多了，隔壁就是另一家火锅店，所以它的弹性天然就大。", 500),
+    ("这就解释了为什么海底捞涨价六个点，就被骂上了热搜。", 500),
+    ("下期我们再聊，为什么有些东西越涨价越多人买。", 0),
+]
 
 TTS_PS1 = r'''
 Add-Type -AssemblyName System.Speech
@@ -30,20 +45,48 @@ if (-not $v) { Write-Output "NO_ZH_VOICE"; exit 0 }
 $s.SelectVoice($v.VoiceInfo.Name)
 $s.SetOutputToWaveFile("%OUT%")
 $s.SpeakSsml(@"
-<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-CN">
-大家好，今天我们聊一个很多人都遇到过的问题：为什么海底捞涨价之后，还要专门出来道歉。<break time="600ms"/>
-答案藏在一个经济学概念里，叫做需求价格弹性。<break time="900ms"/>
-答案藏在一个经济学概念里，叫做需求价格弹性。<break time="3000ms"/>
-呃，<break time="250ms"/>简单说，弹性就是价格变动一点，销量会跟着变多少。<break time="500ms"/>
-如果一涨价顾客就跑光，那就是弹性大；如果涨了价大家还是照样来，那就是弹性小。<break time="500ms"/>
-火锅这个品类，替代品太多了，隔壁就是另一家火锅店，所以它的弹性天然就大。<break time="500ms"/>
-这就解释了为什么海底捞涨价六个点，就被骂上了热搜。<break time="500ms"/>
-下期我们再聊，为什么有些东西越涨价越多人买。
-</speak>
+%SSML%
 "@)
 $s.Dispose()
 Write-Output $v.VoiceInfo.Name
 '''
+
+
+def ssml() -> str:
+    """Windows SAPI 用的 SSML。"""
+    body = "\n".join(t + (f'<break time="{ms}ms"/>' if ms else "") for t, ms in SPEECH)
+    return f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-CN">\n{body}\n</speak>'
+
+
+def say_text() -> str:
+    """macOS say 用的文本：停顿写成 [[slnc 毫秒]]。"""
+    return "".join(t + (f"[[slnc {ms}]]" if ms else "") for t, ms in SPEECH)
+
+
+def mac_zh_voice(listing: str) -> str | None:
+    """从 `say -v ?` 的输出里挑普通话（zh_CN）声音，有婷婷（Tingting / Ting-Ting）就用她。"""
+    voices = [m.group(1).strip() for m in re.finditer(r"^(.+?)\s+zh_CN\s", listing, re.M)]
+    return next((v for v in voices if v.replace("-", "").lower().startswith("tingting")), voices[0] if voices else None)
+
+
+def tts(base: Path) -> tuple[str, Path] | None:
+    """合成转写链路的口播，返回 (声音名, 音频文件)；这台机器没有中文语音就返回 None。
+    Windows 用 SAPI（PowerShell，出 wav），Mac 用 say（出 aiff，后面 ffmpeg 照读）。"""
+    if sys.platform == "win32":
+        wav, ps1 = base.with_suffix(".wav"), base.with_suffix(".ps1")
+        script = TTS_PS1.replace("%OUT%", str(wav)).replace("%SSML%", ssml())
+        ps1.write_bytes(b"\xef\xbb\xbf" + script.encode("utf-8"))  # 带 BOM 否则 PS5 按 ANSI 读
+        voice = sh("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, capture=True).strip()
+        return (voice, wav) if "NO_ZH_VOICE" not in voice and wav.exists() else None
+    if sys.platform == "darwin":
+        voice = mac_zh_voice(sh("say", "-v", "?", capture=True))
+        if not voice:
+            return None
+        aiff = base.with_suffix(".aiff")
+        sh("say", "-v", voice, "-o", aiff, say_text())
+        return (voice, aiff) if aiff.exists() else None
+    return None
+
 
 # 音节约 4Hz、长短不一；句间停顿 0.5–3s
 SPEECH_ENV = ("gt(sin(2*PI*4.1*t+3*sin(2*PI*0.53*t)),-0.2)"
@@ -101,8 +144,8 @@ def report(out_dir: Path) -> list[dict]:
     return json.loads((out_dir / "同步报告.json").read_text(encoding="utf-8"))["segments"]
 
 
-def sync_case(name: str, drift_af: str | None) -> dict:
-    """一段相机 + 一条录音笔（录音笔先开机 2.345s）。"""
+def sync_case(name: str, drift_af: str | None, package: bool = False) -> dict:
+    """一段相机 + 一条录音笔（录音笔先开机 2.345s）。package=True 时给 sync.py 的是选题文件夹（自动用 原片/）。"""
     d = TMP / name / "原片"
     d.mkdir(parents=True, exist_ok=True)
     talk = TMP / name / "talk.wav"
@@ -114,7 +157,7 @@ def sync_case(name: str, drift_af: str | None) -> dict:
         (d / "recorder0.wav").unlink()
     else:
         (d / "recorder0.wav").rename(d / "recorder.wav")
-    sh(PY, SCRIPTS / "sync.py", d, "--concat")
+    sh(PY, SCRIPTS / "sync.py", TMP / name if package else d, "--concat")
     rep = report(TMP / name / "同步")[0]
     return {"offset": rep["offset"], "ppm": rep["ppm"], "acc_ms": rep["acc_ms"], "corrected": rep["corrected"],
             "conf": rep["conf"], "loudnorm": rep["loudnorm"], "scan": rep["scan"]}
@@ -163,13 +206,11 @@ def multi_case() -> None:
 def asr_case() -> dict | None:
     d = TMP / "asr" / "原片"
     d.mkdir(parents=True, exist_ok=True)
-    wav = TMP / "asr" / "tts.wav"
-    ps1 = TMP / "asr" / "tts.ps1"
-    ps1.write_bytes(b"\xef\xbb\xbf" + TTS_PS1.replace("%OUT%", str(wav)).encode("utf-8"))  # 带 BOM 否则 PS5 按 ANSI 读
-    voice = sh("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, capture=True).strip()
-    if "NO_ZH_VOICE" in voice or not wav.exists():
-        print("[smoke] 没有中文 SAPI 语音，跳过转写链路")
+    got = tts(TMP / "asr" / "tts")
+    if got is None:
+        print("[smoke] 这台机器没有中文合成语音（Windows SAPI / Mac say），跳过转写链路")
         return None
+    voice, wav = got
     ff("-f", "lavfi", "-i", "color=c=0x202830:s=1920x1080:r=30", "-i", wav, "-filter_complex",
        "[1:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=120,lowpass=f=5000,volume=-8dB[a]",
        "-map", "0:v", "-map", "[a]", "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
@@ -183,7 +224,7 @@ def asr_case() -> dict | None:
     words = out / "talk01-同步.words.json"
     prop_log = sh(PY, SCRIPTS / "propose_cuts.py", words, capture=True)
     print(prop_log, end="")
-    items = json.loads((out / "剪切清单.json").read_text(encoding="utf-8"))["items"]
+    rows = [cells for cells in map(cutlist_cells, (out / "剪切清单.md").read_text(encoding="utf-8").splitlines()) if cells]
     cut_log = sh(PY, SCRIPTS / "cut.py", synced, out / "剪切清单.md", "--words", words, capture=True)
     print(cut_log, end="")
     final = out / "talk01-同步-成片.mp4"
@@ -196,7 +237,7 @@ def asr_case() -> dict | None:
     check(mono, "转写链路：srt 不单调或超出成片时长")
     check("- 状态: 已执行" in (out / "剪切清单.md").read_text(encoding="utf-8"), "转写链路：剪完清单状态没改成已执行")
     return {"voice": voice, "transcript": (out / "talk01-同步.转写.txt").read_text(encoding="utf-8"),
-            "types": sorted({it["type"] for it in items}), "items": len(items),
+            "types": sorted({cells[4] for cells in rows}), "items": len(rows),
             "src_dur": src_dur, "dst_dur": dst_dur, "cues": len(cues), "srt_monotonic": mono,
             "asr_log": asr_log}
 
@@ -210,7 +251,7 @@ def main() -> None:
         shutil.rmtree(TMP)
     TMP.mkdir(parents=True)
     try:
-        r1 = sync_case("sync1", None)
+        r1 = sync_case("sync1", None, package=True)  # 给选题文件夹：自动用它下面的 原片/
         print(f"[smoke] 对齐（无钟漂）: 偏移 {r1['offset']:.3f}s（期望 2.345）置信度 {r1['conf']:.2f}"
               f" 逐窗残差 {r1['scan']['lo_ms']:+.2f} ~ {r1['scan']['hi_ms']:+.2f}ms")
         check(abs(r1["offset"] - 2.345) < 0.005, f"无钟漂偏移 {r1['offset']:.4f}，期望 2.345")

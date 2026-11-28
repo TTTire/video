@@ -1,7 +1,7 @@
 """P0-11：剪点对齐到整帧（离话音的余量尽量保住），剪辑映射的成片时间都是 1/fps 的整数倍，成片每一帧都来自对的源帧；
 剪完清单状态行改成「已执行」。
 
-用法: .venv/Scripts/python.exe -m unittest tests.test_cut_frames -v   （在 工具/aroll-prep 下）
+用法: .venv/Scripts/python.exe -m unittest tests.test_cut_frames -v   （Mac 上 .venv/bin/python；在 工具/aroll-prep 下）
 端到端那条用 ffmpeg 现造 6 秒小视频（每帧亮度编码帧号），libx264 编码，几秒跑完。
 """
 from __future__ import annotations

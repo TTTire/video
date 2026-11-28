@@ -1,8 +1,9 @@
 """把录音笔音频对齐到相机视频：互相关找偏移 + 钟漂，换音轨、响度归一，输出同步片段与报告。
 
-用法: python scripts/sync.py <原片文件夹> [--out 输出目录] [--concat] [--dry-run]
+用法: python scripts/sync.py <选题文件夹 或 原片文件夹> [--out 输出目录] [--concat] [--dry-run]
       [--pair 相机=录音笔 ...] [--recorder 指定录音笔文件] [--allow-jumps]
       [--win 60] [--drift-threshold-ms 20] [--no-loudnorm]
+（Mac 上用 python3。）给选题文件夹就用它下面的 原片/；输出默认在原片文件夹旁边的 同步/（= <选题>/同步/）。
 
 多段相机 + 多条录音笔时自动配对：每段相机对每条录音笔做全长互相关，取最像的一条；最像的也拿不准
 （主/次峰 < 2）或者第二像的也差不多像，就停下列出候选，用 --pair 手动指定。配好后逐窗核对偏移，
@@ -21,7 +22,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import (AUDIO_EXT, VIDEO_EXT, ensure_venv, ffmpeg_bin, ffprobe_json, fmt_time, h264_args,  # noqa: E402
-                     media_duration, pick_h264_encoder, read_audio, run, stream_kinds, video_params, write_json)
+                     media_duration, pick_h264_encoder, python_cmd, read_audio, rel_path, run, stream_kinds,
+                     video_params, write_json, write_text)
 
 ensure_venv()
 import numpy as np  # noqa: E402
@@ -383,6 +385,22 @@ def concat_all(files: list[Path], out: Path) -> str:
 
 
 # ---------------------------------------------------------------- 主流程
+FOOTAGE = "原片"                             # 选题文件夹里放相机视频和录音笔的子文件夹（AGENTS.md）
+OLD_FOOTAGE = ("粗剪素材", "未剪辑", "粗剪")   # 以前几期用过的名字
+
+
+def footage_dir(folder: Path) -> Path:
+    """给的是选题文件夹（下面有 原片/）就用 原片/；否则就当它本身是原片文件夹。选题文件夹（有 *-讲稿卡.md /
+    *-发布清单.md）却没有 原片/ 时停下，不往顶层找：那里的成片、粗剪 mp4 也是有画面有声音的，会被当成相机段。"""
+    if (folder / FOOTAGE).is_dir():
+        return folder / FOOTAGE
+    if any(folder.glob("*-讲稿卡.md")) or any(folder.glob("*-发布清单.md")):
+        old = [n for n in OLD_FOOTAGE if (folder / n).is_dir()]
+        hint = f"；以前几期放在 {old[0]}/ 的，直接给它：{python_cmd()} scripts/sync.py \"{folder / old[0]}\"" if old else ""
+        sys.exit(f"[sync] {folder} 是选题文件夹，下面没有 {FOOTAGE}/：相机视频和录音笔放进 {FOOTAGE}/ 再跑{hint}")
+    return folder
+
+
 def classify(folder: Path) -> tuple[list[Path], list[Path]]:
     """原片文件夹里有画面又有声音的 = 相机段，只有声音的 = 录音笔；都按文件名排序。"""
     videos, audios = [], []
@@ -439,8 +457,8 @@ def verdict(p: dict, allow_jumps: bool) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("folder", type=Path, help="原片文件夹（相机 mp4/mov + 录音笔 wav/mp3/m4a/flac，可多条）")
-    ap.add_argument("--out", type=Path, help="输出目录，默认 <原片文件夹>/../同步")
+    ap.add_argument("folder", type=Path, help="选题文件夹（用它下面的 原片/）或原片文件夹（相机 mp4/mov + 录音笔 wav/mp3/m4a/flac，可多条）")
+    ap.add_argument("--out", type=Path, help="输出目录，默认原片文件夹旁边的 同步/（给选题文件夹时就是 <选题>/同步/）")
     ap.add_argument("--recorder", type=Path, help="全部相机段都用这条录音笔（不自动配对、不因置信度停）")
     ap.add_argument("--pair", action="append", metavar="相机=录音笔",
                     help="手动指定某段相机配哪条录音笔，可写多个；没写的段照常自动配对")
@@ -452,7 +470,10 @@ def main() -> None:
     ap.add_argument("--no-loudnorm", action="store_true", help="跳过响度归一")
     args = ap.parse_args()
 
-    folder = args.folder.resolve()
+    given = args.folder.resolve()
+    folder = footage_dir(given)
+    if folder != given:
+        print(f"[sync] 原片: {given.name}/{FOOTAGE}/")
     out_dir = (args.out or folder.parent / "同步").resolve()
     videos, audios = classify(folder)
     if not videos:
@@ -506,7 +527,7 @@ def main() -> None:
             print("    候选：" + "；".join(f"{c['rec'].name} 偏移 {c['offset0']:+.3f}s 主/次峰 {c['conf']:.2f} "
                                        f"峰值 {c['peak']:.3f}" for c in p["cands"]))
         hint = " ".join(f"--pair {p['video'].name}={p['cands'][0]['rec'].name}" for p in bad_pair)
-        print(f"  听一下确认是哪条录音笔，再手动指定配对重跑：python scripts/sync.py \"{folder}\" {hint}")
+        print(f"  听一下确认是哪条录音笔，再手动指定配对重跑：{python_cmd()} scripts/sync.py \"{folder}\" {hint}")
         print("  （--pair 可写多个，没写的段照常自动配对；全部相机都用同一条录音笔就用 --recorder 文件。"
               "不是正式口播的片段——调机位、试录、录音笔还没开——请移出原片文件夹）")
     if bad_jump and not args.allow_jumps:
@@ -555,10 +576,10 @@ def main() -> None:
         write_lipcheck(out_v, p["lip_start"], out_dir / f"{v.stem}-口型核对.mp4")
         synced_files.append(out_v)
 
-        row = {"file": v.name, "recorder": str(rec), "pairing": p["how"], "duration": cam_dur, "offset": off,
+        row = {"file": v.name, "recorder": rel_path(rec, out_dir), "pairing": p["how"], "duration": cam_dur, "offset": off,
                "ppm": ppm, "acc_ms": acc_ms, "corrected": correct, "conf": res["conf"], "peak": res["peak"],
                "windows": res["windows"], "iterations": res["iterations"], "coarse_grid": res["coarse_grid"],
-               "candidates": [{"recorder": str(c["rec"]), "offset": c["offset0"], "ppm": c["ppm"], "conf": c["conf"],
+               "candidates": [{"recorder": rel_path(c["rec"], out_dir), "offset": c["offset0"], "ppm": c["ppm"], "conf": c["conf"],
                                "peak": c["peak"]} for c in p["cands"]],
                "scan": p["scan"], "warnings": warns, "lipcheck_start": p["lip_start"], "loudnorm": loud_desc,
                "loudnorm_measured": measured, "seconds": time.time() - t1}
@@ -577,7 +598,7 @@ def main() -> None:
     lines = ["# 同步报告", "",
              f"- 录音笔: {'、'.join(f'`{r.name}`（{fmt_time(rec_dur[r])}）' for r in used)}"
              f"（配对: {mode}{'，部分 --pair' if manual else ''}，见下表「录音笔」列）",
-             f"- 输出目录: `{out_dir}`",
+             f"- 原片文件夹: `{rel_path(folder, out_dir)}`（相对本报告；json 里的录音笔路径也都相对本报告）",
              f"- 分析: {SR}Hz 单声道，带通 {int(BAND[0])}–{int(BAND[1])}Hz，归一化互相关，窗口 {args.win:.0f}s；"
              f"钟漂修正阈值 {args.drift_threshold_ms:.0f}ms/段；逐窗核对 {SCAN_WIN:.0f}s 窗，残差相差 > {JUMP_MS:g}ms 算前后不一致", ""]
     if concat_mode:
@@ -606,8 +627,9 @@ def main() -> None:
                          f"{s['lo_ms']:+.1f} ~ {s['hi_ms']:+.1f}ms，最大一跳 {s['step_ms']:+.1f}ms"
                          f"（{fmt_time(s['step_at'][0], 1)}–{fmt_time(s['step_at'][1], 1)}）")
     lines += ["", "偏移 = 相机 t=0 对应录音笔的时间（正数表示录音笔先开机）。置信度 < 2 要人工用「口型核对」片段确认。", ""]
-    (out_dir / "同步报告.md").write_text("\n".join(lines), encoding="utf-8")
-    write_json(out_dir / "同步报告.json", {"recorders": [str(r) for r in used], "segments": rows, "concat": concat_mode})
+    write_text(out_dir / "同步报告.md", "\n".join(lines))
+    write_json(out_dir / "同步报告.json", {"recorders": [rel_path(r, out_dir) for r in used], "segments": rows,
+                                         "concat": concat_mode})
     print(f"[sync] 报告: {out_dir / '同步报告.md'}")
 
 

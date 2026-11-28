@@ -2,6 +2,7 @@
 
 用法: python scripts/transcribe.py <视频或音频> [--hotwords "词1,词2"] [--model large-v3]
       [--device auto|cuda|cpu] [--out-dir 目录] [--no-vad] [--language zh]
+（Mac 上用 python3。--device auto：Windows 有 N 卡走 cuda/float16，否则 CPU int8；Mac 没有 CUDA，一律 CPU。）
 """
 from __future__ import annotations
 
@@ -11,25 +12,14 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import add_cuda_dlls, ensure_venv, fmt_time, read_audio, set_hf_env, write_json  # noqa: E402
+from _common import (add_cuda_dlls, ensure_venv, fmt_time, pick_device, read_audio, rel_path, set_hf_env,  # noqa: E402
+                     write_json, write_text)
 
 ensure_venv()
 set_hf_env()
 add_cuda_dlls()
 
 INITIAL_PROMPT = "以下是普通话的句子。"
-
-
-def pick_device(want: str) -> tuple[str, str]:
-    import ctranslate2
-    if want == "cpu":
-        return "cpu", "int8"
-    n = ctranslate2.get_cuda_device_count()
-    if n > 0:
-        return "cuda", "float16"
-    if want == "cuda":
-        sys.exit("[transcribe] 要求 cuda 但 ctranslate2 看不到 CUDA 设备（cublas64_12/cudnn64_9 DLL 是否在 .venv 里？运行 setup.py）")
-    return "cpu", "int8"
 
 
 def main() -> None:
@@ -48,8 +38,9 @@ def main() -> None:
 
     media = args.media.resolve()
     out_dir = (args.out_dir or media.parent).resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    device, compute = pick_device(args.device)
+    import ctranslate2
+    device, compute = pick_device(args.device, ctranslate2.get_cuda_device_count(),
+                                  ctranslate2.get_supported_compute_types("cpu"))
 
     t0 = time.time()
     audio = read_audio(media, 16000)  # 不走 faster-whisper 的 decode_audio（与当前 av 版本不兼容）
@@ -87,11 +78,10 @@ def main() -> None:
 
     base = out_dir / media.stem
     write_json(f"{base}.words.json", {
-        "media": str(media), "duration": round(audio_sec, 3), "model": args.model, "device": f"{device}/{compute}",
-        "language": info.language, "hotwords": hotwords, "load_seconds": round(t_load, 2),
-        "transcribe_seconds": round(t_asr, 2), "segments": segments})
-    txt = "\n".join(f"[{fmt_time(s['start'], 1)}] {s['text']}" for s in segments) + "\n"
-    Path(f"{base}.转写.txt").write_text(txt, encoding="utf-8")
+        "media": rel_path(media, out_dir), "duration": round(audio_sec, 3), "model": args.model,
+        "device": f"{device}/{compute}", "language": info.language, "hotwords": hotwords,
+        "load_seconds": round(t_load, 2), "transcribe_seconds": round(t_asr, 2), "segments": segments})
+    write_text(f"{base}.转写.txt", "\n".join(f"[{fmt_time(s['start'], 1)}] {s['text']}" for s in segments) + "\n")
     print(f"[transcribe] 写出 {base}.words.json / {base}.转写.txt")
 
 

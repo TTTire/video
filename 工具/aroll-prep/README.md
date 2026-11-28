@@ -1,15 +1,16 @@
 # aroll-prep — 相机视频 + 录音笔音频 → 对齐、转写、提议剪点、按清单剪
 
-本地脚本，Windows 10 + Python 3.13 + ffmpeg（PATH 里）+ RTX 4060（可选，没有就走 CPU）。
-全部命令在 `工具/aroll-prep/` 目录下用系统 `python` 直接跑；除 `setup.py` 和 `propose_cuts.py` 外的脚本会自动用 `.venv\Scripts\python.exe` 重新执行自己，不用手动激活。
+本地脚本，Windows（RTX 4060，转写走 CUDA）和 Mac（Apple Silicon，转写走 CPU）都能跑；要 Python 3.12+ 和 ffmpeg（在 PATH 里）。
+全部命令在 `工具/aroll-prep/` 目录下用系统 Python 直接跑——Windows 是 `python`，Mac 是 `python3`，下面统一写 `python`；
+除 `setup.py`、`edit_cuts.py` 外的脚本会自动用 venv 里的 Python 重新执行自己（Windows `.venv\Scripts\python.exe`，Mac `.venv/bin/python`），不用手动激活。
 
 ## 流程
 
 ```
-原片文件夹/            ← 相机 mp4/mov（含机内麦原声，可多段）+ 录音笔 wav/mp3/m4a/flac（一条或多条，自动配对）
-   │  python scripts/sync.py 原片文件夹 [--concat]     （先看配对：加 --dry-run 只配对不写文件）
+选题文件夹/原片/      ← 相机 mp4/mov（含机内麦原声，可多段）+ 录音笔 wav/mp3/m4a/flac（一条或多条，自动配对）
+   │  python scripts/sync.py 选题文件夹 [--concat]     （用它下面的 原片/；也可以直接给原片文件夹。先看配对：加 --dry-run）
    ▼
-同步/                  ← <原名>-同步.mp4（视频 copy，音轨换成录音笔+响度归一）
+选题文件夹/同步/      ← <原名>-同步.mp4（视频 copy，音轨换成录音笔+响度归一）
                          <原名>-口型核对.mp4（10 秒 1080p，人眼核对口型）
                          同步报告.md / .json
                          A-roll-同步-全部.mp4（--concat 时）
@@ -17,35 +18,52 @@
    ▼
 xxx-同步.words.json    ← 分段 + 字级时间戳
 xxx-同步.转写.txt      ← 每段一行 [mm:ss.s] 文本   → 读它、决定怎么剪
-   │  python scripts/propose_cuts.py 同步/xxx-同步.words.json
+   │  python scripts/propose_cuts.py 同步/xxx-同步.words.json      （自动读同名音频和 同步报告.json 的接缝）
    ▼
-剪切清单.md / .json    ← 人工改 `处理` 列或时间（状态: 草稿）；已存在时重跑只写 剪切清单.new.md，--merge 才并进去
-   │  python scripts/cut.py 同步/xxx-同步.mp4 同步/剪切清单.md --words 同步/xxx-同步.words.json
+剪切清单.md            ← 按规则直接定的剪点 + 表后「拿不准」一节；人工改 `处理` 列或时间（状态: 草稿）；已存在时重跑只写 剪切清单.new.md，--merge 才并进去
+   │  python scripts/cut.py 同步/xxx-同步.mp4 同步/剪切清单.md --words 同步/xxx-同步.words.json --snap 0 --margin 0
    ▼
 xxx-同步-成片.mp4      ← 1080p30 h264 + AAC 192k（剪点都在整帧上）
 xxx-同步-成片.srt / .words.json / 剪辑映射.json；剪切清单状态改成「已执行（成片 mm:ss.sss）」
 ```
 
-粗剪的 `xxx-同步-成片.srt`（和同名 `.words.json`）用来填 video-render 的要点起点表 `src/<ep>/starts.json`，见 `工具/video-broll-maker/SKILL.md`「渲染阶段」。
+粗剪的 `xxx-同步-成片.srt`（和同名 `.words.json`）用来填 video-render 的要点起点表 `src/<ep>/starts.json`，见 `工具/video-broll-maker/SKILL.md`「五、画面」。
 
 ## 0. 安装（一次）
 
 ```
-python scripts/setup.py            # 建 .venv，清华镜像装 numpy / faster-whisper 1.2.1 / ctranslate2 4.8.4 / nvidia-cublas-cu12 / nvidia-cudnn-cu12
-python scripts/setup.py --cpu-only # 没有 NVIDIA 卡
+python scripts/setup.py            # Windows：建 .venv，清华镜像装 numpy / faster-whisper 1.2.1 / ctranslate2 4.8.4 / nvidia-cublas-cu12 / nvidia-cudnn-cu12
+python scripts/setup.py --cpu-only # Windows 没有 NVIDIA 卡
+python3 scripts/setup.py           # Mac：没有 CUDA，自动不装 nvidia-*，只装 CPU 版
 ```
 
-结尾打印 `CUDA 设备数: 1 -> cuda/float16` 即 GPU 可用。幂等，重复跑只做校验；`--force` 重装。
-首次转写会从 hf-mirror 下载 large-v3（约 3GB）到 HF 默认缓存（`%USERPROFILE%\.cache\huggingface`）。
+Mac 先装 Homebrew 的 ffmpeg 和 Python：`brew install ffmpeg python@3.13`，再用这个 Python 建 venv：`python3.13 scripts/setup.py`
+（venv 用哪个 Python 建，之后就一直用它；Xcode 命令行工具自带的 `python3` 太旧）。这几个依赖在 Python 3.12–3.14 都有 Mac arm64 现成的包，不用编译。
+
+结尾打印 `CUDA 设备数: 1 … -> 转写用 cuda/float16` 即 GPU 可用（Mac 上是 `cpu/int8`），再打印 ffmpeg 位置和 auto 编码器（Windows N 卡 `h264_nvenc`，Apple Silicon `h264_videotoolbox`，试编都不成就 `libx264`）。
+幂等，重复跑只做校验；`--force` 重装。首次转写会从 hf-mirror 下载 large-v3（约 3GB）到 HF 默认缓存（Windows `%USERPROFILE%\.cache\huggingface`，Mac `~/.cache/huggingface`）。
+
+### Mac 第一次跑：核对清单
+
+在 Mac 的 `工具/aroll-prep/` 下按顺序跑一遍，每步看到括号里的结果就算过（这台 Windows 测不了 Mac，第 2、5 步打印的编码器和转写倍速发给我记进「实测」）：
+
+1. `brew install ffmpeg python@3.13`，再 `ffmpeg -hide_banner -encoders | grep videotoolbox`（列出 `h264_videotoolbox`）
+2. `python3.13 scripts/setup.py`（建 `.venv/bin/python`；不装 nvidia-*；最后打印「转写用 cpu/int8」和「auto 编码器: h264_videotoolbox」）
+3. `.venv/bin/python -m unittest discover -s tests -v`（全部 OK；`test_platform` 里跨盘那条只在 Windows 跑，Mac 上显示 skipped）
+4. `python3 tests/smoke.py --skip-asr`（最后一行「[smoke] 全部通过」）
+5. `say -v '?' | grep zh_CN`（有中文声音；没有先按「常见问题」加一个），再 `python3 tests/smoke.py`（转写那段打印「设备 cpu/int8」和「x 实时」，剪那段打印「编码 h264_videotoolbox」，最后「全部通过」）
+6. 拿一期真素材：`python3 scripts/sync.py <选题文件夹> --dry-run`（自动用 `原片/`，只出配对表不写文件）
 
 ## 1. 对齐换音轨 `sync.py`
 
 ```
-python scripts/sync.py <原片文件夹> [--out 输出目录] [--concat] [--dry-run] [--pair 相机=录音笔 ...] [--recorder 文件]
+python scripts/sync.py <选题文件夹 或 原片文件夹> [--out 输出目录] [--concat] [--dry-run] [--pair 相机=录音笔 ...] [--recorder 文件]
                        [--allow-jumps] [--win 60] [--drift-threshold-ms 20] [--no-loudnorm]
 ```
 
-- 自动分类：有视频流的 = 相机段；只有音频流的 = 录音笔（可以多条）。输出目录默认 `<原片文件夹>/../同步`。
+- 原片放哪（AGENTS.md）：`<选题文件夹>/原片/`。给选题文件夹就用它下面的 `原片/`，输出 `<选题文件夹>/同步/`；也可以直接给原片文件夹，输出在它旁边的 `同步/`。
+  选题文件夹（有讲稿卡 / 发布清单）下面没有 `原片/` 就停下，不往顶层找（顶层的成片、粗剪 mp4 也有画面有声音，会被当成相机段）；以前几期放在 `粗剪素材/`、`未剪辑/`、`粗剪/` 的，直接给那个文件夹。
+- 自动分类：有视频流的 = 相机段；只有音频流的 = 录音笔（可以多条）。
 - **自动配对**：每段相机对每条录音笔各跑一遍下面的对齐（全长互相关），取得分（峰值 × 主/次峰）最高的那条；一条录音笔可以配好几段相机（录音笔一直开着、相机分段录）。
   先打印配对表：`相机 → 录音笔  偏移  钟漂  主/次峰  峰值 | 次选 录音笔 主/次峰/峰值 | 逐窗残差 | 判定`。
   **这几种会停下，不写任何文件**，列出每条候选的偏移 / 置信度，并给出要加的参数：
@@ -63,7 +81,7 @@ python scripts/sync.py <原片文件夹> [--out 输出目录] [--concat] [--dry-
 - 输出音轨：录音笔按偏移裁到相机段长度（录音笔晚开机就前补静音、早停就后补静音并警告）；段尾累计钟漂 > 20ms 时用 `aresample=384000,asetrate=384000*(1+ppm),aresample=48000` 修正（整数采样率在 384k 上取整，误差 < 1.5ppm）；
   再响度归一到 I=-16 LUFS / TP=-1.5：第一遍 `loudnorm print_format=json` 测量，第二遍能线性增益就 `loudnorm linear=true`（目标 LRA 抬到 ≥ 源 LRA，否则 loudnorm 会悄悄退回 dynamic 模式）；
   线性增益会顶破真峰值时改用 `volume + alimiter(-2.5dBTP, latency 补偿)`，成品响度会略低于 -16，报告里写明。AAC 192k 48k。
-- `--concat`：按文件名顺序拼成 `A-roll-同步-全部.mp4`。编码参数全一致 → 视频走 concat demuxer `-c copy`，音频逐段解码、按该段视频时长补齐/截断后拼接再编一次 AAC（音频跟着 copy 的话，每段开头的 AAC priming 在接缝处不会被跳过，每过一个接缝音频晚约 21ms，AI04 四段拼完第 4 段晚 94ms）；不一致（例如某段 4K 某段 1080p）→ filter_complex concat 重编码（h264_nvenc，没有就 libx264），统一到第一段高度、30fps。
+- `--concat`：按文件名顺序拼成 `A-roll-同步-全部.mp4`。编码参数全一致 → 视频走 concat demuxer `-c copy`，音频逐段解码、按该段视频时长补齐/截断后拼接再编一次 AAC（音频跟着 copy 的话，每段开头的 AAC priming 在接缝处不会被跳过，每过一个接缝音频晚约 21ms，AI04 四段拼完第 4 段晚 94ms）；不一致（例如某段 4K 某段 1080p）→ filter_complex concat 重编码（auto 编码器，见「剪」一节），统一到第一段高度、30fps。
 
 ### 同步报告怎么看
 
@@ -85,7 +103,7 @@ python scripts/sync.py <原片文件夹> [--out 输出目录] [--concat] [--dry-
 python scripts/transcribe.py <视频或音频> [--hotwords "词1,词2"] [--model large-v3] [--device auto|cuda|cpu] [--out-dir 目录] [--no-vad]
 ```
 
-- `--device auto`：有 CUDA → `cuda/float16`，否则 `cpu/int8`。打印设备、模型加载秒、音频长度、转写秒与倍速。
+- `--device auto`：看得到 CUDA 设备（Windows + N 卡）→ `cuda/float16`；否则走 CPU，用 `int8`（x86 和 Apple Silicon 的 ctranslate2 都支持，不支持才 `float32`）。Mac 没有 CUDA，一律 CPU；在 Mac 上写 `--device cuda` 会直接报错说明。打印设备、模型加载秒、音频长度、转写秒与倍速。
 - 参数：`language=zh`、`beam_size=5`、`vad_filter=True`、`word_timestamps=True`、`initial_prompt="以下是普通话的句子。"`、`hotwords` 透传、`condition_on_previous_text=False`（避免长录音幻觉传染）。
 - 后处理：Whisper 常把段首第一个字的时间戳拉到前面静音段开头（例如首字 15.79–16.27，第二个字 17.79 才开始）；若首字与第二字空 > 0.5s 就把首字贴回第二字前 0.3s，打印修正条数。
 - 产物：`<名>.words.json`（`segments[]: start/end/text/words[{word,start,end,prob}]`，另含 model/device/耗时）、`<名>.转写.txt`（`[mm:ss.s] 文本`，每段一行）。
@@ -94,38 +112,61 @@ python scripts/transcribe.py <视频或音频> [--hotwords "词1,词2"] [--model
 ## 3. 提议剪点 `propose_cuts.py`
 
 ```
-python scripts/propose_cuts.py <words.json> [--pause 1.5] [--window 60] [--similarity 0.75] [--out 剪切清单.md] [--merge]
+python scripts/propose_cuts.py <words.json> [--audio 媒体 | --no-audio] [--seams 01:34.8,05:05.5 | --no-seams]
+                               [--pause 0.70] [--clause-pause 0.55] [--window 20] [--similarity 0.67] [--out 剪切清单.md] [--merge]
 ```
 
-纯标准库，不需要 venv。先按标点把词序列切成短句，再找四类：
+读音频要 numpy，脚本自己切到 venv 跑；找不到音频（或 `--no-audio`）就退回逐字空隙，表头注明「未用音频」。规则是对着 ep9–ep11、AI04–AI07 七期手定的剪切清单和用户审核时的改动校准出来的（阶段 5）：
 
-| 类型 | 规则 | 默认删除范围 |
+- **音频**：默认取 words.json 里的 `media`（相对 words.json 所在文件夹；换机器后找不到就用同文件夹同名的 mp4 / mov / wav），16kHz、20ms RMS、10ms 步长，低于 −45 dBFS 算静音。停顿、剪点余量、片头片尾、章间都按能量量，逐字时间只用来判断上下文（Whisper 的字尾常拖进静音里 0.3s 上下）。
+- **段落接缝**：默认读同文件夹的 `同步报告.json`，各段时长累加（拼进整条的才算）；也可以 `--seams` 直接给时间。接缝前后 2s 里没有停顿就不当章节边界（表头里写明）。
+
+| 类型 | 规则 | 删除范围 |
 |---|---|---|
-| 停顿 | 相邻两词空隙 > `--pause`（1.5s） | 空隙两端各保留 0.2s |
-| 重说 | 60s 窗内两短句归一化文本相似度 ≥ 0.75（短于 10 字时 ≥ 0.85，避免"弹性大/弹性小"这类排比误报）；连续几句一起重说会合成一块 | 前一遍起点（向前扩到最近的停顿）→ 后一遍开口前 0.1s；中间的卡壳/自言自语一起删 |
-| 垫字 | 短句开头独立的 呃/嗯/啊/额；那个/就是/然后/这个 需后面带标点或 ≥0.25s 停顿才算 | 前一词结束 +0.2s → 下一词开口前 0.08s |
-| 残句 | ≤6 字或 ≤2s 的短句，且下一句开头 2–4 字相同（卡壳重起） | 同重说 |
+| 停顿 | 前一个字带句末标点：静音 > 0.70s；逗号 / 句内：静音 > 0.55s。两段静音中间只夹一下 ≤ 0.25s、没有字的短响（咂嘴、吸气）时并成一段一起量 | 句末留 0.35s（两边各一半），逗号 / 句内留 0.25s；短响一起删 |
+| 重说 / 残句 | 按标点、Whisper 段、≥ 0.45s 静音切成短句。20s 内、中间没夹超过 12 字整句的后一句，和这句的前缀相似度 ≥ 0.67（同音字、中文数字先归一）就是重说；2–3 字的残片要完整是后一句的开头；「…签名从11.5」这种尾巴上的起头、靠相同字块配上的短残片也算。几遍连说串成一块，留最后一遍；两遍之间夹着没再说一遍的正文（起头说到后半句才卡住、重来时从句首说起）时只删起头 | 从前一遍开口前那段静音起（给前面的话留 0.17s）到留下那遍开口前 0.18s |
+| 闲话 / 垫字 / 提示词 | 对镜头外说的话（喂喂喂、别笑、卧槽、怎么读、往下滑、等会儿、重来……）整句删；垫字只认单独成词的 呃 / 嗯 / 啊 / 哦 / 诶 / 唉（「额度」的「额」不算）；讲稿卡上的标签被念出来（「最后的落点是,」「边界只说一次,」「栏目」）提议删、标 U7 | 同重说 |
+| 片头 / 片尾 | 第一个有效字（闲话、重说删掉的不算）前留 0.20s；最后一个字说完留 0.90s | 开头到 / 结尾起 |
+| 章间 | 每个段落接缝：接缝前最后一句正文说完留 0.70s，接缝后第一句正文开口前留 0.50s；中间的试音、杂音、第一遍起头一起删 | 整段 |
 
-完全落在别的删除段里的停顿不单列，并在那条的内容里注明"含 静音 3.7s"。
+Whisper 在静音 / 杂音里幻觉出来的句子（请不吝点赞…、感谢观看、字幕志愿者…）先去掉，不然停顿会被它切断。各类按 片头 / 片尾 / 章间 > 重说类 > 垫字 / 气口 > 停顿 的顺序合并：低优先级的大半落在高优先级里就并进去，在那条的内容里注明「含 静音 x.xs」「一起删 …」；相接的重说合成一块。
+
+**有音频时剪点已经按能量留好余量，`cut.py` 加 `--snap 0 --margin 0` 执行**（默认吸附会把接点挪到附近别的静音里）；没音频时用 cut.py 的默认吸附。
+
+### 拿不准
+
+判不准的在行里标 `拿不准（U*）：`，表后「拿不准」一节逐条列出时间、原因、默认处理，交粗剪时连着问用户；不同意就改那一行。一节里的时间是同步素材上的，cut.py 剪完在每条后面注上粗剪上的位置，问用户用那个：
+
+| 代号 | 什么情况 | 默认 |
+|---|---|---|
+| U1 | 重说相似度在 0.55–0.67 的边缘；只删了起头、后面夹的话没再说一遍；只按相同字块配上的残片 | 删（像排比就改成留）；边缘相似度 + 接点没有停顿的多半是顺着说的排比，默认留 |
+| U2 | 几遍之间数字 / 单位不一样（1966 / 1996、美分 / 美元） | 留最后一遍，对照讲稿卡定 |
+| U3 | 20–60s 外又几乎原样说了一遍的整句（可能整段重录了，也可能是前后呼应） | 留（行写成「留」，整段重录就改成删） |
+| U4 | 句内不到静音的气口 / 拖音（−30 ~ −45 dB、≥ 0.45s、没有字） | 压到 0.1s |
+| U5 | 剪点 ±0.15s 内没有静音（硬切） | 照剪，听一下接缝 |
+| U6 | 一个字拖了 > 0.7s（Whisper 可能把重复或停顿吞进了这个字） | 没有剪点，只提醒 |
+| U7 | 孤立短片段（≤ 6 字、没说完、后面空 ≥ 1s、没配上重说）；接缝附近一起删掉的 ≥ 4 字的话；念出来的讲稿卡标签 | ≤ 5 字且空 ≥ 1.5s 的默认删，其余留 |
+
+七期回放（源 words.json + 音频，对定稿清单）：定稿删掉的秒数召回 91–98%，误删 5–18s / 期（其中 3–8s 是章间从 2.4s 改成 1.2s、片尾从 1.5s 改成 0.9s 的规则变化），拿不准 4–19 处 / 期。
 
 ### 剪切清单怎么改
 
 ```
 | # | 开始 | 结束 | 时长 | 类型 | 内容 | 处理 |
 |---|---|---|---|---|---|---|
-| 1 | 00:09.540 | 00:17.390 | 7.85 | 重说 | 删前一遍「…」→ 留后一遍「…」（相似度 1.00，2 句） | 删 |
-| 2 | 00:22.780 | 00:27.070 | 4.29 | 垫字 | 「呃」；含 静音 3.7s（保留 0.4s） | 删 |
+| 1 | 00:09.540 | 00:17.230 | 7.69 | 重说 | 删「…」→ 接「…」；两遍留最后一遍（前缀 9 字，相似度 1.00） | 删 |
+| 2 | 00:22.780 | 00:27.070 | 4.29 | 垫字 | 「呃」；含 静音 3.7s | 删 |
+| 3 | 01:16.756 | 01:19.500 | 2.74 | 残句 | 拿不准（U2）：删「从11.5」→ 接「从11万左右涨到18万。」；两遍留最后一遍（…） | 删 |
 ```
 
 - `处理` 写 `删`（或 删除/剪/x）才执行；改成 `留` 就跳过。
 - `开始`/`结束` 可以直接改，接受 `mm:ss.sss`、`h:mm:ss.sss` 或纯秒（`9.6`）。
-- 可以手动加行（序号任意整数），`时长`/`类型`/`内容` 列只是给人看的，不参与执行。
-- 同名 `.json` 是机器可读版本，`cut.py` 只读 `.md`。
+- 可以手动加行（序号任意整数），`时长`/`类型`/`内容` 列只是给人看的，不参与执行。`cut.py` 只读 `.md`（不再写同名 json）。
 - 头部状态行：提议写 `- 状态: 草稿`；`cut.py` 剪完改成 `- 状态: 已执行（成片 mm:ss.sss）`（老清单没有这行就插在标题下）。
 
 ### 重跑提议不会覆盖手改
 
-- 目标清单已经存在时（里面可能有手改的处理、时间、手加的行、表头说明），重跑**不覆盖**，新提议写到 `剪切清单.new.md` / `.new.json`，打印提示。
+- 目标清单已经存在时（里面可能有手改的处理、时间、手加的行、表头说明），重跑**不覆盖**，新提议写到 `剪切清单.new.md`，打印提示。
 - `--merge`：把已有清单里没有的新提议插进原清单，**原有的每一行原样不动**（包括表头说明、手改的处理和时间、手加的行、格式写法）。
   「已有」= 新提议整段落在某一行里（不管类型和处理：删掉的、决定留的地方都不再提），或类型相同且起点差 ≤ 0.3s，或类型相同且两段重叠超过较短一段的一半。
   新行按起点插到时间位置，序号接着已有的最大号往后编（一眼能看出是新的），状态改回 `草稿（--merge 新增 N 处：#a–#b）`；没有新的就不动文件。
@@ -133,34 +174,44 @@ python scripts/propose_cuts.py <words.json> [--pause 1.5] [--window 60] [--simil
 ## 4. 剪 `cut.py`
 
 ```
-python scripts/cut.py <同步后视频> <剪切清单.md> [--words words.json] [--out 成片.mp4] [--height 1080] [--fps 30] [--snap 0.3] [--margin 0.08] [--encoder auto|h264_nvenc|libx264]
+python scripts/cut.py <同步后视频> <剪切清单.md> [--words words.json] [--out 成片.mp4] [--height 1080] [--fps 30] [--snap 0.3] [--margin 0.08] [--encoder auto|h264_nvenc|h264_videotoolbox|libx264]
 ```
 
 - 边界吸附：对音轨算 20ms 帧 RMS(dB)，在每个边界 ±0.3s 内找最低点所在的"安静区"（比最低点高 ≤10dB 的连续帧）。删除段起点落在安静区内且离前面的话音 ≥ 80ms，终点离后面的话音 ≥ 80ms；提议值本身在安静区内就尊重提议（所以长停顿保留的 0.4s 不会被吃掉）。
 - **剪点对齐到整帧**：吸附后每个边界取到最近的 1/fps（默认 1/30s）；最近的整帧会吃掉 80ms 余量时改取余量范围里最近的整帧，安静区窄到范围里没有整帧才只管最近（`--snap 0 --margin 0` 时就是四舍五入到最近帧）。打印每段的实际剪点和帧号。
+- **审看行不吸附**：类型「审看」的行（`edit_cuts.py` 按用户的话、对着静音量好写进来的）只对齐到最近的整帧，删的就是写的那段。
 - 相邻删除段间隔 < 0.25s 合并。一条 `filter_complex`：先把视频转成 `fps=30`，每个保留段按整帧 `trim/atrim + setpts`（每段画面帧数 = 段长 × 30，和音频一样长，接缝不错位），`concat`，再 `scale=-2:1080`，一次编码输出。29.97fps 的源也一样，成片恒为 30fps。
-- 编码：`h264_nvenc -preset p5 -rc vbr -cq 19`（启动前用 1 秒测试编码确认可用），不可用回退 `libx264 -crf 18`；AAC 192k。
+- 先编到同名 `.tmp` 文件，帧数等于应有的帧数才换掉旧粗剪、写剪辑映射；不等就停（加 `--encoder libx264` 重跑）。旧粗剪在播放器、剪映里开着（Windows）换不了也停下来说，关掉重跑同一条命令。
+- 编码（`--encoder auto`，`sync.py --concat` 重编码时也一样）：Windows 先试 `h264_nvenc -preset p5 -rc vbr -cq 19`，Mac 先试 `h264_videotoolbox -q:v 80 -profile:v high -g 250`，都带着实际参数试编 1 秒，不成就 `libx264 -preset medium -crf 18`；AAC 192k。
+  VideoToolbox 没有 crf，`-q:v`（1–100，越大越好）只有 Apple Silicon 认（Intel Mac 试编失败，自动用 libx264）；公开实测（Apple Silicon、ffmpeg 8.1、1080p 实拍 VMAF）q:v 70 ≈ x264 crf 22、q:v 80 比 crf 16 只低 0.16，所以取 80 对着 crf 18，文件比 x264 大一些。`-g 250` 和 x264 默认的关键帧间隔一样（不写 ffmpeg 给 VideoToolbox 每 12 帧一个关键帧）。
 - 产物：成片、`剪辑映射.json`：`source`、`source_duration`、`output`、`output_duration`、`fps`、`output_frames`、`cutlist` / `words`（这次用的清单和转写）、`params`（`snap` / `margin` / `height`，重剪照这几个剪，剪点才不会整体挪）、`cuts[]`（`n` 清单行号、`orig` 吸附前、`start`/`end` 实际剪点）、`keeps[]`（`src_start/src_end` → `dst_start/dst_end`，全是 1/fps 的整数倍；源结尾不在整帧上就截到最后一个整帧）。
-  剪完把剪切清单的状态行改成「已执行（成片 mm:ss.sss）」。给了 `--words` 则按映射重定时输出 `<成片名>.words.json` 和 `<成片名>.srt`：
+  `source` / `output` / `cutlist` / `words` 都相对 `剪辑映射.json` 所在的文件夹记、用 `/` 分隔（例如 `../同步/A-roll-同步-全部.mp4`），Windows 剪的拿到 Mac 上重剪也认；读的时候 `os.path.join(映射所在文件夹, 值)`，老映射里的绝对路径照样能用。
+  剪完把剪切清单的状态行改成「已执行（成片 mm:ss.sss）」，「拿不准」一节每条后面注上它在粗剪上的位置（`粗剪 03:23.7`；那条剪掉了写 `粗剪 03:23.7 处剪掉了`；重剪换成新位置）。给了 `--words` 则按映射重定时输出 `<成片名>.words.json` 和 `<成片名>.srt`：
   词中点落在删除区间里的词去掉，跨边界的词裁掉被删一半；一段无剩余词则整段去掉。srt 以 Whisper 段为底，按标点切成 ≤20 字的小条（Whisper 中文段常 30–40 秒一条，直接做字幕没法用），相邻条不重叠。
 
 ## 5. 看粗剪改剪点 `edit_cuts.py`
 
 ```
+python scripts/edit_cuts.py <粗剪旁的 剪辑映射.json> 看 01:46.5-01:49.5
 python scripts/edit_cuts.py <粗剪旁的 剪辑映射.json> 删 01:48.12-01:48.52 [删 …] [留 03:26.0 …] [--list 剪切清单.md]
 ```
 
-不用 venv。用户看粗剪说「几分几秒删 / 留」，时间都是**粗剪上的**：
-- `删 a-b`：按剪辑映射换算成同步素材的时间，在清单末尾加一行（类型「审看」，处理 = 删）。跨过已经剪掉的地方也没关系，剪的时候会并起来
+不用 venv。用户看粗剪说「几分几秒删 / 留」，时间都是**粗剪上的**，而且只是大概位置：
+- `看 a-b`：只读。列出粗剪上这段的字（逐字时间，隔不到 0.15 秒的连成一句）、静音段（低于 −45 dB、0.1 秒以上）和已有的剪点。逐字时间在停顿边上会差零点几秒，删哪一段以静音为准。`看` 和 `删 / 留` 分两条命令跑
+- `删 a-b`：按剪辑映射换算成同步素材的时间，在清单末尾加一行（类型「审看」，处理 = 删）。cut.py 对审看行不吸附，删的就是写的这段（取到整帧）；离已有剪点不到 0.25 秒会并成一个剪点，跨过已经剪掉的地方也没关系
 - `留 t`：找 t 前后 0.6 秒内的剪点，把合成这个剪点的清单行（`cuts[].n`）都改成「留」；附近没有剪点就停，列出最近的几个
-- 清单默认是同步素材旁边那份；改完状态行变「草稿（审看改过，待重剪）」
+- 清单默认是剪辑映射里记的那份（cut.py 这次执行的清单）；改完状态行变「草稿（审看改过，待重剪）」
 
-改完在 `工具/video-render` 下跑 `python scripts/recut.py <期号>`：按 `剪辑映射.json` 里记的清单、转写和吸附参数重剪，起点表、photo.json 里字的出现时间、中英字幕、时间轴、出镜代理都按新旧两份映射挪过去，不用重新转写、不用重对。
+改完在 `工具/video-render` 下跑 `python scripts/recut.py <期号>`：按 `剪辑映射.json` 里记的清单、转写和吸附参数重剪，起点表、photo.json 里字的出现时间、中英字幕、时间轴、出镜代理都按新旧两份映射挪过去，不用重新转写、不用重对。它先把改前的剪辑映射、起点表、字幕、photo.json、时间轴拷到 `out/<期号>-recut-改前/`，中途出错修好重跑同一条命令（先拷回去再从头来）；cut.py 帧数不对停了，`recut.py <期号> --encoder libx264` 重跑。
 AI07 实测（用户在剪映里删的两处 0.4 秒，按两版音频对齐找出来：粗剪 01:48.12、03:26.37）：用它写进清单、`--snap 0 --margin 0` 重剪，和用户审核版逐秒比偏差 −100 ~ +30 ms（75 个剪点各取整到帧的零头，重剪的比审核版短 0.1 秒）。`recut.py` 整条跑一遍（起点表、字幕、delay 先按这两处换回 A-roll粗剪 的时间轴，跑完再和用户审核版上手做的比）：起点中位差 20 ms、最大 100 ms；中英字幕 167 条字不变，起止最多差 100 ms；153 处字的出现时间最多差 3 帧；跨过新剪点的两条字幕（「总营收1158个亿」「15亿美元」）被列出来；跟脸、检查拦 0。
 
 ## 常见问题
 
-- **CUDA 用不了 / `cublas64_12.dll not found`**：机器装的是 CUDA 13 toolkit，ctranslate2 4.8 需要 CUDA 12 的 `cublas64_12.dll` 和 `cudnn64_9.dll`。`setup.py` 用 pip 装 `nvidia-cublas-cu12`、`nvidia-cudnn-cu12`，脚本启动时对 `.venv\Lib\site-packages\nvidia\{cublas,cudnn,cuda_nvrtc}\bin` 逐个 `os.add_dll_directory` 并前置到 `PATH`（`_common.add_cuda_dlls`）。在 bash/PowerShell 里 export PATH 对 Windows DLL 搜索无效，必须在 Python 进程里加。
+- **CUDA 用不了 / `cublas64_12.dll not found`（Windows）**：机器装的是 CUDA 13 toolkit，ctranslate2 4.8 需要 CUDA 12 的 `cublas64_12.dll` 和 `cudnn64_9.dll`。`setup.py` 用 pip 装 `nvidia-cublas-cu12`、`nvidia-cudnn-cu12`，脚本启动时对 `.venv\Lib\site-packages\nvidia\{cublas,cudnn,cuda_nvrtc}\bin` 逐个 `os.add_dll_directory` 并前置到 `PATH`（`_common.add_cuda_dlls`，只在 Windows 做）。在 bash/PowerShell 里 export PATH 对 Windows DLL 搜索无效，必须在 Python 进程里加。
+- **Mac 上转写慢**：Mac 没有 CUDA，large-v3 走 CPU int8，比 Windows 的 4060 慢得多。先看 smoke 转写那段打印的「x 实时」倍速，再估整期要转多久。
+- **Mac 上 auto 编码器是 libx264**：`setup.py` 最后会打印选中的编码器。Intel Mac 不认 `-q:v`，ffmpeg 没编进 VideoToolbox（`ffmpeg -encoders | grep videotoolbox` 看不到）也会这样；用 libx264 画质一样，只是慢一些。
+- **Mac 上 smoke 跳过了转写链路**：没有中文语音。系统设置 → 辅助功能 → 朗读内容 → 系统声音 → 管理声音，加一个「中文（中国大陆）」声音（例如 婷婷），`say -v '?' | grep zh_CN` 能看到就行。
+- **换行**：aroll-prep 写的 md / json / txt 在两台机器上一律 LF（Windows 上也不写 CRLF），srt 一律 CRLF；读的时候两种都认，手改过的清单在哪台机器上都能接着用。
 - **模型下载慢/失败**：脚本默认 `HF_ENDPOINT=https://hf-mirror.com`、`HF_HUB_DISABLE_SYMLINKS_WARNING=1`（已设环境变量则不覆盖）。
 - **为什么不把文件路径直接丢给 `transcribe()`**：faster-whisper 1.2.1 的 `decode_audio` 与 av 19 不兼容（`metadata_errors` 关键字报错）。所有脚本统一 `ffmpeg -i X -vn -ac 1 -ar 16000 -f f32le -` 管道读成 numpy float32 再传。
 - **pip 慢**：`setup.py` 用 `-i https://pypi.tuna.tsinghua.edu.cn/simple`。
@@ -171,19 +222,26 @@ AI07 实测（用户在剪映里删的两处 0.4 秒，按两版音频对齐找�
 ## 文件
 
 ```
-scripts/_common.py      venv 自动切换、CUDA DLL 注入、ffprobe/ffmpeg 封装、read_audio(numpy)、NVENC 探测、时间格式、原子写文件、剪切清单表格行 / 状态行
-scripts/setup.py        建 .venv + 装依赖 + 校验
+scripts/_common.py      venv 自动切换（Windows `.venv\Scripts\python.exe` / Mac `.venv/bin/python`）、CUDA DLL 注入（只 Windows）、转写设备、ffprobe/ffmpeg 封装、read_audio(numpy)、编码器自动选择（nvenc / videotoolbox / libx264）、时间格式、原子写文件（LF）、json 里的相对路径、剪切清单表格行 / 状态行
+scripts/setup.py        建 .venv + 装依赖（Windows 带 CUDA 运行库，Mac 只装 CPU 版）+ 校验 import / 转写设备 / auto 编码器
 scripts/sync.py         配对 / 对齐 / 钟漂 / 逐窗核对 / 换音轨 / 响度 / 口型核对 / 报告 / 拼接
 scripts/transcribe.py   faster-whisper 转写
-scripts/propose_cuts.py 剪点提议 → 剪切清单.md/.json（已存在写 .new.md；--merge 并进去）
+scripts/propose_cuts.py 剪点提议（音频能量 + 逐字转写，按七期定稿校准的规则）→ 剪切清单.md，拿不准的单列（已存在写 .new.md；--merge 并进去）
 scripts/cut.py          按清单剪（剪点对齐整帧）+ 字幕重定时 + 清单状态改已执行
-scripts/edit_cuts.py    按粗剪上的时间改剪切清单（删 a-b / 留 t），给 video-render 的 recut.py 重剪
-tests/smoke.py          冒烟测试：ffmpeg 现造素材跑完整链路（含两段相机 + 两条录音笔）后清理（python tests/smoke.py [--keep] [--skip-asr]）
-tests/test_*.py         小测试：剪切清单不被覆盖 / --merge、剪点对齐整帧、多录音笔配对与丢样核对
-                        （.venv\Scripts\python.exe -m unittest discover -s tests -v）
+scripts/edit_cuts.py    按粗剪上的时间看一段（字、静音、剪点）、改剪切清单（删 a-b / 留 t），给 video-render 的 recut.py 重剪
+tests/smoke.py          冒烟测试：ffmpeg 现造素材跑完整链路（含两段相机 + 两条录音笔；转写链路的口播 Windows 用 SAPI、Mac 用 say 合成）后清理（python tests/smoke.py [--keep] [--skip-asr]）
+tests/test_*.py         小测试：剪点规则（停顿 / 短响桥接 / 气口 / 片头片尾章间 / 重说串链 / 排比不删 / 闲话 / 幻觉句 / U1–U7 / 无音频退回）、剪切清单不被覆盖 / --merge、剪点对齐整帧、审看行不吸附、「看」的静音和连字、多录音笔配对与丢样核对、两个平台的分支（venv / 设备 / 编码器 / setup 包 / 原片文件夹 / 路径与换行）
+                        （Windows .venv\Scripts\python.exe、Mac .venv/bin/python：-m unittest discover -s tests -v）
 ```
 
 ## 实测
+
+### 2026-11-28 两平台改造之后（Windows 上测；Mac 照上面的核对清单跑一次再补）
+
+- `python scripts/setup.py`：依赖已齐跳过安装；`CUDA 设备数: 1 | CPU 支持 float32/int16/int8/int8_float32 -> 转写用 cuda/float16`；auto 编码器 `h264_nvenc`。
+- 这台的 ffmpeg 没有 VideoToolbox：按 Mac 的顺序试，`h264_videotoolbox` 试编失败，退到 `libx264`（Mac 上编码器不可用时就这样退）。
+- 小测试 30 条（含 15 条两个平台的分支）约 13 秒全过；`python tests/smoke.py` 全部通过，1 分 49 秒（sync1 改成给选题文件夹，打印 `原片: sync1/原片/`；转写链路 SSML 改由同一份台词生成，SAPI 合成 69.0s，成片 57.100s = 1713 帧）。
+- Mac 这边的依赖不用编译：`pip install --dry-run --only-binary=:all: --platform macosx_14_0_arm64` 对 Python 3.12 / 3.13 / 3.14 都解出全套现成的包（faster-whisper 1.2.1、ctranslate2 4.8.4、onnxruntime 1.32.0、av 19.0.2、numpy 2.5.5 …）。
 
 ### 2026-11-28：自造素材 + AI07 原片（ffmpeg 8.0.1，RTX 4060 Laptop）
 
