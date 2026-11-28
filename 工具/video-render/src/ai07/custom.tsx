@@ -7,7 +7,8 @@
 import React from 'react';
 import {AbsoluteFill, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Video} from '@remotion/media';
-import {P, at, clamp} from '../photo/kit';
+import {P, at} from '../photo/kit';
+import {clamp} from '../photo/motion';
 import {CustomMap} from '../photo/engine';
 
 // end：片子放到第几帧收掉；fade：收之前淡出几帧（0 = 放满直接切）

@@ -3,6 +3,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Img, continueRender, delayRender, interpolate, useCurrentFrame} from 'remotion';
 import {Theme, useC} from '../ui';
+import {clamp} from './motion';
 import smileyWoff2 from '../../assets/fonts/SmileySans-Oblique.ttf.woff2';
 import wenkaiWoff2 from '../../assets/fonts/LXGWWenKai-Medium.woff2';
 import jinshuWoff2 from '../../assets/fonts/ChillJinshuSong-Heavy.woff2';
@@ -50,11 +51,9 @@ export const useFonts = () => {
 
 export type P = {steps: number[]; step: number; dur: number; chapter?: number; title?: string};
 export const at = (p: P, i: number) => p.steps[Math.min(i, p.steps.length - 1)] ?? 0;
-export const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-export const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 export const SHADOW = '0 4px 28px #000D, 0 1px 4px #000A';
 
-// ---------- 照片底：缓慢推拉 + 文字侧压暗 ----------
+// ---------- 照片底：匀速推拉（头尾都被剪掉，匀速才不会每个镜头里加减速）+ 文字侧压暗 ----------
 export type Grad = 'left' | 'right' | 'top' | 'bottom' | 'none' | 'all';
 export const Photo: React.FC<{
   src: string; dur: number; zoom?: [number, number]; origin?: string; grad?: Grad; dim?: number; blur?: number; opacity?: number; pos?: string; tint?: string; tintOpacity?: number;

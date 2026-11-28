@@ -17,10 +17,7 @@ import {AbsoluteFill, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Video} from '@remotion/media';
 import {useC} from '../ui';
 import {Sfx} from '../sfx';
-
-const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+import {DUR, clamp, easeInOut, easeOut} from './motion';
 // 脸轨（scripts/aroll_face.py 生成，register.tsx 从 faces.ts 塞进 spec.faceKeys）：[帧, x, y]，x 脸框中心、y 两眼连线，A-roll 画面比例。
 // 相邻两个关键帧之间慢进慢出：值相同 = 停住，帧号只差 1 = 跳剪处硬切，隔 30 帧 = 同一条里人挪了、平移重新对中
 export type FaceKey = [number, number, number];
@@ -79,7 +76,7 @@ export const buildArollSegs = (spec: ArollSpec, frameOf: (at: string) => number,
   return out;
 };
 
-const TRANS = 24;      // 切换帧数
+const TRANS = DUR.move;   // 切换帧数
 const HALF = {x: 60, y: 90, w: 640, h: 720};   // half 态左侧卡：右边界 700，不碰 layout=right 的字列（x≥760）；底边 810 不进字幕区
 // 每种模式的几何：圆心、半径（full 的半径足够盖住全屏对角）、半屏宽
 type Geo = {cx: number; cy: number; r: number; halfW: number; op: number};

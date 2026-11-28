@@ -11,10 +11,8 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {useC} from '../ui';
 import {Sfx} from '../sfx';
 import {FONTS, T} from './kit';
+import {DUR, clamp, easeIn, easeInOut, easeOut} from './motion';
 
-const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const NUM: React.CSSProperties = {fontFamily: FONTS.num, fontVariantNumeric: 'tabular-nums', letterSpacing: 0, lineHeight: 1};
 
 // ---------- Odometer ----------
@@ -37,7 +35,7 @@ const Digit: React.FC<{from: number; to: number; at: number; dur: number; size: 
     </span>
   );
 };
-export const Odometer: React.FC<{from: string; to: string; at: number; dur?: number; size?: number; color?: string; stagger?: number; sfx?: boolean}> = ({from, to, at: a, dur = 28, size = 120, color, stagger = 3, sfx = true}) => {
+export const Odometer: React.FC<{from: string; to: string; at: number; dur?: number; size?: number; color?: string; stagger?: number; sfx?: boolean}> = ({from, to, at: a, dur = DUR.move, size = 120, color, stagger = 3, sfx = true}) => {
   const C = useC();
   const col = color ?? C.gold;
   // 右对齐补位：from 比 to 短时左边补空格（用 0 占位但不显示会更复杂，直接补空格）
@@ -69,7 +67,7 @@ export const Odometer: React.FC<{from: string; to: string; at: number; dur?: num
 // 翻板本身绕中线转：前半程正面 = 旧值上半，后半程背面 = 新值下半。中途能清楚看到"一张牌正在翻"。
 // 字宽估算：汉字 1 em、ASCII 0.55 em（翻牌要固定宽，absolute 层撑不开盒子）
 const estW = (s: string, size: number) => Array.from(s.replace(/\*\*|\[\[|\]\]|\(\(|\)\)|~~/g, '')).reduce((n, ch) => n + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1 : 0.56), 0) * size;
-export const Flap: React.FC<{from: React.ReactNode; to: React.ReactNode; fromText?: string; toText?: string; at: number; dur?: number; size?: number; color?: string; toColor?: string; w?: number; sfx?: boolean}> = ({from, to, fromText, toText, at: a, dur = 16, size = 96, color, toColor, w: w0, sfx = true}) => {
+export const Flap: React.FC<{from: React.ReactNode; to: React.ReactNode; fromText?: string; toText?: string; at: number; dur?: number; size?: number; color?: string; toColor?: string; w?: number; sfx?: boolean}> = ({from, to, fromText, toText, at: a, dur = DUR.flip, size = 96, color, toColor, w: w0, sfx = true}) => {
   const C = useC();
   const f = useCurrentFrame();
   const w = w0 ?? Math.ceil(Math.max(estW(fromText ?? String(from), size), estW(toText ?? String(to), size)) + 72);
@@ -100,20 +98,21 @@ export const Flap: React.FC<{from: React.ReactNode; to: React.ReactNode; fromTex
 };
 
 // ---------- Slam ----------
-// 从 3× 缩到 1×（6 帧），到位时整体抖 6 帧 + impact；可带前缀后缀。给本期的核心数字。
+// 从 2.8× 越落越快砸到 1×，第 SLAM_HIT 帧撞上：撞击声和抖动都落在这一帧（之前是减速落地，像轻放）；可带前缀后缀。给本期的核心数字。
+const SLAM_HIT = 7;
 export const Slam: React.FC<{children: React.ReactNode; at: number; size?: number; color?: string; shake?: number; sfx?: boolean}> = ({children, at: a, size = 180, color, shake = 10, sfx = true}) => {
   const C = useC();
   const f = useCurrentFrame();
   if (f < a) return null;
-  const s = interpolate(f - a, [0, 7], [2.8, 1], {...clamp, easing: easeOut});
+  const s = interpolate(f - a, [0, SLAM_HIT], [2.8, 1], {...clamp, easing: easeIn});
   const o = interpolate(f - a, [0, 4], [0, 1], clamp);
-  const d = f - a - 7;
+  const d = f - a - SLAM_HIT;
   const sx = d >= 0 && d < 6 ? Math.sin(d * 3.3) * shake * ((6 - d) / 6) : 0;
   const sy = d >= 0 && d < 6 ? Math.cos(d * 2.9) * shake * 0.6 * ((6 - d) / 6) : 0;
-  const blur = interpolate(f - a, [0, 6], [8, 0], clamp);
+  const blur = interpolate(f - a, [0, SLAM_HIT], [8, 0], clamp);
   return (
     <div style={{display: 'inline-block', transform: `scale(${s}) translate(${sx}px, ${sy}px)`, opacity: o, filter: `blur(${blur}px)`, fontSize: size, color: color ?? C.gold, fontFamily: FONTS.num, fontWeight: 900, lineHeight: 1, letterSpacing: -2, textShadow: '0 6px 40px #000E, 0 2px 6px #000A'}}>
-      {sfx && <Sfx at={a + 6} name="impact" vol={0.5} />}
+      {sfx && <Sfx at={a + SLAM_HIT} name="impact" vol={0.5} />}
       {children}
     </div>
   );
@@ -129,7 +128,7 @@ export const Rank: React.FC<{rows: RankRow[]; orders: string[][]; stepAt: (i: nu
   const si = Math.min(step, orders.length - 1);
   const cur = orders[si], prev = orders[Math.max(0, si - 1)];
   const t0 = stepAt(si);
-  const k = si === 0 ? 1 : interpolate(f, [t0, t0 + 26], [0, 1], {...clamp, easing: easeInOut});
+  const k = si === 0 ? 1 : interpolate(f, [t0, t0 + DUR.move], [0, 1], {...clamp, easing: easeInOut});
   return (
     <div style={{position: 'relative', width: w, height: rows.length * rowH}}>
       {rows.map((r) => {
@@ -196,7 +195,7 @@ export const StackUnits: React.FC<{n: number; at: number; unit: React.ReactNode;
 
 // ---------- Fill ----------
 // 容器（圆角竖筒或横条）里液面从 from 升到 / 降到 pct（0–100，from 默认 0），液面有轻微波动；数字跟着滚。
-export const Fill: React.FC<{pct: number; from?: number; at: number; dur?: number; w?: number; h?: number; color?: string; label?: string; horizontal?: boolean; showPct?: boolean}> = ({pct, from = 0, at: a, dur = 40, w = 160, h = 320, color, label, horizontal = false, showPct = true}) => {
+export const Fill: React.FC<{pct: number; from?: number; at: number; dur?: number; w?: number; h?: number; color?: string; label?: string; horizontal?: boolean; showPct?: boolean}> = ({pct, from = 0, at: a, dur = DUR.slow, w = 160, h = 320, color, label, horizontal = false, showPct = true}) => {
   const C = useC();
   const f = useCurrentFrame();
   const k = interpolate(f, [a, a + dur], [from / 100, pct / 100], {...clamp, easing: easeOut});

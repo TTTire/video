@@ -8,7 +8,8 @@
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Sfx} from '../fx';
-import {P, at, clamp} from './kit';
+import {P, at} from './kit';
+import {DUR, clamp, easeIn, easeInOut, easeOut} from './motion';
 import type {SceneSpec} from './engine';
 // 背景网格：工具/论文背景.png（用户 2026-11-15 给的）从 (29, 29) 切 600×600，正好 10×10 格，平铺无缝：每 60 px 一条 2 px 灰线
 import gridBg from '../../assets/docpage/grid.png';
@@ -20,12 +21,11 @@ export type DocBeat = {at?: number; delay?: number; page: number; hl?: Box[]; cl
 export type DocSpec = {pages: {src: string; w: number; h: number}[]; beats: DocBeat[]; enter?: 'slide' | 'none'; maxZoom?: number};
 
 export const DOC_WIN = {x: 1020, y: 60, w: 600, h: 760};
-const MOVE = 22;   // 聚焦平移 / 缩放（帧）
-const FLIP = 14;   // 硬翻：前一半旧页压扁，后一半新页展开
-const SLIDE = 18;  // 第一拍从下往上滑入
-const WIPE = 12;   // 高亮从左往右擦出
+const MOVE = DUR.move;    // 聚焦平移 / 缩放（帧）
+const FLIP = DUR.flip;    // 翻页：前一半旧页转到侧面（越转越快），后一半新页从侧面转回来（越转越慢），带透视
+const SLIDE = DUR.move;   // 第一拍从下往上滑入
+const WIPE = DUR.wipe;    // 高亮从左往右擦出
 const HL = '#F2F10A';   // 高亮色固定荧光黄（用户 2026-11-15 定，不跟本期 gold）；multiply 叠在白纸上，黑字照样黑
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 type View = {scale: number; cx: number; cy: number};   // 页面像素 → 画布的缩放；窗口中心对准页面上哪一点（归一化）
 // 整页放进窗口，四周留 2% 边
@@ -62,10 +62,10 @@ export const DocPage: React.FC<P & {spec: SceneSpec}> = (p) => {
   const firstHalf = flipping && f < b.t + FLIP / 2;
   const shown = firstHalf ? cur - 1 : cur;   // 画哪一拍的页（翻页前一半还是旧页）
   let view = viewOf(shown);
-  let flipX = 1;
+  let flipDeg = 0;
   if (flipping) {
     const k = (f - b.t) / (FLIP / 2);
-    flipX = firstHalf ? 1 - k : k - 1;
+    flipDeg = firstHalf ? 90 * easeIn(k) : -90 * (1 - easeOut(k - 1));
   } else if (cur > 0 && beats[cur - 1].page === b.page) {
     const v0 = viewOf(cur - 1);
     const k = easeInOut(interpolate(f, [b.t, b.t + MOVE], [0, 1], clamp));
@@ -74,7 +74,7 @@ export const DocPage: React.FC<P & {spec: SceneSpec}> = (p) => {
   const page = doc.pages[beats[shown].page];
   const W = page.w * view.scale, H = page.h * view.scale;
   const left = DOC_WIN.w / 2 - view.cx * W, top = DOC_WIN.h / 2 - view.cy * H;
-  const slide = doc.enter === 'none' ? 1 : interpolate(f, [t0, t0 + SLIDE], [0, 1], {...clamp, easing: easeInOut});
+  const slide = doc.enter === 'none' ? 1 : interpolate(f, [t0, t0 + SLIDE], [0, 1], {...clamp, easing: easeOut});
 
   // 每一拍这一页真正开始的帧：翻页那一拍要等翻完；enter none 的第一拍是接着上一场，当作早已开始
   const startOf = (i: number) => (i === 0 && doc.enter === 'none' ? beats[0].t - MOVE : beats[i].t + (i > 0 && beats[i - 1].page !== beats[i].page ? FLIP : 0));
@@ -103,11 +103,11 @@ export const DocPage: React.FC<P & {spec: SceneSpec}> = (p) => {
       <div style={{position: 'absolute', left: DOC_WIN.x, top: DOC_WIN.y, width: DOC_WIN.w, height: DOC_WIN.h, overflow: 'hidden',
         opacity: slide, transform: `translateY(${(1 - slide) * 260}px)`}}>
         <div style={{position: 'absolute', left, top, width: W, height: H, background: '#FFFFFF', boxShadow: '0 30px 80px #000C, 0 0 0 1px #FFFFFF22',
-          transform: `scaleX(${Math.max(0.001, flipX)})`, transformOrigin: `${DOC_WIN.w / 2 - left}px 50%`}}>
+          transform: `perspective(1600px) rotateY(${flipDeg}deg)`, transformOrigin: `${DOC_WIN.w / 2 - left}px 50%`}}>
           <Img src={staticFile(page.src)} style={{width: '100%', height: '100%', display: 'block'}} />
           {hls.map((h, i) => (
             <div key={i} style={{position: 'absolute', left: h.box[0] * W, top: h.box[1] * H, height: h.box[3] * H, borderRadius: 3,
-              width: h.box[2] * W * interpolate(f, [h.t, h.t + WIPE], [0, 1], clamp),
+              width: h.box[2] * W * interpolate(f, [h.t, h.t + WIPE], [0, 1], {...clamp, easing: easeOut}),
               background: HL, opacity: h.fresh ? 1 : 0.45, mixBlendMode: 'multiply'}} />
           ))}
           {hole && <div style={{position: 'absolute', left: hole[0] * W - 8, top: hole[1] * H - 8, width: hole[2] * W + 16, height: hole[3] * H + 16, borderRadius: 8,

@@ -5,10 +5,9 @@ import React from 'react';
 import {Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {useC} from '../ui';
 import {CardCtx, CardKind, FONTS, H, INK, INK_EM, T} from './kit';
+import {DUR, clamp, easeInOut, easeOut} from './motion';
 
-const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-
-// 漂动：每张卡用自己的种子，相位错开，±6px，周期约 4 秒
+// 漂动：每张卡用自己的种子，相位错开，±6px，周期约 8 秒
 export const useFloat = (seed = 0, amp = 6) => {
   const f = useCurrentFrame();
   return Math.sin(f / 38 + seed * 1.7) * amp;
@@ -51,12 +50,12 @@ export const TactileShell: React.FC<{
   );
 };
 
-// 入场：从侧面飞入 + 轻回弹（卡片是"物"，所以有重量感：damping 高一点，不乱弹）
+// 入场：从侧面飞入 + 轻回弹（卡片是"物"，所以有重量感：damping 高一点，不乱弹）。只给卡片用，卡里第一批字跟着卡一起显，不再各自叠一层渐显
 export const CardEnter: React.FC<{at: number; dir?: 'left' | 'right' | 'up' | 'down'; dist?: number; children: React.ReactNode}> = ({at, dir = 'up', dist = 160, children}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const p = spring({frame: f - at, fps, config: {damping: 16, stiffness: 120, mass: 1.1}});
-  const o = interpolate(f, [at, at + 8], [0, 1], clamp);
+  const o = interpolate(f, [at, at + DUR.fade], [0, 1], {...clamp, easing: easeOut});
   const d = (1 - p) * dist;
   const t = dir === 'left' ? `translateX(${-d}px) rotate(${(1 - p) * -3}deg)` : dir === 'right' ? `translateX(${d}px) rotate(${(1 - p) * 3}deg)` : dir === 'up' ? `translateY(${d}px)` : `translateY(${-d}px)`;
   return <div style={{opacity: o, transform: `${t} scale(${0.94 + 0.06 * p})`}}>{children}</div>;
@@ -168,7 +167,7 @@ export const Graph: React.FC<{w: number; h: number; nodes: GraphNode[]; edges: G
           const a = nodes.find((n) => n.id === e.from)!, b = nodes.find((n) => n.id === e.to)!;
           const start = (e.at !== undefined ? stepAt(e.at) + (e.delay ?? 0) : Math.max(stepAt(a.at) + (a.delay ?? 0), stepAt(b.at) + (b.delay ?? 0))) + 10;
           if (step < (e.at ?? Math.max(a.at, b.at))) return null;
-          const k = interpolate(f, [start, start + 26], [0, 1], clamp);
+          const k = interpolate(f, [start, start + DUR.move], [0, 1], {...clamp, easing: easeInOut});
           const p1 = pos[e.from], p2 = pos[e.to];
           const dx = p2.cx - p1.cx, dy = p2.cy - p1.cy;
           const len = Math.hypot(dx, dy);

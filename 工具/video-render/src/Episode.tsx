@@ -3,6 +3,7 @@ import {AbsoluteFill, Sequence} from 'remotion';
 import {Theme, ThemeCtx, useStep} from './ui';
 import {Enter, SceneMotion} from './fx';
 import {GridOverlay, P} from './photo/kit';
+import {DUR} from './photo/motion';
 
 // 时间轴的一个场景：from / dur 是帧；steps 是场景内每条要点开始的帧（相对场景开头）；章节卡带 chapter / title
 export type TimelineScene = {scene: string; from: number; dur: number; steps: number[]; chapter?: number; title?: string};
@@ -18,15 +19,18 @@ export type EpisodeProps = {
 
 const SceneWrap: React.FC<{sc: TimelineScene; Comp: React.FC<P>; enter: Enter}> = ({sc, Comp, enter}) => {
   const step = useStep(sc.steps);
-  return <SceneMotion dur={sc.dur} enter={enter}><Comp {...sc} step={step} /></SceneMotion>;
+  return <SceneMotion enter={enter}><Comp {...sc} step={step} /></SceneMotion>;
 };
 
 export const Episode: React.FC<EpisodeProps> = ({timeline, scenes, theme: C, enter, subtitles = false, grid = false, overlay}) => (
   <ThemeCtx.Provider value={C}>
     <AbsoluteFill style={{background: C.bg}}>
-      {timeline.scenes.map((sc, i) => (
-        <Sequence key={i} from={sc.from} durationInFrames={sc.dur} premountFor={30}><SceneWrap sc={sc} Comp={scenes[sc.scene]} enter={enter[sc.scene] ?? 'cut'} /></Sequence>
-      ))}
+      {timeline.scenes.map((sc, i) => {
+        const next = timeline.scenes[i + 1];
+        // 下一场是柔切 / 缩放 / 横推 / 章节卡：这一场多画 DUR.cross 帧垫在下面，两场交叠，不暗场
+        const tail = next && (enter[next.scene] ?? 'cut') !== 'cut' ? DUR.cross : 0;
+        return <Sequence key={i} from={sc.from} durationInFrames={sc.dur + tail} premountFor={30}><SceneWrap sc={sc} Comp={scenes[sc.scene]} enter={enter[sc.scene] ?? 'cut'} /></Sequence>;
+      })}
       {overlay}
       {subtitles && timeline.subs.map((s, i) => (
         <Sequence key={'s' + i} from={s.from} durationInFrames={s.dur + 8} layout="none">

@@ -4,9 +4,9 @@
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Theme, useC} from '../ui';
-import {Enter} from '../fx';
-import {CountUp, FadeIn, Sfx, SfxName, Stamp, StrikeLine, FADE_FRAMES} from '../fx';
-import {at, Box, BoxSpec, CardKind, useInk, Em, FONTS, FontKey, Grad, H, P, Photo, PHOTO_THEME, Quote, SHADOW, T, Tag, TITLE_FONT, clamp, ease, regionBox, regionOrigin, SAFE_RIGHT_X} from './kit';
+import {CountUp, Enter, EnterHoldCtx, FadeIn, Sfx, SfxName, Stamp, STAMP_LAND, StrikeLine} from '../fx';
+import {at, Box, BoxSpec, CardKind, useInk, Em, FONTS, FontKey, Grad, H, P, Photo, PHOTO_THEME, Quote, SHADOW, T, Tag, TITLE_FONT, regionBox, regionOrigin, SAFE_RIGHT_X} from './kit';
+import {DUR, clamp, easeIn, easeInOut, easeOut} from './motion';
 import {CardEnter, Graph, GraphEdge, GraphNode, TactileCardShell, TPhoto} from './tactile';
 import {Fill, Flap, Odometer, Rank, RankRow, Slam, StackUnits} from './numfx';
 import type {ArollSize, ArollSpec} from './aroll';
@@ -18,7 +18,7 @@ type Dir = 'left' | 'right' | 'up' | 'down';
 // at / until / swap.at / strikeAt / orderAt 都是场景内第几条要点。同一条要点里的先后：delay = at 那条开始后再过几帧出，untilDelay = until 那条开始后再过几帧收
 type Base = {at?: number; delay?: number; until?: number; untilDelay?: number; dir?: Dir; box?: string; sfx?: SfxName | null; vol?: number; font?: FontKey; quote?: boolean; size?: number; card?: CardKind; label?: string; tabColor?: string; stagger?: number; textfx?: 'outline' | 'gradient' | 'reveal'};
 export type Item = Base & (
-  | {type: 'h'; text: string; size?: number; color?: string; strikeAt?: number; em?: [number, number]}
+  | {type: 'h'; text: string; size?: number; color?: string; strikeAt?: number; strikeDelay?: number; em?: [number, number]}
   | {type: 't'; text: string; size?: number; color?: string}
   | {type: 'tag'; text: string; size?: number; color?: string; dark?: boolean}
   | {type: 'stamp'; text: string; size?: number; color?: string; rotate?: number}
@@ -33,7 +33,7 @@ export type Item = Base & (
   // ---- 2026-10-29 新增：实物卡 + 数值动效 ----
   // photo 卡：一个实体一张。img 是 public/<ep>/cards/<img>.jpg（C01…）；title 中文大词；sub 英文小字；w 卡宽（默认 420）
   | {type: 'photocard'; img: string; title?: string; sub?: string; w?: number; imgH?: number}
-  // 一排 photo 卡（2–4 张并排），each 里每张可以自己写 at（相对本元素的 at 偏移几条要点）和 delay（那条开始后几帧）；不写就跟本元素一起出（本元素的 delay），每张错开 6 帧
+  // 一排 photo 卡（2–4 张并排），each 里每张可以自己写 at（相对本元素的 at 偏移几条要点）和 delay（那条开始后几帧）；不写就跟本元素一起出（本元素的 delay），每张错开 3 帧
   | {type: 'photorow'; cards: {img: string; title?: string; sub?: string; at?: number; delay?: number}[]; w?: number; gap?: number}
   // 里程表：from/to 字符串（"¥16" → "¥23"、"2011" → "2024"）
   | {type: 'odometer'; from: string; to: string; size?: number; color?: string; dur?: number; label?: string}
@@ -103,7 +103,15 @@ const col = (c: string | undefined, dflt: string, C: Theme = PHOTO_THEME) => {
   if (!c) return dflt;
   return c in C ? C[c as keyof Theme] : c;
 };
-const zoomOf = (l: PhotoLayer): [number, number] => l.zoom ?? (l.move === 'out' ? [1.1, 1.0] : l.move === 'still' ? [1.04, 1.06] : [1.0, 1.12]);
+// 照片推拉：按恒定速度定幅度（每秒 0.6%，夹在 4%–12%），长场景短场景推得一样快；still 只留一点漂
+const KB_SPEED = 0.006;
+const kbAmp = (durFrames: number, min: number, max: number) => Math.min(max, Math.max(min, KB_SPEED * durFrames / 30));
+const zoomOf = (l: PhotoLayer, durFrames: number): [number, number] => {
+  if (l.zoom) return l.zoom;
+  if (l.move === 'still') return [1.04, 1.06];
+  const amp = kbAmp(durFrames, 0.04, 0.12);
+  return l.move === 'out' ? [1 + amp, 1] : [1, 1 + amp];
+};
 // 字号档位：h 88 / t 44 / big 180 / 对白 48（字号刻度图验证过）
 const SCALE = {h: 88, t: 44, big: 180, quote: 48};
 // 卡内小图目录（public/<期号>/cards），photocard / photorow / graph 的 img 从这里取
@@ -127,7 +135,7 @@ const DEFAULT_DIR = (b: BoxSpec): Dir => (b.align === 'center' ? 'up' : b.right 
 const StackRow: React.FC<{row: {big: string; small?: string; color?: string}; i: number; w: number; atFrame: number; color: string | undefined; last: boolean}> = ({row, i, w, atFrame, color, last}) => {
   const C = useC();
   const f = useCurrentFrame();
-  const p = interpolate(f, [atFrame + i * 12, atFrame + i * 12 + FADE_FRAMES], [0, 1], clamp);
+  const p = interpolate(f, [atFrame + i * 12, atFrame + i * 12 + DUR.fade], [0, 1], {...clamp, easing: easeOut});
   return (
     <div style={{
       position: 'absolute', left: i * 44, top: i * 122, width: w, boxSizing: 'border-box', borderRadius: 18, padding: '22px 40px',
@@ -142,7 +150,7 @@ const StackRow: React.FC<{row: {big: string; small?: string; color?: string}; i:
 };
 const NumCell: React.FC<{at: number; label?: string; value: string; size: number; color: string}> = ({at: a, label, value, size, color}) => {
   const f = useCurrentFrame();
-  const sp = interpolate(f, [a, a + FADE_FRAMES], [0, 1], clamp);
+  const sp = interpolate(f, [a, a + DUR.fade], [0, 1], {...clamp, easing: easeOut});
   return (
     <div style={{opacity: sp, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
       {label && <T size={30}>{label}</T>}
@@ -151,31 +159,42 @@ const NumCell: React.FC<{at: number; label?: string; value: string; size: number
   );
 };
 
-// until 到了没有：过了 until 那条要点，或者在那条里过了 untilDelay 帧
-const gone = (it: Item, p: P, f: number) => it.until !== undefined && (p.step > it.until || (p.step === it.until && f >= at(p, it.until) + (it.untilDelay ?? 0)));
+// until 那一刻（过了 until 那条要点，或者在那条里过了 untilDelay 帧）；没写 until 就一直留到场景结束
+const endOf = (it: Item, p: P) => {
+  if (it.until === undefined) return Infinity;
+  const end = at(p, it.until) + (it.untilDelay ?? 0);
+  return it.until + 1 < p.steps.length ? Math.min(end, p.steps[it.until + 1]) : end;
+};
+// 卡片里的字：卡出现那一刻的第一批字跟着卡一起显，卡最后一条字收走时卡一起淡出——各自不再叠一层渐显 / 淡出
+const CardLifeCtx = React.createContext<{enterAt: number; exitAt: number | null} | null>(null);
 
 // ---------- 单个元素 ----------
 const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec: SceneSpec}> = ({it, p, box, custom, spec}) => {
   const C = useC();
   const ink = useInk();   // 卡内黑字 / 卡外白字
   const f = useCurrentFrame();
+  const cards = React.useContext(CardsCtx);
+  const hold = React.useContext(EnterHoldCtx);   // 柔切 / 缩放 / 横推进来的场景：交叠那几帧字先不出
+  const card = React.useContext(CardLifeCtx);
   const step = it.at ?? 0;
-  if (p.step < step) return null;
-  if (gone(it, p, f)) return null;
-  const a = at(p, step) + (it.delay ?? 0);
+  const end = endOf(it, p);
+  if (p.step < step || f >= end) return null;
+  const a = Math.max(hold, at(p, step) + (it.delay ?? 0));
   const dir = it.dir ?? DEFAULT_DIR(box);
   const align = box.align ?? 'left';
   const sfxName = it.sfx === null ? null : it.sfx ?? DEFAULT_SFX[it.type] ?? null;
+  // 声音对动作落定的那一帧：盖章在落下来的那一下响
+  const sndAt = it.type === 'stamp' ? a + STAMP_LAND : a;
   // 场景第一帧出现的元素不响（场景切换已经有声音）
-  const snd = sfxName && a > 2 ? <Sfx at={a} name={sfxName} vol={it.vol ?? (sfxName === 'impact' ? 0.45 : 0.3)} /> : null;
-  const fade = (node: React.ReactNode) => <>{snd}<FadeIn at={a}>{node}</FadeIn></>;
+  const snd = sfxName && sndAt > 2 ? <Sfx at={sndAt} name={sfxName} vol={it.vol ?? (sfxName === 'impact' ? 0.45 : 0.3)} /> : null;
+  const fade = (node: React.ReactNode) => (card && a <= card.enterAt ? <>{snd}{node}</> : <>{snd}<FadeIn at={a}>{node}</FadeIn></>);
   // 元素级换字体：font: "song" / "kai" / "num" / "sans" / "title"
   const ff = it.font ? {fontFamily: FONTS[it.font]} : {};
   // 对白：稿子里已经带了引号就先去掉，Quote 自己加金色引号
   const unq = (t: string) => t.replace(/^[“"「『']+|[”"」』']+$/g, '');
   const NUM = {fontFamily: FONTS.num, fontVariantNumeric: 'tabular-nums' as const, letterSpacing: 0};
 
-  switch (it.type) {
+  const body = ((): React.ReactNode => { switch (it.type) {
     case 'h': {
       if (it.quote) return fade(<Quote size={it.size ?? 52} color={col(it.color, ink.main, C)} align={align}>{rich(unq(it.text), C)}</Quote>);
       const sz = it.size ?? SCALE.h;
@@ -185,7 +204,7 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
         : it.textfx === 'gradient'
           ? {backgroundImage: `linear-gradient(96deg, ${col(it.color, C.gold, C)} 0%, #FFD9A0 45%, ${C.coral} 100%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', textShadow: 'none'}
           : {};
-      const revealK = it.textfx === 'reveal' ? interpolate(f, [a, a + 18], [0, 1], clamp) : 1;
+      const revealK = it.textfx === 'reveal' ? interpolate(f, [a, a + DUR.wipe], [0, 1], {...clamp, easing: easeOut}) : 1;
       const revealStyle: React.CSSProperties = it.textfx === 'reveal' ? {clipPath: `inset(-20px ${(1 - revealK) * 100}% -20px -20px)`} : {};
       // stagger 逐字：每个字错开 3 帧上浮，上浮幅度 0.25*size（0.5 太跳）
       if (it.stagger) {
@@ -193,7 +212,7 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
           <div style={{...fxStyle, ...revealStyle}}>
             <div style={{fontFamily: TITLE_FONT, fontWeight: 800, fontSize: sz, lineHeight: 1.16, letterSpacing: 2, textAlign: align, color: col(it.color, ink.main, C), textShadow: it.textfx ? 'none' : ink.shadow}}>
               {it.text.split('').map((ch, i) => {
-                const k = 1 - Math.pow(1 - Math.min(1, Math.max(0, (f - a - i * (it.stagger ?? 3)) / 10)), 3);
+                const k = easeOut(Math.min(1, Math.max(0, (f - a - i * (it.stagger ?? 3)) / DUR.fade)));
                 const hot = it.em && i >= it.em[0] && i < it.em[1];
                 return <span key={i} style={{display: 'inline-block', opacity: it.textfx === 'gradient' ? 1 : k, transform: `translateY(${(1 - k) * 0.25 * sz}px)`, color: hot ? ink.em : undefined}}>{ch}</span>;
               })}
@@ -204,7 +223,7 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
       return fade(
       <div style={{position: 'relative', display: 'inline-block', ...revealStyle}}>
         <H size={sz} color={col(it.color, ink.main, C)} align={align} style={{...ff, ...fxStyle}}>{rich(it.text, C)}</H>
-        {it.strikeAt !== undefined && p.step >= it.strikeAt && <><Sfx at={at(p, it.strikeAt)} name="swipe" vol={0.45} /><StrikeLine at={at(p, it.strikeAt)} /></>}
+        {it.strikeAt !== undefined && p.step >= it.strikeAt && <><Sfx at={at(p, it.strikeAt) + (it.strikeDelay ?? 0)} name="swipe" vol={0.45} /><StrikeLine at={at(p, it.strikeAt) + (it.strikeDelay ?? 0)} /></>}
       </div>);
     }
     case 't':
@@ -218,7 +237,7 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
       return fade(<H size={it.size ?? SCALE.big} color={col(it.color, ink.em, C)} align={align} style={{lineHeight: 1, ...(numeric ? NUM : ff)}}>{rich(it.text, C)}</H>);
     }
     case 'count': {
-      const dur = it.dur ?? 36;
+      const dur = it.dur ?? DUR.slow;
       return fade(
         <div style={{display: 'flex', alignItems: 'baseline', gap: 28, justifyContent: align === 'center' ? 'center' : undefined}}>
           {it.label && <T size={40}>{it.label}</T>}
@@ -257,7 +276,7 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
       return (
         <div style={{fontFamily: TITLE_FONT, fontWeight: 800, fontSize: sz, lineHeight: 1.16, letterSpacing: 2, textAlign: align}}>
           {it.text.split('').map((ch, i) => {
-            const k = 1 - Math.pow(1 - Math.min(1, Math.max(0, (f - a - i * (it.stagger ?? 3)) / 10)), 3);
+            const k = easeOut(Math.min(1, Math.max(0, (f - a - i * (it.stagger ?? 3)) / DUR.fade)));
             const hot = it.em && i >= it.em[0] && i < it.em[1];
             return <span key={i} style={{display: 'inline-block', opacity: k, transform: `translateY(${(1 - k) * 0.25 * sz}px)`, color: hot ? ink.em : ink.main}}>{ch}</span>;
           })}
@@ -267,18 +286,16 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
     case 'sfx': return <Sfx at={a} name={it.name} variant={it.variant} vol={it.vol} dur={it.dur} endAt={it.endAt} fade={it.fade} />;
     // ---- 实物卡 + 数值动效 ----
     case 'photocard': {
-      const cards = React.useContext(CardsCtx);
       return <>{snd}<CardEnter at={a} dir={dir} dist={140}><TPhoto src={staticFile(`${cards}/${it.img}.jpg`)} title={it.title ? rich(it.title, C) : undefined} sub={it.sub} w={it.w} imgH={it.imgH} seed={a % 7} /></CardEnter></>;
     }
     case 'photorow': {
-      const cards = React.useContext(CardsCtx);
       const w = it.w ?? 380;
       return (
         <div style={{display: 'flex', gap: it.gap ?? 28, alignItems: 'flex-start', justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : undefined}}>
           {it.cards.map((c, i) => {
             const st = step + (c.at ?? 0);
             if (p.step < st) return <div key={i} style={{width: w}} />;
-            const aa = at(p, st) + (c.delay ?? (c.at ? 0 : (it.delay ?? 0) + i * 6));
+            const aa = at(p, st) + (c.delay ?? (c.at ? 0 : (it.delay ?? 0) + i * 3));
             return <CardEnter key={i} at={aa} dir={i < it.cards.length / 2 ? 'left' : 'right'} dist={120}><TPhoto src={staticFile(`${cards}/${c.img}.jpg`)} title={c.title ? rich(c.title, C) : undefined} sub={c.sub} w={w} seed={i} /></CardEnter>;
           })}
         </div>
@@ -308,7 +325,6 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
     case 'units': return <StackUnits n={it.n} at={a} unit={it.unit} cols={it.cols} size={it.size} max={it.max} label={it.label} color={it.color ? col(it.color, C.gold, C) : undefined} />;
     case 'fill': return <div style={{opacity: f >= a ? 1 : 0}}><Fill pct={it.pct} from={it.from} at={a} w={it.w} h={it.h} color={it.color ? col(it.color, C.gold, C) : undefined} label={it.label} horizontal={it.horizontal} showPct={it.showPct} /></div>;
     case 'graph': {
-      const cards = React.useContext(CardsCtx);
       const nodes: GraphNode[] = it.nodes.map((n) => ({
         id: n.id, x: n.x, y: n.y, w: n.w ?? 360, h: n.img ? Math.round((n.w ?? 360) * 0.72) + 130 : 150, at: step + (n.at ?? 0), delay: n.delay ?? (n.at ? undefined : it.delay),
         node: n.img
@@ -323,8 +339,10 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
       if (!Comp) return <div style={{position: 'absolute', left: 100, top: 500, color: 'red', fontSize: 40}}>custom "{it.name}" 不存在</div>;
       return <Comp {...p} spec={spec} />;
     }
-  }
-  return null;
+  } return null; })();
+  // 收字：until 那一刻之前 DUR.exit 帧淡出（越淡越快），下一条字到点时位置已经空了；跟卡一起收的交给卡
+  if (end === Infinity || (card && card.exitAt !== null && end >= card.exitAt)) return <>{body}</>;
+  return <div style={{opacity: interpolate(f, [end - DUR.exit, end], [1, 0], {...clamp, easing: easeIn})}}>{body}</div>;
 };
 
 // 不进文字框、直接铺满画面的元素
@@ -346,17 +364,18 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
   const SceneViewInner: React.FC<P> = (p) => {
     const C = useC();
     const f = useCurrentFrame();
+    const hold = React.useContext(EnterHoldCtx);
     const items = spec.items ?? [];
 
     if (spec.type === 'chapter') {
       return (
         <AbsoluteFill>
           <Sfx at={0} name="flip" vol={0.4} />
-          <Photo src={src(spec.photo || ep.chapterPhoto)} dur={p.dur} zoom={[1.05, 1.1]} blur={14} dim={0.55} tint={st.tint} tintOpacity={st.tintOpacity} />
+          <Photo src={src(spec.photo || ep.chapterPhoto)} dur={p.dur} zoom={[1.05, 1.05 + kbAmp(p.dur, 0.02, 0.05)]} blur={14} dim={0.55} tint={st.tint} tintOpacity={st.tintOpacity} />
           <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', gap: 30}}>
             <FadeIn at={0}><Tag size={40}>第 {p.chapter} 章</Tag></FadeIn>
             <FadeIn at={6}><H size={110} align="center">{p.title}</H></FadeIn>
-            <div style={{width: interpolate(f, [10, 40], [0, 420], clamp), height: 6, background: C.gold, borderRadius: 3}} />
+            <div style={{width: interpolate(f, [10, 10 + DUR.move], [0, 420], {...clamp, easing: easeOut}), height: 6, background: C.gold, borderRadius: 3}} />
           </AbsoluteFill>
           {look}
         </AbsoluteFill>
@@ -364,15 +383,16 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
     }
 
     const enterSfx = spec.enterSfx === null ? null : spec.enterSfx ?? 'pop';
-    const swap = spec.swap ? interpolate(f, [at(p, spec.swap.at) + (spec.swap.delay ?? 0), at(p, spec.swap.at) + (spec.swap.delay ?? 0) + 24], [0, 1], clamp) : 0;
+    const swapAt = spec.swap ? at(p, spec.swap.at) + (spec.swap.delay ?? 0) : 0;
+    const swap = spec.swap ? interpolate(f, [swapAt, swapAt + DUR.move], [0, 1], {...clamp, easing: easeInOut}) : 0;
     const boxes: Record<string, BoxSpec> = {main: lb(regionBox(spec.box, spec.center ? CENTER_BOX : L.box))};
     Object.entries(spec.boxes ?? {}).forEach(([k, v]) => { boxes[k] = lb(regionBox(v, DEFAULT_BOX)); });
     const grad: Grad = spec.grad ?? (spec.center ? 'none' : L.grad);
     let splitL = 0, splitR = 0;
     if (spec.split) {
       const [sl, sr] = spec.split.at;
-      splitL = p.step >= sl ? interpolate(f, [at(p, sl), at(p, sl) + 26], [0, 1], {...clamp, easing: ease}) : 0;
-      splitR = p.step >= sr ? interpolate(f, [at(p, sr), at(p, sr) + 26], [0, 1], {...clamp, easing: ease}) : 0;
+      splitL = p.step >= sl ? interpolate(f, [at(p, sl), at(p, sl) + DUR.move], [0, 1], {...clamp, easing: easeOut}) : 0;
+      splitR = p.step >= sr ? interpolate(f, [at(p, sr), at(p, sr) + DUR.move], [0, 1], {...clamp, easing: easeOut}) : 0;
       boxes.L = boxes.L ?? lb({x: 70, y: 100, w: 820});
       boxes.R = boxes.R ?? lb({x: 1030, y: 100, w: 820});
     }
@@ -396,11 +416,11 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
       <AbsoluteFill>
         {enterSfx && <Sfx at={0} name={enterSfx} vol={0.3} />}
         {spec.ambience && <Sfx at={0} name="ambience" variant={typeof spec.ambience === 'string' ? spec.ambience : undefined} dur={p.dur / 30} fade={0.8} vol={0.2} />}
-        <Photo src={src(spec.photo)} dur={p.dur} zoom={zoomOf(spec)} origin={regionOrigin(spec.origin)} grad={grad} dim={spec.dim} blur={spec.blur} pos={spec.pos} opacity={1 - swap} tint={st.tint} tintOpacity={st.tintOpacity} />
+        <Photo src={src(spec.photo)} dur={p.dur} zoom={zoomOf(spec, p.dur)} origin={regionOrigin(spec.origin)} grad={grad} dim={spec.dim} blur={spec.blur} pos={spec.pos} opacity={1 - swap} tint={st.tint} tintOpacity={st.tintOpacity} />
         {spec.swap && p.step >= spec.swap.at && (
           <>
-            <Sfx at={at(p, spec.swap.at) + (spec.swap.delay ?? 0)} name="whoosh" vol={0.3} />
-            <Photo src={src(spec.swap.photo)} dur={p.dur} zoom={zoomOf(spec.swap)} origin={regionOrigin(spec.swap.origin)} grad={spec.swap.grad ?? grad} dim={spec.swap.dim} blur={spec.swap.blur} pos={spec.swap.pos} opacity={swap} tint={st.tint} tintOpacity={st.tintOpacity} />
+            <Sfx at={swapAt} name="whoosh" vol={0.3} />
+            <Photo src={src(spec.swap.photo)} dur={p.dur} zoom={zoomOf(spec.swap, p.dur)} origin={regionOrigin(spec.swap.origin)} grad={spec.swap.grad ?? grad} dim={spec.swap.dim} blur={spec.swap.blur} pos={spec.swap.pos} opacity={swap} tint={st.tint} tintOpacity={st.tintOpacity} />
           </>
         )}
         {spec.split && p.step >= spec.split.at[0] && <><Sfx at={at(p, spec.split.at[0])} name="whoosh" vol={0.35} /><Half code={spec.split.photos[0]} side="left" k={splitL} pos={spec.split.pos?.[0] ?? 'left center'} start={at(p, spec.split.at[0])} /></>}
@@ -415,19 +435,22 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
           const label = b.label ?? (k === 'main' ? spec.cardLabel : undefined);
           const tabColor = b.tabColor ?? (k === 'main' ? spec.cardColor : undefined);
           const cardW = kind ? (b.cardW ?? spec.cardW) : undefined;
-          // 卡壳跟着组里第一条字一起出现：没到那一句之前不画空壳（2026-10 修，之前空壳会先摆在那儿）
+          // 卡壳跟着组里第一条字一起出现；转场交叠那几帧先不出
           const firstStep = Math.min(...list.map((it) => it.at ?? 0));
-          const firstAt = at(p, firstStep) + Math.min(...list.filter((it) => (it.at ?? 0) === firstStep).map((it) => it.delay ?? 0));
-          const shellK = kind ? interpolate(f, [firstAt, firstAt + FADE_FRAMES], [0, 1], clamp) : 1;
+          const firstAt = Math.max(hold, at(p, firstStep) + Math.min(...list.filter((it) => (it.at ?? 0) === firstStep).map((it) => it.delay ?? 0)));
           if (kind && p.step < firstStep) return null;
-          // 组里的字全都 until 过期了，卡壳也别留着（不然屏上挂一张空卡）
-          if (kind && list.every((it) => gone(it, p, f))) return null;
+          // 组里每条字都写了 until：卡跟着最后一条一起淡出，收完就不留空卡
+          const ends = list.map((it) => endOf(it, p));
+          const exitAt = kind && ends.every((e) => e !== Infinity) ? Math.max(...ends) : null;
+          if (exitAt !== null && f >= exitAt) return null;
+          const out = exitAt === null ? 1 : interpolate(f, [exitAt - DUR.exit, exitAt], [1, 0], {...clamp, easing: easeIn});
+          const views = list.map((it, i) => <ItemView key={i} it={it} p={p} box={b} custom={custom} spec={spec} />);
           return (
             <Box key={k} x={b.x} y={b.bottom === undefined ? b.y : undefined} w={b.w} right={b.right}
-              style={{bottom: b.bottom, alignItems: center ? 'center' : b.align === 'right' ? 'flex-end' : 'flex-start', opacity: boxOpacity(k) * shellK}}>
-              <CardEnter at={firstAt} dir={DEFAULT_DIR(b)} dist={kind ? 140 : 0}><TactileCardShell kind={kind} label={label} sub={b.sub ?? (k === 'main' ? spec.cardSub : undefined)} color={tabColor} w={cardW} seed={k.length + (b.y ?? 0) % 5}>
-                {list.map((it, i) => <ItemView key={i} it={it} p={p} box={b} custom={custom} spec={spec} />)}
-              </TactileCardShell></CardEnter>
+              style={{bottom: b.bottom, alignItems: center ? 'center' : b.align === 'right' ? 'flex-end' : 'flex-start', opacity: boxOpacity(k) * out}}>
+              {kind
+                ? <CardLifeCtx.Provider value={{enterAt: firstAt, exitAt}}><CardEnter at={firstAt} dir={DEFAULT_DIR(b)} dist={140}><TactileCardShell kind={kind} label={label} sub={b.sub ?? (k === 'main' ? spec.cardSub : undefined)} color={tabColor} w={cardW} seed={k.length + (b.y ?? 0) % 5}>{views}</TactileCardShell></CardEnter></CardLifeCtx.Provider>
+                : views}
             </Box>
           );
         })}
