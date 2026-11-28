@@ -20,7 +20,7 @@ ROWS = {"T": {"y": 120}, "M": {"y": 400}, "B": {"bottom": 270}}
 REGIONS = {r + c: {**COLS[c], **ROWS[r]} for r in ROWS for c in COLS}
 DEFAULT_BOX = {"x": 90, "y": 120, "w": 900}
 CENTER_BOX = {"x": 90, "y": 110, "w": 1740, "align": "center"}
-LAYOUTS = {"topleft": DEFAULT_BOX, "bottom": {"x": 160, "w": 1600, "bottom": 150, "align": "center"},
+LAYOUTS = {"topleft": DEFAULT_BOX, "bottom": {"x": 160, "w": 1600, "bottom": 260, "align": "center"},
            "right": {"x": SAFE_RIGHT_X - 860, "y": 120, "w": 860, "align": "right"},
            "center": {"x": 90, "y": 300, "w": 1740, "align": "center"}}
 SPLIT_BOX = {"L": {"x": 70, "y": 100, "w": 820}, "R": {"x": 1030, "y": 100, "w": 820}}
@@ -338,8 +338,8 @@ def check(b, stage=None):
         sc = by_id.get(sid)
         if sc is None: continue
         if sc.get("type") == "chapter": continue
-        if sc.get("type") == "series":   # 栏目卡：1 条要点 → 1.5 秒滚序号、再 1.5 秒出 tagline；多条 → 跟第 2、3 条
-            for off in (45, 90) if len(steps) == 1 else steps[1:3]:
+        if sc.get("type") == "series":   # 栏目卡（和 engine.tsx SeriesCard 一样）：不到 3 条要点 → 1.5 秒滚序号、再 1.5 秒出 tagline；3 条及以上 → 跟第 2、3 条
+            for off in (45, 90) if len(steps) < 3 else steps[1:3]:
                 if off < dur: active[min(total - 1, f0 + off)] = 1
             continue
         enter = "flip" if sid == "chapter" else style.get("enter", "blur")
@@ -425,7 +425,7 @@ def check(b, stage=None):
         for t, rects in sorted(rects_by_time.items()):
             live = [(k, r) for k, r in rects]
             for k, r in live:
-                if r[3] > SUBTITLE_Y + 4 and not (layout == "bottom" and k == "main") and ("sub", k) not in seen:
+                if r[3] > SUBTITLE_Y + 4 and ("sub", k) not in seen:
                     seen.add(("sub", k)); R.add("拦", "进字幕区", where(t), f"{k} 那组字估算底边 y≈{r[3]:.0f}，过了字幕线 {SUBTITLE_Y}：收掉前面的字（until）、拆场景，或者往上挪")
                 if r[2] > SAFE_RIGHT_X + 4 and ("right", k) not in seen:
                     seen.add(("right", k)); R.add("拦", "压图标列", where(t), f"{k} 那组字右边到 x≈{r[2]:.0f}，压到抖音右侧图标列（x > {SAFE_RIGHT_X}）")

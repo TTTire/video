@@ -1,8 +1,8 @@
 // A-roll 层（2026-10-29）：你的出镜视频叠在 B-roll 上，用自己的时间轴，不碰场景排版。
 // photo.json 顶层：
 //   "aroll": {
-//     "src": "ai03/aroll.mp4",         // public/ 下，和 srt 同一条时间线、从 0 秒对齐、1080p 30fps
-//     "idle": "bubble",                // cue 之外的状态：bubble 右下小圆 | hide 不出现
+//     "src": "ai07/aroll.mp4",         // public/ 下，和 srt 同一条时间线、从 0 秒对齐、1080p 30fps
+//     "idle": "bubble",                // cue 之外的状态：bubble 小圆（right 母版在左下，其余在右上）| hide 不出现
 //     "bubble": {"d": 260},            // 小圆直径和圆心（默认 260；圆心左下 220,650 / 右上 1770,290，按 layout 和场景 arollSide / arollPos 定；右下不能放，抖音按钮会盖住）
 //     "cues": [{"at": ["0.1", "0.4"], "mode": "full"}, {"at": ["2.3", "2.5"], "mode": "half"}, ...]
 //   }
@@ -40,7 +40,7 @@ export type ArollSize = keyof typeof BUBBLE_SIZE;
 //   有脸轨（faceKeys，scripts/aroll_face.py 生成）时逐帧用脸轨；还没跟脸时用 face
 // bubbleView: 小圆直径装下 A-roll 画面高度的多少（默认 0.62 = 半身；0.31 = 只有脸，旧版效果）；bubbleFaceAt: 两眼在圆里从上往下的位置（默认 0.32）
 // hideOn: 这些场景 id 自动 hide（默认 ["chapter", "series"]：章节卡和栏目卡不露脸），不用手写 cue
-export type ArollSpec = {src: string; idle?: ArollMode; bubble?: {d?: number; x?: number; y?: number}; cues: ArollCue[]; dur?: number; pos?: string; ring?: boolean; face?: [number, number]; faceKeys?: FaceKey[]; layout?: 'right' | 'topleft' | 'center' | 'bottom'; hideOn?: string[]; halfView?: number; bubbleView?: number; bubbleFaceAt?: number};
+export type ArollSpec = {src: string; idle?: ArollMode; bubble?: {d?: number; x?: number; y?: number}; cues: ArollCue[]; ring?: boolean; face?: [number, number]; faceKeys?: FaceKey[]; layout?: 'right' | 'topleft' | 'center' | 'bottom'; hideOn?: string[]; halfView?: number; bubbleView?: number; bubbleFaceAt?: number};
 
 // 把 cue 换成帧区间：frameOf(要点 id) = 它开始的帧（register.tsx 的 cueFrame）
 export type ArollSeg = {from: number; to: number; mode: ArollMode; side?: 'left' | 'right'; pos?: [number, number]; size?: ArollSize; quiet?: boolean};

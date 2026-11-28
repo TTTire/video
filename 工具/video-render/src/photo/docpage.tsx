@@ -1,7 +1,7 @@
 // 文档页（文件高亮风格）：网格黑底 + 原文页滑入 + 荧光黄高亮 + 聚焦放大 + 硬翻页。
 // 设计和字段见 工具/video-broll-maker/references/document-highlight.md「DocPage」。
 // 新期在自己的 custom.tsx 里注册成 doc，场景里写 "doc": {...} + {"type": "custom", "name": "doc"}。
-// 不改 engine.tsx，已发布各期渲染不变。
+// 不改 engine.tsx，是本期 custom.tsx 里注册的组件。
 //
 // 版式：文档页在右侧窗口 DOC_WIN（x 1020–1620、y 60–820：不进字幕区和抖音图标区），
 // 左列 x 90–990 放中文摘句 / 译文（场景里的 h / t，写进 box "left"）；这一场写 "arollSide": "right"，出镜小圆在右上（x ≥ 1640）。

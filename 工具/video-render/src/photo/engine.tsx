@@ -16,7 +16,7 @@ export type {BoxSpec, CardKind} from './kit';
 type Dir = 'left' | 'right' | 'up' | 'down';
 // font：单个元素换字体（title 得意黑 / song 锦书宋 / kai 文楷 / num 数黑体 / sans 思源黑）；quote：对白，走文楷 + 金色引号
 // at / until / swap.at / strikeAt / orderAt 都是场景内第几条要点。同一条要点里的先后：delay = at 那条开始后再过几帧出，untilDelay = until 那条开始后再过几帧收
-type Base = {at?: number; delay?: number; until?: number; untilDelay?: number; dir?: Dir; box?: string; sfx?: SfxName | null; vol?: number; font?: FontKey; quote?: boolean; size?: number; card?: CardKind; label?: string; tabColor?: string; stagger?: number; textfx?: 'outline' | 'gradient' | 'reveal'};
+type Base = {at?: number; delay?: number; until?: number; untilDelay?: number; dir?: Dir; box?: string; sfx?: SfxName | null; vol?: number; font?: FontKey; quote?: boolean; size?: number; label?: string; stagger?: number; textfx?: 'outline' | 'gradient' | 'reveal'};
 export type Item = Base & (
   | {type: 'h'; text: string; size?: number; color?: string; strikeAt?: number; strikeDelay?: number; em?: [number, number]}
   | {type: 't'; text: string; size?: number; color?: string}
@@ -26,7 +26,7 @@ export type Item = Base & (
   | {type: 'count'; from?: number; to: number; prefix?: string; suffix?: string; size?: number; color?: string; dur?: number; label?: string; before?: string; decimals?: number}
   | {type: 'nums'; items: {label?: string; value: string; color?: string}[]; size?: number; arrow?: string}
   | {type: 'stack'; items: {big: string; small?: string; color?: string}[]; w?: number}
-  | {type: 'stagger'; text: string; em?: [number, number]; dur?: number}
+  | {type: 'stagger'; text: string; em?: [number, number]}
   | {type: 'compare'; left: string; right: string; mid?: string; size?: number}
   | {type: 'sfx'; name: SfxName; variant?: string; dur?: number; endAt?: number; fade?: number}
   | {type: 'custom'; name: string}
@@ -123,7 +123,7 @@ const CENTER_BOX: BoxSpec = {x: 90, y: 110, w: 1740, align: 'center'};
 // 文字母版：每期在 style.layout 里选一个，场景里不写 box / grad 时按它来
 const LAYOUTS: Record<NonNullable<Style['layout']>, {box: BoxSpec; grad: Grad}> = {
   topleft: {box: DEFAULT_BOX, grad: 'left'},
-  bottom: {box: {x: 160, w: 1600, bottom: 150, align: 'center'}, grad: 'bottom'},
+  bottom: {box: {x: 160, w: 1600, bottom: 260, align: 'center'}, grad: 'bottom'},   // 底边 y 820：烧进去的中英字幕在下面
   right: {box: {x: SAFE_RIGHT_X - 860, y: 120, w: 860, align: 'right'}, grad: 'right'},
   center: {box: {x: 90, y: 300, w: 1740, align: 'center'}, grad: 'all'},
 };
@@ -131,7 +131,7 @@ const GRAIN_SVG = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2
 const Grain: React.FC = () => <AbsoluteFill style={{opacity: 0.12, mixBlendMode: 'overlay', backgroundImage: GRAIN_SVG, backgroundSize: '300px 300px'}} />;
 // 出现时自带音效的元素；字（h / t / tag）和 photo 卡出现不响，只有「变化」响。元素上显式写了 sfx 照响
 const DEFAULT_SFX: Partial<Record<Item['type'], SfxName>> = {stamp: 'stamp', big: 'ding', count: 'ding', compare: 'swipe', nums: 'drop'};
-const DEFAULT_DIR = (b: BoxSpec): Dir => (b.align === 'center' ? 'up' : b.right !== undefined || (b.x ?? 0) > 960 ? 'right' : 'left');
+const DEFAULT_DIR = (b: BoxSpec): Dir => (b.align === 'center' ? 'up' : b.align === 'right' || b.right !== undefined || (b.x ?? 0) > 960 ? 'right' : 'left');   // 从字所在那一侧进来
 
 // 叠卡的一行：自己算渐显（每行晚 12 帧），不套 FadeIn —— wrapper 会重置 absolute 定位的基准。
 const StackRow: React.FC<{row: {big: string; small?: string; color?: string}; i: number; w: number; atFrame: number; color: string | undefined; last: boolean}> = ({row, i, w, atFrame, color, last}) => {
@@ -188,8 +188,8 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
   const sfxName = it.sfx === null ? null : it.sfx ?? DEFAULT_SFX[it.type] ?? null;
   // 声音对动作落定的那一帧：盖章在落下来的那一下响
   const sndAt = it.type === 'stamp' ? a + STAMP_LAND : a;
-  // 场景第一帧出现的元素不响（场景切换已经有声音）
-  const snd = sfxName && sndAt > 2 ? <Sfx at={sndAt} name={sfxName} vol={it.vol ?? (sfxName === 'impact' ? 0.45 : 0.3)} /> : null;
+  // 排在场景开头的元素不响（换场景已经有声音）：按排定的时刻判断，转场交叠把它推后几帧也不响
+  const snd = sfxName && (it.type === 'stamp' ? a0 + STAMP_LAND : a0) > 2 ? <Sfx at={sndAt} name={sfxName} vol={it.vol ?? (sfxName === 'impact' ? 0.45 : 0.3)} /> : null;
   const fade = (node: React.ReactNode) => (card && a <= card.enterAt ? <>{snd}{node}</> : <>{snd}<FadeIn at={a}>{node}</FadeIn></>);
   // 元素级换字体：font: "song" / "kai" / "num" / "sans" / "title"
   const ff = it.font ? {fontFamily: FONTS[it.font]} : {};
@@ -244,8 +244,8 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
       return fade(
         <div style={{display: 'flex', alignItems: 'baseline', gap: 28, justifyContent: align === 'center' ? 'center' : undefined}}>
           {it.label && <T size={40}>{it.label}</T>}
-          {it.before && <><H size={(it.size ?? 150) * 0.7} color={C.dim} style={{lineHeight: 1, ...NUM}}>{it.before}</H><H size={(it.size ?? 150) * 0.5} color={C.dim}>→</H></>}
-          <H size={it.size ?? 150} color={col(it.color, C.gold, C)} style={{lineHeight: 1, ...NUM}}>{it.prefix}<CountUp from={it.from ?? 0} to={it.to} at={a + 6} dur={dur} decimals={it.decimals ?? (Number.isInteger(it.to) ? 0 : 1)} />{it.suffix}</H>
+          {it.before && <><H size={(it.size ?? 150) * 0.7} color={ink.sub} style={{lineHeight: 1, ...NUM}}>{it.before}</H><H size={(it.size ?? 150) * 0.5} color={ink.sub}>→</H></>}
+          <H size={it.size ?? 150} color={col(it.color, ink.em, C)} style={{lineHeight: 1, ...NUM}}>{it.prefix}<CountUp from={it.from ?? 0} to={it.to} at={a + 6} dur={dur} decimals={it.decimals ?? (Number.isInteger(it.to) ? 0 : 1)} />{it.suffix}</H>
         </div>);
     }
     case 'nums': return (
@@ -307,17 +307,17 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
     case 'odometer': return (
       <div style={{display: 'flex', alignItems: 'baseline', gap: 24, justifyContent: align === 'center' ? 'center' : undefined, opacity: f >= a ? 1 : 0}}>
         {it.label && <T size={36}>{it.label}</T>}
-        <Odometer from={it.from} to={it.to} at={a + 4} dur={it.dur} size={it.size ?? SCALE.big * 0.7} color={it.color ? col(it.color, C.gold, C) : undefined} />
+        <Odometer from={it.from} to={it.to} at={a + 4} dur={it.dur} size={it.size ?? SCALE.big * 0.7} color={col(it.color, ink.em, C)} />
       </div>);
     case 'flap': return (
       <div style={{display: 'flex', alignItems: 'center', gap: 24, justifyContent: align === 'center' ? 'center' : undefined, opacity: f >= a ? 1 : 0}}>
         {it.label && <T size={36}>{it.label}</T>}
-        <Flap from={rich(it.from, C)} to={rich(it.to, C)} fromText={it.from} toText={it.to} at={a + 4} size={it.size ?? 88} color={it.color ? col(it.color, C.dim, C) : undefined} toColor={it.toColor ? col(it.toColor, C.gold, C) : undefined} />
+        <Flap from={rich(it.from, C)} to={rich(it.to, C)} fromText={it.from} toText={it.to} at={a + 4} size={it.size ?? 88} color={col(it.color, ink.sub, C)} toColor={col(it.toColor, ink.em, C)} />
       </div>);
     case 'slam': return (
       <div style={{display: 'flex', flexDirection: 'column', alignItems: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start', gap: 8}}>
         {it.label && f >= a + 10 && <T size={36}>{it.label}</T>}
-        <Slam at={a} size={it.size ?? SCALE.big} color={it.color ? col(it.color, C.gold, C) : undefined}>{rich(it.text, C)}</Slam>
+        <Slam at={a} size={it.size ?? SCALE.big} color={col(it.color, ink.em, C)}>{rich(it.text, C)}</Slam>
       </div>);
     case 'rank': {
       // 第几次换序：orderAt 给了就按句号查，没给就 每句换一次
@@ -325,8 +325,8 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
       let idx = 0; orderAt.forEach((s, i) => { if (p.step >= s) idx = i; });
       return <div style={{opacity: f >= a ? 1 : 0}}><Rank rows={it.rows} orders={it.orders.slice(0, idx + 1)} stepAt={(i) => at(p, orderAt[i] ?? step)} step={idx} w={it.w ?? (box.w ?? 860)} rowH={it.rowH} size={it.size} hi={it.hi} /></div>;
     }
-    case 'units': return <StackUnits n={it.n} at={a} unit={it.unit} cols={it.cols} size={it.size} max={it.max} label={it.label} color={it.color ? col(it.color, C.gold, C) : undefined} />;
-    case 'fill': return <div style={{opacity: f >= a ? 1 : 0}}><Fill pct={it.pct} from={it.from} at={a} w={it.w} h={it.h} color={it.color ? col(it.color, C.gold, C) : undefined} label={it.label} horizontal={it.horizontal} showPct={it.showPct} /></div>;
+    case 'units': return <StackUnits n={it.n} at={a} unit={it.unit} cols={it.cols} size={it.size} max={it.max} label={it.label} color={col(it.color, ink.em, C)} />;
+    case 'fill': return <div style={{opacity: f >= a ? 1 : 0}}><Fill pct={it.pct} from={it.from} at={a} w={it.w} h={it.h} color={col(it.color, ink.em, C)} label={it.label} horizontal={it.horizontal} showPct={it.showPct} /></div>;
     case 'graph': {
       const nodes: GraphNode[] = it.nodes.map((n) => ({
         id: n.id, x: n.x, y: n.y, w: n.w ?? 360, h: n.img ? Math.round((n.w ?? 360) * 0.72) + 130 : 150, at: step + (n.at ?? 0), delay: n.delay ?? (n.at ? undefined : it.delay),
@@ -385,7 +385,7 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
       );
     }
 
-    const enterSfx = spec.enterSfx === null ? null : spec.enterSfx ?? 'pop';
+    const enterSfx = spec.enterSfx !== undefined ? spec.enterSfx : spec.type === 'series' ? null : 'pop';   // 栏目卡自己有 flip，不再叠一声 pop
     const swapAt = spec.swap ? at(p, spec.swap.at) + (spec.swap.delay ?? 0) : 0;
     const swap = spec.swap ? interpolate(f, [swapAt, swapAt + DUR.move], [0, 1], {...clamp, easing: easeInOut}) : 0;
     const boxes: Record<string, BoxSpec> = {main: lb(regionBox(spec.box, spec.center ? CENTER_BOX : L.box))};
