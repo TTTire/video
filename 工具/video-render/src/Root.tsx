@@ -4,7 +4,7 @@ import {Timeline} from './Episode';
 import {photoComps} from './photo/register';
 import {Lab} from './stylelab/Lab';
 import {EngineLab} from './stylelab/EngineLab';
-import {TactileLab, TACTILE_CASES} from './stylelab/TactileLab';
+import {CardsLab, CARDS_CASES} from './stylelab/CardsLab';
 import {MotionLab, MOTION_TL} from './stylelab/MotionLab';
 import {CustomMap, EpisodeSpec} from './photo/engine';
 import ai07 from './ai07/timeline.json';
@@ -24,10 +24,10 @@ const photoEps: {id: string; tl: Timeline; spec: EpisodeSpec; custom?: CustomMap
 ];
 photoEps.forEach((e) => comps.push(...photoComps(e.id, e.tl, e.spec, e.custom, e.names)));
 
-// 验证台（不接进任何一期）。样式草图 / 引擎字段 / 实物卡：python scripts/lab.py <帧号 | tactile>
+// 验证台（不接进任何一期）。样式草图 / 引擎字段 / 卡片和数值动效：python scripts/lab.py <帧号 | cards>
 comps.push({id: 'StyleLab', total: 10, C: () => <Lab />});
 comps.push({id: 'EngineLab', total: 5, C: () => <EngineLab />});
-comps.push({id: 'TactileLab', total: TACTILE_CASES, C: () => <TactileLab />});
+comps.push({id: 'CardsLab', total: CARDS_CASES, C: () => <CardsLab />});
 // 动效验证台（改引擎动效前后各渲一遍对比）：npx remotion render src/index.ts MotionLab out/<名字>.mp4
 comps.push({id: 'MotionLab', total: MOTION_TL.total, C: () => <MotionLab />});
 

@@ -1,5 +1,5 @@
 // 照片铺底风格的公共元件：主题、字体、照片底、文字、标签、画面区域、审查网格。
-// 通用引擎 engine.tsx、实物卡 tactile.tsx 和各期 custom.tsx 都用这一套，保证每期长得像同一个栏目。
+// 通用引擎 engine.tsx、卡片 cards.tsx 和各期 custom.tsx 都用这一套，保证每期长得像同一个栏目。
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Img, continueRender, delayRender, interpolate, useCurrentFrame} from 'remotion';
 import {Theme, useC} from '../ui';
@@ -82,7 +82,7 @@ export const Photo: React.FC<{
 };
 
 // ---------- 卡片 ----------
-// 卡片是 box 的一层壳：box 里写了 card，字自动套上这张卡（壳在 tactile.tsx），不用每个场景自己摆像素。
+// 卡片是 box 的一层壳：box 里写了 card，字自动套上这张卡（壳在 cards.tsx），不用每个场景自己摆像素。
 // 卡宽一律 900，对齐 L 列：几张卡的左右边缘都齐。
 export type CardKind = 'solid' | 'paper' | 'notch' | 'tab';
 export const CardCtx = React.createContext<{kind?: CardKind}>({});

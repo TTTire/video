@@ -7,7 +7,7 @@ import {Theme, useC} from '../ui';
 import {CountUp, Enter, EnterHoldCtx, FadeIn, Sfx, SfxName, Stamp, STAMP_LAND, StrikeLine} from '../fx';
 import {at, Box, BoxSpec, CardKind, useInk, Em, FONTS, FontKey, Grad, H, P, Photo, PHOTO_THEME, Quote, SHADOW, T, Tag, TITLE_FONT, regionBox, regionOrigin, SAFE_RIGHT_X} from './kit';
 import {DUR, clamp, easeIn, easeInOut, easeOut} from './motion';
-import {CardEnter, Graph, GraphEdge, GraphNode, TactileCardShell, TPhoto} from './tactile';
+import {CardEnter, CardShell, Graph, GraphEdge, GraphNode, TPhoto} from './cards';
 import {Fill, Flap, Odometer, Rank, RankRow, Slam, StackUnits} from './numfx';
 import type {ArollSize, ArollSpec} from './aroll';
 export type {BoxSpec, CardKind} from './kit';
@@ -179,7 +179,8 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
   const step = it.at ?? 0;
   const end = endOf(it, p);
   if (p.step < step || f >= end) return null;
-  const a = Math.max(hold, at(p, step) + (it.delay ?? 0));
+  const a0 = at(p, step) + (it.delay ?? 0);
+  const a = hold ? Math.max(hold, a0) : a0;
   const dir = it.dir ?? DEFAULT_DIR(box);
   const align = box.align ?? 'left';
   const sfxName = it.sfx === null ? null : it.sfx ?? DEFAULT_SFX[it.type] ?? null;
@@ -286,7 +287,7 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
     case 'sfx': return <Sfx at={a} name={it.name} variant={it.variant} vol={it.vol} dur={it.dur} endAt={it.endAt} fade={it.fade} />;
     // ---- 实物卡 + 数值动效 ----
     case 'photocard': {
-      return <>{snd}<CardEnter at={a} dir={dir} dist={140}><TPhoto src={staticFile(`${cards}/${it.img}.jpg`)} title={it.title ? rich(it.title, C) : undefined} sub={it.sub} w={it.w} imgH={it.imgH} seed={a % 7} /></CardEnter></>;
+      return <>{snd}<CardEnter at={a} dir={dir} dist={140}><TPhoto src={staticFile(`${cards}/${it.img}.jpg`)} title={it.title ? rich(it.title, C) : undefined} sub={it.sub} w={it.w} imgH={it.imgH} /></CardEnter></>;
     }
     case 'photorow': {
       const w = it.w ?? 380;
@@ -296,7 +297,7 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
             const st = step + (c.at ?? 0);
             if (p.step < st) return <div key={i} style={{width: w}} />;
             const aa = at(p, st) + (c.delay ?? (c.at ? 0 : (it.delay ?? 0) + i * 3));
-            return <CardEnter key={i} at={aa} dir={i < it.cards.length / 2 ? 'left' : 'right'} dist={120}><TPhoto src={staticFile(`${cards}/${c.img}.jpg`)} title={c.title ? rich(c.title, C) : undefined} sub={c.sub} w={w} seed={i} /></CardEnter>;
+            return <CardEnter key={i} at={aa} dir={i < it.cards.length / 2 ? 'left' : 'right'} dist={120}><TPhoto src={staticFile(`${cards}/${c.img}.jpg`)} title={c.title ? rich(c.title, C) : undefined} sub={c.sub} w={w} /></CardEnter>;
           })}
         </div>
       );
@@ -328,8 +329,8 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
       const nodes: GraphNode[] = it.nodes.map((n) => ({
         id: n.id, x: n.x, y: n.y, w: n.w ?? 360, h: n.img ? Math.round((n.w ?? 360) * 0.72) + 130 : 150, at: step + (n.at ?? 0), delay: n.delay ?? (n.at ? undefined : it.delay),
         node: n.img
-          ? <TPhoto src={staticFile(`${cards}/${n.img}.jpg`)} title={n.title ? rich(n.title, C) : undefined} sub={n.sub} w={n.w ?? 360} seed={n.x % 5} />
-          : <TactileCardShell kind="notch" w={n.w ?? 360} seed={n.y % 5}><H size={44}>{rich(n.text ?? n.title ?? '', C)}</H>{n.sub && <T size={22}>{n.sub}</T>}</TactileCardShell>,
+          ? <TPhoto src={staticFile(`${cards}/${n.img}.jpg`)} title={n.title ? rich(n.title, C) : undefined} sub={n.sub} w={n.w ?? 360} />
+          : <CardShell kind="notch" w={n.w ?? 360}><H size={44}>{rich(n.text ?? n.title ?? '', C)}</H>{n.sub && <T size={22}>{n.sub}</T>}</CardShell>,
       }));
       const edges: GraphEdge[] = it.edges.map((e) => ({...e, at: e.at !== undefined ? step + e.at : undefined}));
       return <Graph w={it.w ?? (box.w ?? 1200)} h={it.h ?? 600} nodes={nodes} edges={edges} stepAt={(i) => at(p, i)} step={p.step} />;
@@ -437,7 +438,8 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
           const cardW = kind ? (b.cardW ?? spec.cardW) : undefined;
           // 卡壳跟着组里第一条字一起出现；转场交叠那几帧先不出
           const firstStep = Math.min(...list.map((it) => it.at ?? 0));
-          const firstAt = Math.max(hold, at(p, firstStep) + Math.min(...list.filter((it) => (it.at ?? 0) === firstStep).map((it) => it.delay ?? 0)));
+          const first0 = at(p, firstStep) + Math.min(...list.filter((it) => (it.at ?? 0) === firstStep).map((it) => it.delay ?? 0));
+          const firstAt = hold ? Math.max(hold, first0) : first0;
           if (kind && p.step < firstStep) return null;
           // 组里每条字都写了 until：卡跟着最后一条一起淡出，收完就不留空卡
           const ends = list.map((it) => endOf(it, p));
@@ -449,7 +451,7 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
             <Box key={k} x={b.x} y={b.bottom === undefined ? b.y : undefined} w={b.w} right={b.right}
               style={{bottom: b.bottom, alignItems: center ? 'center' : b.align === 'right' ? 'flex-end' : 'flex-start', opacity: boxOpacity(k) * out}}>
               {kind
-                ? <CardLifeCtx.Provider value={{enterAt: firstAt, exitAt}}><CardEnter at={firstAt} dir={DEFAULT_DIR(b)} dist={140}><TactileCardShell kind={kind} label={label} sub={b.sub ?? (k === 'main' ? spec.cardSub : undefined)} color={tabColor} w={cardW} seed={k.length + (b.y ?? 0) % 5}>{views}</TactileCardShell></CardEnter></CardLifeCtx.Provider>
+                ? <CardLifeCtx.Provider value={{enterAt: firstAt, exitAt}}><CardEnter at={firstAt} dir={DEFAULT_DIR(b)} dist={140}><CardShell kind={kind} label={label} sub={b.sub ?? (k === 'main' ? spec.cardSub : undefined)} color={tabColor} w={cardW}>{views}</CardShell></CardEnter></CardLifeCtx.Provider>
                 : views}
             </Box>
           );
