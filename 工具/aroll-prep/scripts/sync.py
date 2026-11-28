@@ -1,7 +1,12 @@
 """把录音笔音频对齐到相机视频：互相关找偏移 + 钟漂，换音轨、响度归一，输出同步片段与报告。
 
-用法: python scripts/sync.py <原片文件夹> [--out 输出目录] [--concat]
-      [--recorder 指定录音笔文件] [--win 60] [--drift-threshold-ms 20] [--no-loudnorm]
+用法: python scripts/sync.py <原片文件夹> [--out 输出目录] [--concat] [--dry-run]
+      [--pair 相机=录音笔 ...] [--recorder 指定录音笔文件] [--allow-jumps]
+      [--win 60] [--drift-threshold-ms 20] [--no-loudnorm]
+
+多段相机 + 多条录音笔时自动配对：每段相机对每条录音笔做全长互相关，取最像的一条；最像的也拿不准
+（主/次峰 < 2）或者第二像的也差不多像，就停下列出候选，用 --pair 手动指定。配好后逐窗核对偏移，
+前后不一致（录音笔丢样）也停下，确认能接受再加 --allow-jumps。
 """
 from __future__ import annotations
 
@@ -24,6 +29,9 @@ import numpy as np  # noqa: E402
 SR = 8000               # 分析采样率
 BAND = (300.0, 3000.0)  # 人声带通
 MAX_PPM = 500.0         # 钟漂物理上限（超过视为误匹配）
+MIN_CONF, MIN_PEAK = 2.0, 0.05  # 首窗 主/次峰、峰值低于这个算拿不准，要人工确认
+SCAN_WIN, SCAN_SEARCH = 10.0, 0.1  # 逐窗核对：10s 窗，在对齐结果预测的位置 ±100ms 内找局部偏移
+JUMP_MS = 5.0           # 逐窗残差（3 窗中值平滑后）最大最小相差超过这么多 ms 算前后不一致（录音笔丢样会这样）
 
 
 # ---------------------------------------------------------------- 信号处理
@@ -120,6 +128,14 @@ def pick_window(x: np.ndarray, sr: int, lo: float, hi: float, win: float) -> flo
 
 
 # ---------------------------------------------------------------- 对齐
+def stretch(seg: np.ndarray, d: float) -> np.ndarray:
+    """按钟漂 d（ppm×1e-6）拉伸一段相机音频，让它和录音笔同速。"""
+    if d == 0.0:
+        return seg
+    n_new = int(round(len(seg) * (1 + d)))
+    return np.interp(np.arange(n_new) / (1 + d), np.arange(len(seg)), seg)
+
+
 def align(cam: np.ndarray, rec: np.ndarray, sr: int, win: float) -> dict:
     """返回 offset0（相机 t=0 对应录音笔的秒数）、ppm、置信度等。"""
     dur = len(cam) / sr
@@ -134,12 +150,6 @@ def align(cam: np.ndarray, rec: np.ndarray, sr: int, win: float) -> dict:
             windows.append(pick_window(cam, sr, dur * 0.4, dur * 0.6 + win, win))
         windows.append(pick_window(cam, sr, max(dur * 0.7, windows[0] + win), dur, win))
     windows = sorted(set(round(w, 3) for w in windows))
-
-    def stretch(seg: np.ndarray, d: float) -> np.ndarray:
-        if d == 0.0:
-            return seg
-        n_new = int(round(len(seg) * (1 + d)))
-        return np.interp(np.arange(n_new) / (1 + d), np.arange(len(seg)), seg)
 
     def one(ws: float, d_est: float, coarse: float | None) -> dict:
         seg = stretch(cam[int(ws * sr): int((ws + win_eff) * sr)], d_est)
@@ -193,8 +203,71 @@ def align(cam: np.ndarray, rec: np.ndarray, sr: int, win: float) -> dict:
                        conf=base["conf"], peak=base["peak"])
             if abs(slope * 1e6) < 1.0:
                 break
-    if base["conf"] < 2.0 or base["peak"] < 0.05:
+        else:
+            out["warnings"].append("钟漂迭代 4 次没收敛（几个窗口的偏移连不成一条直线，可能有跳变）")
+    if base["conf"] < MIN_CONF or base["peak"] < MIN_PEAK:
         out["warnings"].insert(0, f"首窗置信度低（主/次峰 {base['conf']:.2f}，峰值 {base['peak']:.3f}），偏移可能不可靠")
+    return out
+
+
+# ---------------------------------------------------------------- 配对 / 逐窗核对
+def score(res: dict) -> float:
+    """配对得分 = 峰值 × 主/次峰（封顶 10），和粗搜挑钟漂档用的一样。"""
+    return res["peak"] * min(res["conf"], 10.0)
+
+
+def rank_recorders(cam: np.ndarray, recs: dict, sr: int, win: float) -> list[dict]:
+    """相机段对每条录音笔各跑一次 align（全长互相关），按得分从高到低排；每项是 align 的结果加 rec（录音笔键）。"""
+    return sorted(({"rec": k, **align(cam, x, sr, win)} for k, x in recs.items()), key=score, reverse=True)
+
+
+def pairing_problem(cands: list[dict]) -> str | None:
+    """自动配对拿不准的原因：最佳的置信度低（不像同一场录音），或者次选也像。没问题返回 None。"""
+    best = cands[0]
+    if best["conf"] < MIN_CONF or best["peak"] < MIN_PEAK:
+        return (f"最佳 {Path(str(best['rec'])).name} 主/次峰 {best['conf']:.2f}、峰值 {best['peak']:.3f}"
+                f"（要 ≥ {MIN_CONF:g} 和 ≥ {MIN_PEAK:g}），不像同一场录音")
+    if len(cands) > 1:
+        sec = cands[1]
+        if (sec["conf"] >= MIN_CONF and sec["peak"] >= MIN_PEAK) or score(sec) >= 0.5 * score(best):
+            return (f"次选 {Path(str(sec['rec'])).name}（主/次峰 {sec['conf']:.2f}、峰值 {sec['peak']:.3f}）"
+                    f"和最佳 {Path(str(best['rec'])).name}（{best['conf']:.2f}、{best['peak']:.3f}）一样像")
+    return None
+
+
+def scan_windows(cam: np.ndarray, rec: np.ndarray, sr: int, offset0: float, ppm: float) -> dict:
+    """逐窗核对：按对齐结果（偏移 + 钟漂）在录音笔覆盖的相机时间里每隔 hop 秒取 SCAN_WIN 秒窗，在预测位置
+    ±SCAN_SEARCH 内找局部偏移，残差 = 局部偏移 − 预测。可信窗（峰值够、没顶到搜索边）的残差做 3 窗中值平滑，
+    最大最小差 > JUMP_MS 就算前后不一致：录音笔丢样会让残差在丢样处跳一下（AI07 的 0.wav 跳了两次各约 7ms）。"""
+    d = ppm * 1e-6
+    dur, rec_dur = len(cam) / sr, len(rec) / sr
+    hop = max(5.0, dur / 120)
+    lo, hi = max(0.0, -offset0 / (1 + d)), min(dur, (rec_dur - offset0) / (1 + d))
+    tol = int(SCAN_SEARCH * sr)
+    wins = []
+    ws = lo
+    while ws + SCAN_WIN <= hi + 1e-9:
+        seg = stretch(cam[int(ws * sr): int((ws + SCAN_WIN) * sr)], d)
+        exp = (offset0 + ws * (1 + d)) * sr
+        lags, ncc = xcorr_ncc(seg, rec, int(exp) - tol, int(exp) + tol)
+        lag_s, peak, _ = find_peak(lags, ncc, sr)
+        wins.append({"t": round(float(ws) + SCAN_WIN / 2, 3), "res_ms": round(float(lag_s - exp / sr) * 1000, 3),
+                     "peak": round(peak, 3), "edge": bool(abs(lag_s * sr - exp) >= tol - 2)})
+        ws += hop
+    thr = max(0.08, 0.4 * float(np.median([w["peak"] for w in wins]))) if wins else 0.0
+    for w in wins:
+        w["ok"] = w["peak"] >= thr and not w["edge"]
+    ok = [w for w in wins if w["ok"]]
+    out = {"win": SCAN_WIN, "hop": hop, "n": len(wins), "n_ok": len(ok), "flagged": False, "windows": wins}
+    if len(ok) < 3:
+        return out
+    r = np.array([w["res_ms"] for w in ok])
+    n = len(r)
+    sm = np.array([np.median(r[min(max(i - 1, 0), n - 3): min(max(i - 1, 0), n - 3) + 3]) for i in range(n)])
+    j = int(np.abs(np.diff(sm)).argmax())
+    out.update(lo_ms=float(sm.min()), hi_ms=float(sm.max()), spread_ms=float(sm.max() - sm.min()),
+               step_ms=float(sm[j + 1] - sm[j]), step_at=[ok[j]["t"], ok[j + 1]["t"]],
+               flagged=bool(sm.max() - sm.min() > JUMP_MS))
     return out
 
 
@@ -310,7 +383,8 @@ def concat_all(files: list[Path], out: Path) -> str:
 
 
 # ---------------------------------------------------------------- 主流程
-def classify(folder: Path, recorder_arg: Path | None):
+def classify(folder: Path) -> tuple[list[Path], list[Path]]:
+    """原片文件夹里有画面又有声音的 = 相机段，只有声音的 = 录音笔；都按文件名排序。"""
     videos, audios = [], []
     for p in sorted(folder.iterdir(), key=lambda q: q.name.lower()):
         if not p.is_file():
@@ -322,16 +396,56 @@ def classify(folder: Path, recorder_arg: Path | None):
                 videos.append(p)
             elif kinds == {"audio"}:
                 audios.append(p)
-    if recorder_arg:
-        audios = [recorder_arg]
     return videos, audios
+
+
+def parse_pairs(specs: list[str], videos: list[Path], audios: list[Path]) -> dict[Path, Path]:
+    """--pair 相机=录音笔 → {相机: 录音笔}。相机写文件名（带不带扩展名都行）；录音笔写原片文件夹里的文件名或路径。"""
+    pairs = {}
+    for spec in specs:
+        cam, sep, rec = (s.strip() for s in spec.partition("="))
+        if not sep or not cam or not rec:
+            sys.exit(f"[sync] --pair 要写成 相机=录音笔（例如 --pair MVI_9131.MOV=0.wav），收到: {spec}")
+        v = next((p for p in videos if cam.lower() in (p.name.lower(), p.stem.lower())), None)
+        if v is None:
+            sys.exit(f"[sync] --pair {spec}：没有叫 {cam} 的相机段；有: {', '.join(p.name for p in videos)}")
+        a = next((p for p in audios if rec.lower() in (p.name.lower(), p.stem.lower())), None)
+        if a is None and Path(rec).is_file():
+            a = Path(rec).resolve()
+        if a is None:
+            sys.exit(f"[sync] --pair {spec}：找不到录音笔 {rec}；原片文件夹里有: {', '.join(p.name for p in audios) or '无'}")
+        pairs[v] = a
+    return pairs
+
+
+def scan_desc(scan: dict | None) -> str:
+    if not scan:
+        return "-"
+    if "spread_ms" not in scan:
+        return f"可信窗不到 3 个（{scan['n_ok']}/{scan['n']}），没核对"
+    return f"{scan['lo_ms']:+.1f} ~ {scan['hi_ms']:+.1f}ms（可信 {scan['n_ok']}/{scan['n']} 窗）"
+
+
+def verdict(p: dict, allow_jumps: bool) -> str:
+    if p["problem"]:
+        return "✗ 配对拿不准"
+    if p["scan"] and p["scan"]["flagged"]:
+        return "! 前后不一致（--allow-jumps 放行）" if allow_jumps else "✗ 前后不一致"
+    best = p["cands"][0]
+    if best["conf"] < MIN_CONF or best["peak"] < MIN_PEAK:
+        return f"! 置信度低（{p['how']} 指定，照常输出，看口型核对）"
+    return "✓" if p["how"] == "自动" else f"✓（{p['how']}）"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("folder", type=Path, help="原片文件夹（相机 mp4/mov + 录音笔 wav/mp3/m4a/flac）")
+    ap.add_argument("folder", type=Path, help="原片文件夹（相机 mp4/mov + 录音笔 wav/mp3/m4a/flac，可多条）")
     ap.add_argument("--out", type=Path, help="输出目录，默认 <原片文件夹>/../同步")
-    ap.add_argument("--recorder", type=Path, help="手动指定录音笔文件（文件夹里有多条音频时）")
+    ap.add_argument("--recorder", type=Path, help="全部相机段都用这条录音笔（不自动配对、不因置信度停）")
+    ap.add_argument("--pair", action="append", metavar="相机=录音笔",
+                    help="手动指定某段相机配哪条录音笔，可写多个；没写的段照常自动配对")
+    ap.add_argument("--allow-jumps", action="store_true", help="逐窗偏移前后不一致（疑似录音笔丢样）也照常输出")
+    ap.add_argument("--dry-run", action="store_true", help="只配对、打印配对表，不写任何文件")
     ap.add_argument("--concat", action="store_true", help="把全部同步段按文件名顺序拼成 A-roll-同步-全部.mp4")
     ap.add_argument("--win", type=float, default=60.0, help="互相关窗口秒数（默认 60）")
     ap.add_argument("--drift-threshold-ms", type=float, default=20.0, help="段尾累计钟漂超过多少 ms 才修正（默认 20）")
@@ -340,38 +454,96 @@ def main() -> None:
 
     folder = args.folder.resolve()
     out_dir = (args.out or folder.parent / "同步").resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    videos, audios = classify(folder, args.recorder)
+    videos, audios = classify(folder)
     if not videos:
         sys.exit(f"[sync] {folder} 里没有带音轨的相机视频")
-    if not audios:
+    manual = parse_pairs(args.pair or [], videos, audios)
+    pool = [args.recorder.resolve()] if args.recorder else audios
+    if not pool and any(v not in manual for v in videos):
         sys.exit(f"[sync] {folder} 里没有纯音频的录音笔文件（可用 --recorder 指定）")
-    if len(audios) > 1:
-        print(f"[sync] 发现多条音频，使用最长的一条；也可 --recorder 指定: {[a.name for a in audios]}")
-        audios.sort(key=media_duration, reverse=True)
-    rec = audios[0]
-    rec_dur = media_duration(rec)
-    print(f"[sync] 录音笔: {rec.name} ({fmt_time(rec_dur)})；相机段 {len(videos)} 个")
+    mode = "--recorder" if args.recorder else "自动"
 
     t0 = time.time()
-    rec_x = preprocess(read_audio(rec, SR), SR)
-    print(f"[sync] 录音笔音频读取+带通 {time.time() - t0:.1f}s")
+    rec_x: dict[Path, np.ndarray] = {}
+    for r in [*pool, *manual.values()]:
+        if r not in rec_x:
+            rec_x[r] = preprocess(read_audio(r, SR), SR)
+    rec_dur = {r: media_duration(r) for r in rec_x}
+    print(f"[sync] 录音笔 {len(rec_x)} 条：{'、'.join(f'{r.name}（{fmt_time(rec_dur[r])}）' for r in rec_x)}；"
+          f"相机段 {len(videos)} 个；读取+带通 {time.time() - t0:.1f}s")
 
-    rows, synced_files = [], []
+    # 1) 配对：每段相机对候选录音笔逐条全长互相关，取得分最高的；再按对齐结果逐窗核对偏移前后是否一致
+    t0 = time.time()
+    plan = []
     for v in videos:
-        t1 = time.time()
         cam_dur = media_duration(v)
         cam_raw = read_audio(v, SR)
         cam_x = preprocess(cam_raw, SR)
-        res = align(cam_x, rec_x, SR, args.win)
+        if v in manual:
+            how, cands = "--pair", rank_recorders(cam_x, {manual[v]: rec_x[manual[v]]}, SR, args.win)
+        else:
+            how, cands = mode, rank_recorders(cam_x, {r: rec_x[r] for r in pool}, SR, args.win)
+        problem = pairing_problem(cands) if how == "自动" else None
+        best = cands[0]
+        scan = None if problem else scan_windows(cam_x, rec_x[best["rec"]], SR, best["offset0"], best["ppm"])
+        plan.append({"video": v, "duration": cam_dur, "lip_start": min(first_speech(cam_raw, SR), max(0.0, cam_dur - 10)),
+                     "how": how, "cands": cands, "problem": problem, "scan": scan})
+    print(f"[sync] 配对（{mode}{'，部分 --pair' if manual else ''}；用时 {time.time() - t0:.1f}s）：")
+    for p in plan:
+        b = p["cands"][0]
+        alt = (f"次选 {p['cands'][1]['rec'].name} {p['cands'][1]['conf']:.2f}/{p['cands'][1]['peak']:.3f}"
+               if len(p["cands"]) > 1 else "无次选")
+        print(f"  {p['video'].name} → {b['rec'].name}  偏移 {b['offset0']:+.3f}s  钟漂 {b['ppm']:+.1f}ppm  "
+              f"主/次峰 {b['conf']:.2f}  峰值 {b['peak']:.3f} | {alt} | 逐窗残差 {scan_desc(p['scan'])} | "
+              f"{verdict(p, args.allow_jumps)}")
+
+    bad_pair = [p for p in plan if p["problem"]]
+    bad_jump = [p for p in plan if p["scan"] and p["scan"]["flagged"]]
+    if bad_pair:
+        print("[sync] 下面几段自动配对拿不准：")
+        for p in bad_pair:
+            print(f"  {p['video'].name}：{p['problem']}")
+            print("    候选：" + "；".join(f"{c['rec'].name} 偏移 {c['offset0']:+.3f}s 主/次峰 {c['conf']:.2f} "
+                                       f"峰值 {c['peak']:.3f}" for c in p["cands"]))
+        hint = " ".join(f"--pair {p['video'].name}={p['cands'][0]['rec'].name}" for p in bad_pair)
+        print(f"  听一下确认是哪条录音笔，再手动指定配对重跑：python scripts/sync.py \"{folder}\" {hint}")
+        print("  （--pair 可写多个，没写的段照常自动配对；全部相机都用同一条录音笔就用 --recorder 文件。"
+              "不是正式口播的片段——调机位、试录、录音笔还没开——请移出原片文件夹）")
+    if bad_jump and not args.allow_jumps:
+        print("[sync] 下面几段逐窗偏移前后不一致（像录音笔丢样）：")
+        for p in bad_jump:
+            s, b = p["scan"], p["cands"][0]
+            k = 1 + b["ppm"] * 1e-6
+            t1, t2 = s["step_at"]
+            print(f"  {p['video'].name} ↔ {b['rec'].name}：残差 {s['lo_ms']:+.1f} ~ {s['hi_ms']:+.1f}ms"
+                  f"（相差 {s['spread_ms']:.1f}ms，容差 {JUMP_MS:g}ms），最大一跳 {s['step_ms']:+.1f}ms，"
+                  f"在相机 {fmt_time(t1, 1)}–{fmt_time(t2, 1)}"
+                  f"（录音笔 {fmt_time(b['offset0'] + t1 * k, 1)}–{fmt_time(b['offset0'] + t2 * k, 1)}）")
+        print("  处理：在录音笔跳变处的句间停顿里补回丢掉的采样（复制一小段底噪，AI07 的 0.wav 就是这么补的）后重跑；"
+              "确认能接受（几毫秒的差，口型看不出来）就加 --allow-jumps。")
+    if bad_pair or (bad_jump and not args.allow_jumps):
+        sys.exit("[sync] 停下了，没写任何文件")
+    if args.dry_run:
+        print("[sync] --dry-run：只配对，不写文件")
+        return
+
+    # 2) 产出：按配对结果换音轨、响度归一、口型核对
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows, synced_files = [], []
+    for p in plan:
+        t1 = time.time()
+        v, cam_dur, res = p["video"], p["duration"], p["cands"][0]
+        rec = res["rec"]
         off, ppm = res["offset0"], res["ppm"]
         acc_ms = ppm * 1e-6 * cam_dur * 1000
         correct = res["drift_ok"] and abs(acc_ms) > args.drift_threshold_ms
         warns = list(res["warnings"])
+        if p["scan"] and p["scan"]["flagged"]:
+            warns.append(f"逐窗偏移前后相差 {p['scan']['spread_ms']:.1f}ms，疑似录音笔丢样（--allow-jumps 放行）")
         if off < 0:
             warns.append(f"录音笔比相机晚开机 {-off:.3f}s，开头补静音")
-        if off + cam_dur * (1 + ppm * 1e-6) > rec_dur + 0.05:
-            warns.append(f"录音笔比相机早停 {off + cam_dur - rec_dur:.1f}s，结尾补静音")
+        if off + cam_dur * (1 + ppm * 1e-6) > rec_dur[rec] + 0.05:
+            warns.append(f"录音笔比相机早停 {off + cam_dur - rec_dur[rec]:.1f}s，结尾补静音")
 
         chain = audio_chain(off, ppm, cam_dur, correct)
         measured = None if args.no_loudnorm else loudnorm_measure(rec, chain)
@@ -380,17 +552,18 @@ def main() -> None:
         loud_f, loud_desc = loudnorm_stage(measured)
         out_v = out_dir / f"{v.stem}-同步.mp4"
         write_synced(v, rec, out_v, chain, loud_f)
-        lip_start = min(first_speech(cam_raw, SR), max(0.0, cam_dur - 10))
-        write_lipcheck(out_v, lip_start, out_dir / f"{v.stem}-口型核对.mp4")
+        write_lipcheck(out_v, p["lip_start"], out_dir / f"{v.stem}-口型核对.mp4")
         synced_files.append(out_v)
 
-        row = {"file": v.name, "duration": cam_dur, "offset": off, "ppm": ppm, "acc_ms": acc_ms,
-               "corrected": correct, "conf": res["conf"], "peak": res["peak"],
+        row = {"file": v.name, "recorder": str(rec), "pairing": p["how"], "duration": cam_dur, "offset": off,
+               "ppm": ppm, "acc_ms": acc_ms, "corrected": correct, "conf": res["conf"], "peak": res["peak"],
                "windows": res["windows"], "iterations": res["iterations"], "coarse_grid": res["coarse_grid"],
-               "warnings": warns, "lipcheck_start": lip_start, "loudnorm": loud_desc,
+               "candidates": [{"recorder": str(c["rec"]), "offset": c["offset0"], "ppm": c["ppm"], "conf": c["conf"],
+                               "peak": c["peak"]} for c in p["cands"]],
+               "scan": p["scan"], "warnings": warns, "lipcheck_start": p["lip_start"], "loudnorm": loud_desc,
                "loudnorm_measured": measured, "seconds": time.time() - t1}
         rows.append(row)
-        print(f"[sync] {v.name}: 偏移 {off:+.3f}s  钟漂 {ppm:+.1f}ppm（段尾 {acc_ms:+.1f}ms，"
+        print(f"[sync] {v.name} ← {rec.name}: 偏移 {off:+.3f}s  钟漂 {ppm:+.1f}ppm（段尾 {acc_ms:+.1f}ms，"
               f"{'已修正' if correct else '未修正'}） 置信度 {res['conf']:.2f}  响度: {loud_desc}  用时 {row['seconds']:.1f}s")
         for w in warns:
             print(f"        警告: {w}")
@@ -400,17 +573,26 @@ def main() -> None:
         concat_mode = concat_all(synced_files, out_dir / "A-roll-同步-全部.mp4")
         print(f"[sync] 已拼接 A-roll-同步-全部.mp4（{concat_mode}）")
 
-    lines = ["# 同步报告", "", f"- 录音笔: `{rec.name}`（{fmt_time(rec_dur)}）", f"- 输出目录: `{out_dir}`",
+    used = list(dict.fromkeys(p["cands"][0]["rec"] for p in plan))
+    lines = ["# 同步报告", "",
+             f"- 录音笔: {'、'.join(f'`{r.name}`（{fmt_time(rec_dur[r])}）' for r in used)}"
+             f"（配对: {mode}{'，部分 --pair' if manual else ''}，见下表「录音笔」列）",
+             f"- 输出目录: `{out_dir}`",
              f"- 分析: {SR}Hz 单声道，带通 {int(BAND[0])}–{int(BAND[1])}Hz，归一化互相关，窗口 {args.win:.0f}s；"
-             f"钟漂修正阈值 {args.drift_threshold_ms:.0f}ms/段", ""]
+             f"钟漂修正阈值 {args.drift_threshold_ms:.0f}ms/段；逐窗核对 {SCAN_WIN:.0f}s 窗，残差相差 > {JUMP_MS:g}ms 算前后不一致", ""]
     if concat_mode:
         lines += [f"- 拼接: `A-roll-同步-全部.mp4`（{concat_mode}）", ""]
-    lines += ["| 文件 | 时长 | 偏移(s) | 钟漂(ppm) | 段尾累计(ms) | 修正 | 置信度(主/次峰) | 峰值 | 警告 |",
-              "|---|---|---|---|---|---|---|---|---|"]
-    for r in rows:
-        lines.append(f"| {r['file']} | {fmt_time(r['duration'])} | {r['offset']:+.3f} | {r['ppm']:+.1f} | "
-                     f"{r['acc_ms']:+.1f} | {'是' if r['corrected'] else '否'} | {r['conf']:.2f} | {r['peak']:.3f} | "
-                     f"{'；'.join(r['warnings']) or '-'} |")
+    lines += ["| 文件 | 录音笔 | 时长 | 偏移(s) | 钟漂(ppm) | 段尾累计(ms) | 修正 | 置信度(主/次峰) | 峰值 | 逐窗残差 | 警告 |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r, p in zip(rows, plan):
+        lines.append(f"| {r['file']} | {Path(r['recorder']).name} | {fmt_time(r['duration'])} | {r['offset']:+.3f} | "
+                     f"{r['ppm']:+.1f} | {r['acc_ms']:+.1f} | {'是' if r['corrected'] else '否'} | {r['conf']:.2f} | "
+                     f"{r['peak']:.3f} | {scan_desc(p['scan'])} | {'；'.join(r['warnings']) or '-'} |")
+    lines += ["", "## 配对", ""]
+    for r, p in zip(rows, plan):
+        lines.append(f"- **{r['file']}** → `{Path(r['recorder']).name}`（{r['pairing']}）。候选: "
+                     + "；".join(f"{c['rec'].name} 偏移 {c['offset0']:+.3f}s 主/次峰 {c['conf']:.2f} 峰值 {c['peak']:.3f}"
+                                for c in p["cands"]))
     lines += ["", "## 各窗口", ""]
     for r in rows:
         lines.append(f"- **{r['file']}**（口型核对片段起点 {fmt_time(r['lipcheck_start'])}；响度: {r['loudnorm']}；"
@@ -418,9 +600,14 @@ def main() -> None:
         for w in r["windows"]:
             lines.append(f"  - 窗 {fmt_time(w['win_start'])}+{w['win_len']:.0f}s: 偏移 {w['offset']:+.4f}s，"
                          f"峰值 {w['peak']:.3f}，主/次峰 {w['conf']:.2f}")
+        s = r["scan"]
+        if s and "spread_ms" in s:
+            lines.append(f"  - 逐窗核对（{s['win']:.0f}s 窗、每 {s['hop']:.0f}s）：可信 {s['n_ok']}/{s['n']} 窗，残差 "
+                         f"{s['lo_ms']:+.1f} ~ {s['hi_ms']:+.1f}ms，最大一跳 {s['step_ms']:+.1f}ms"
+                         f"（{fmt_time(s['step_at'][0], 1)}–{fmt_time(s['step_at'][1], 1)}）")
     lines += ["", "偏移 = 相机 t=0 对应录音笔的时间（正数表示录音笔先开机）。置信度 < 2 要人工用「口型核对」片段确认。", ""]
     (out_dir / "同步报告.md").write_text("\n".join(lines), encoding="utf-8")
-    write_json(out_dir / "同步报告.json", {"recorder": str(rec), "segments": rows, "concat": concat_mode})
+    write_json(out_dir / "同步报告.json", {"recorders": [str(r) for r in used], "segments": rows, "concat": concat_mode})
     print(f"[sync] 报告: {out_dir / '同步报告.md'}")
 
 

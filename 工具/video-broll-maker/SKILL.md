@@ -183,11 +183,11 @@ python3 scripts/render.py epN sheet
 - 粗剪：`工具/aroll-prep` 出的粗剪 mp4 + srt + words.json（分段录的先拼成一条）。字幕从录音来，不从讲稿卡导；srt 用 aroll-prep 的或剪映识别的都行。
 - 图：一个文件夹，文件名里有编号（S01…，卡内小图 C01…）。收到后放进选题文件夹的 `图片素材/`（进 git，换机器时从这里重新入库）。文档页 D01… 是写稿时自己截的，已经在 `图片素材/` 里；发布清单有「补图清单（录后）」的，对一下补的图到齐没有。
 - 环境声：photo.json 里写的 `ambience` 都要在 `src/sfx-manifest.json` 的 ambience 里有（现在只有「商场」「街道夜晚」）。没有的，先让用户按 `工具/音效库/补充音效清单.md` 补，或者改成现有的。写了库里没有的名字不报错，引擎会在现有几条里按位置挑一条，声音和画面对不上。
-- 要点起点表 `src/<ep>/starts.json`（录完后手填）：对照粗剪 srt / words.json，记下每条要点开口的时间——`{"0.1": "00:00.0", "0.2": "00:07.4", …, "1.0": "01:00.2", …, "end": "08:19.5"}`。
+- 要点起点表 `src/<ep>/starts.json`：先 `python3 scripts/starts_from_words.py "<讲稿卡.md>" "<粗剪.words.json>" <ep>` 自动对（按逐字转写找每条要点开口那句，6 期手填表回放中位误差 0.1 秒），它列出的「要手对」逐条对着粗剪听一遍改准，其余扫一眼。格式 `{"0.1": "00:00.0", "0.2": "00:07.4", …, "1.0": "01:00.2", …, "end": "08:19.5"}`；已有起点表时不覆盖（`--force` 才覆盖），手改过的别再跑。
   - 讲稿卡里每个 id 都要有（含 `N.0`）；值写秒数或 `mm:ss.s`，在 0 和 `end` 之间，按讲稿卡顺序不往回走。时间以和 A-roll 同一条时间线的粗剪为准。
   - `N.0` = 上一章最后一句说完；`end` = 最后一句说完（给了 `--srt` 可省；`--srt` 只能和 `--starts` 一起用）。
   - **录的时候没讲的要点**，填和下一条**完全一样**的时间。它要是某个场景的起始要点，那个场景时长为 0、整个跳过（make_timeline 会列出来）。在场景中间的不会提示：挂在它上面的字会和下一条的字同一刻出来，要在 photo.json 里删掉或改挂。两种都自己记下来，交付时回写（见「4. 交付」）。别填成只差零点几秒——那个场景会闪几帧，还带一声 pop。
-  - 脚本只查缺 id、多 id、往回走、end 太早；格式和范围不查（负数、多一段冒号都能过），填完自己扫一遍。
+  - `make_timeline.py` 写时间轴前先查：缺 id、多 id、写法不对（只认秒数、`mm:ss.s`、`h:mm:ss.s`）、不在 0 到 `end` 之间、往回走，有一条就停（报要点 id）；两条只差不到 0.5 秒的打 ⚠ 不停。`check_ep.py` 用的是同一套规则。
 
 过关判据见「流程和关卡」的收料一行。
 
@@ -204,7 +204,7 @@ python3 scripts/make_timeline.py "<讲稿卡.md>" ep7 --starts src/ep7/starts.js
 ```
 
 - 缺图时先告诉用户缺哪几张；能用别的图顶就在 photo.json 里改 `photo`，别等。
-- `import_photos` 的「还缺」**分不出占位图**：public 里有同名占位图就当成已入库，不会报缺。换上真图后看一眼拼图，还有占位图（深色渐变 + 圆里一个大编号 + 左下「占位图 Sxx」）就不能往下走。
+- `import_photos` / `import_cards` 的「还缺」把库里的占位图也算缺，另起一行「还是占位图：…」列出来；`check_ep.py` 录后检查遇到占位图会拦。
 - `import_photos` 只在宽度不到 1920 时警告；出图规格是宽 ≥ 2560，看它打印的原始尺寸，不够的让用户重出。
 
 ### 2. 填 photo.json
@@ -219,10 +219,6 @@ python3 scripts/make_timeline.py "<讲稿卡.md>" ep7 --starts src/ep7/starts.js
 - **文档页**（论文、报告、规定原文）：黑底网格（`工具/论文背景.png`）+ 原文页滑入 + 荧光黄 `#F2F10A` 高亮（固定这个黄，不跟本期 `gold`，用户 2026-11-15 定）+ 聚焦放大 + 翻页，用 `src/photo/docpage.tsx` 的 `DocPage`，背景和高亮色组件里已经写死，不用每期配。本期 `custom.tsx` 里 `import {DocPage} from '../photo/docpage'` 并注册成 `doc`，场景写 `doc` 配置 + `{"type": "custom", "name": "doc"}`；中文摘句 / 短译用普通 `h` / `t` 放左列，只用白 / dim。字段和例子见 `references/document-highlight.md`「DocPage」，样例 ep10 的 pnas 场景。一期 1–3 处，和照片段交替。
 - **Remotion 模版片段**（`工具/remotion模版`，2026-11-26 起，AI07 首用）：片头、AI 输入框、数据表这类整屏动画先在模版库出成 mp4，再当场景的全屏层铺进来。参数写 `src/<ep>/tpl/<名>.json`（铺底图先拷到模版库 `public/<ep>/`），在模版库下 `python scripts/render.py <编号> --out ../video-render/public/<ep>/tpl/<名>.mp4 ../video-render/src/<ep>/tpl/<名>.json`；`custom.tsx` 里用 `@remotion/media` 的 `<Video muted>` 包在 `<Sequence from={at(p, 0)}>` 里播，注册成 `custom`，片尾淡出交还照片和字；片子里的动作帧（打字、点发送、表格滑入）按逐字时间写进参数，音效在 photo.json 里用 `sfx` 元素补（模版片子没有声音）。出镜层在这几秒用 `aroll.cues` 写 `hide`（带 `max`）或把场景 id 加进 `hideOn`。样例 `src/ai07/custom.tsx` + `src/ai07/tpl/`。
 - 音效走精简（`style.sfx: "sparse"`，2026-11 起新期默认，骨架自动写上）：字（h / t / tag）和 photo 卡出现不响，只有"变化"响——换场景 pop、章节卡 flip、盖章、砸入、翻牌、里程表、数字 ding、划掉、换图 whoosh、出镜层切换 whoosh（正好落在换场景那一帧的不再叠一声）。AI03 前 90 秒实测：26 声 → 10 声。揭晓点（答案、反转、结论出现那一刻）手动加 `impact` / `error` / `cash`；别给普通字加 `sfx`，那等于把精简关掉。已发布各期不写 `sfx`，重渲照旧每条字一声 pop。
-
-**骨架里要手改的 `grad`**（脚本按出图清单的「文字放哪侧」填，有两处填得不对）：
-- `BW` 的图填成了 `top`，方向反了，改成 `bottom`；`BL` / `BC` / `BR` 按列填成 left / all / right，字压在底部时多半该用 `bottom`，看拼图定。
-- 出图清单没写区域的图，骨架照样写了 `"grad": "left"`，会盖掉本期母版。母版不是 `topleft` 的期，把这条删掉。
 
 **引擎现在的行为，写的时候绕开**（已发布的期依赖这些行为，所以没改）：
 - `center: true` 时场景的 `box` 不生效，字固定从 y 110 起（居中框 x 90、宽 1740），压暗默认 `none`。要居中又要调高低，别写 `center`，写 `box`（如 `"MW"`，或像素框加 `"align": "center"`）并自己写 `grad`。
@@ -317,7 +313,7 @@ rm -rf out/epN-seq
 - `--workers 3 --concurrency 3` 稍快，但内存近 5 GB；内存紧就去掉这两项，用默认 2×2（最稳）。`--no-check` 只在用 headless shell（默认）时加。
 - 切点 = 每张章节卡的起始帧（那一刻出镜层是 hide，两边没有进行中的转场），脚本从 timeline.json 自己取。`--verify` 把 4 段 concat 回去和整片比：接缝 ±3 帧 SSIM 应 ≥ 0.98，各段音频首尾和整片 wav 的偏差应 < 10%。
 - 为什么不再各渲各段（ep8 实测）：每段单独渲、单独编 AAC，音轨比画面多 12–19 ms 末尾补零 + 21 ms 编码延迟，剪辑软件按音频长度首尾相接时每个接缝约 40 ms 声画错位或一声咔；画面本身逐帧一致，没问题。用户主用整条。
-- **只重渲某一章**：`render_seq.py` 加 `--frames <该章帧区间> --out <另一个文件名> --fresh`。不写 `--out`，会把 `out/<ep>-photo.mp4` 覆盖成只有这一段；`--fresh` 会清掉这个合成之前留下的全部帧。这样渲出的段是独立音轨，替换完要听接缝；稳妥是整片重渲。
+- **只重渲某一章**：`render_seq.py` 加 `--frames <该章帧区间> --out <另一个文件名> --fresh`（局部帧写到整片的默认文件名会直接报错，不会把整片覆盖成一段）；`--fresh` 会清掉这个合成之前留下的全部帧。这样渲出的段是独立音轨，替换完要听接缝；稳妥是整片重渲。
 
 **只有动画轨**：把 `out/ep7-photo.mp4` 复制到选题文件夹（命名见上表）；需要分场景片段时：
 
@@ -415,6 +411,6 @@ python3 scripts/split_scenes.py out/ep7-photo.mp4 ep7 "<选题文件夹>/剪辑�
 - **用户出的图有文字**：让重出无文字版，或者在 photo.json 里把 `origin` 推到避开文字的区域、用 `grad` 压掉。
 - **图不够**：同一张图可以用 `blur` + `dim` 做虚化底（定义卡、章节卡、结尾都这么干），不用每段都要新图。
 - **字体**：五款都打包在 `assets/fonts/`（得意黑 / 数黑体 / 锦书宋 / 文楷 / 思源黑），分工见「画面规则」一节，**不随期换**。`style.titleFont` 这个开关留着，只在用户明确要求时用。渲出来数字是方块 → woff2 没加载，看 `kit.tsx` 的 `useFonts`。
-- **两期长得太像**：检查发布清单有没有写 STYLE_DNA、photo.json 的 `style` 有没有生效、场景是不是都手写了 box（或者骨架写死的 `grad`）把母版盖掉了。
+- **两期长得太像**：检查发布清单有没有写 STYLE_DNA、photo.json 的 `style` 有没有生效、场景是不是都手写了 box 把母版盖掉了。
 - **音效单调 / 缺环境声**：让用户按 `工具/音效库/补充音效清单.md` 补，补完 `python scripts/import_sfx.py`；之后才能在分场景表和 photo.json 里写这个环境声。
 - **Windows / Mac**：路径和 Python 命令的区别见开头那张表——Mac 用 `python3`，Windows 用 `python`；两边都用 Remotion 自带的 chrome-headless-shell 渲染（新机器先跑一次 `npx remotion browser ensure` 下载；实在下载不了才设 `USE_SYSTEM_CHROME=1` 退回本机 Chrome，那样会有花屏，交付前必须跑 `glitch_check.py`）。Mac 上没有真图时先 `placeholder_photos.py` 出占位图再渲拼图。

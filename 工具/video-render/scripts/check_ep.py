@@ -8,7 +8,7 @@
 """
 import glob, json, math, os, re, sys
 
-from common import FPS, ROOT, comp_of, package_dir, package_file
+from common import FPS, ROOT, comp_of, package_dir, package_file, parse_starts
 from card import parse_card
 
 # ---------- 版式常数 ----------
@@ -36,7 +36,6 @@ HALF = (60, 90, 700, 810)                 # 半屏出镜卡
 TEXT_TYPES = {"h", "t", "tag", "big", "stamp", "count", "nums", "stagger", "compare", "odometer", "flap", "slam", "rank", "units", "fill"}
 MARK = re.compile(r"\*\*|\[\[|\]\]|\(\(|\)\)|~~")
 CJK = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u3000-\u303f“”‘’]")
-TIME = re.compile(r"^\d+(\.\d+)?$|^\d{1,3}:\d{1,2}(\.\d+)?$|^\d+:\d{1,2}:\d{1,2}(\.\d+)?$")
 CODE = {"S": re.compile(r"(?<![A-Za-z0-9])S(\d{1,2})([A-Za-z])?(?![0-9])", re.I), "D": re.compile(r"(?<![A-Za-z0-9])D(\d{1,2})(?![0-9])", re.I),
         "C": re.compile(r"(?<![A-Za-z0-9#])C(\d{1,2})(?![0-9A-Fa-f])", re.I)}
 
@@ -285,25 +284,9 @@ def check(b, stage=None):
         st = b["starts"]
         if st is None: R.add("拦", "起点表", f"src/{ep}/starts.json", "没有要点起点表")
         elif points:
-            ids = [p["id"] for p in points]
-            miss = [i for i in ids if st.get(i) in (None, "")]
-            extra = [k for k in st if k not in ids and k != "end"]
-            if miss: R.add("拦", "起点表", "starts.json", "没填：" + "、".join(miss))
-            if extra: R.add("拦", "起点表", "starts.json", "讲稿卡里没有：" + "、".join(extra))
-            sec = {}
-            for k, v in st.items():
-                if v in (None, ""): continue
-                if not (isinstance(v, (int, float)) or TIME.match(str(v).strip())): R.add("拦", "起点表", f"starts.json {k}", f"时间「{v}」格式不对：写秒数或 mm:ss.s"); continue
-                s = 0.0
-                for part in str(v).strip().split(":"): s = s * 60 + float(part)
-                sec[k] = s
-            end = sec.get("end")
-            seq = [(i, sec[i]) for i in ids if i in sec]
-            for (i, a), (j, c) in zip(seq, seq[1:]):
-                if c < a: R.add("拦", "起点表", f"starts.json {j}", f"{j}（{c:.1f} 秒）比上一条 {i}（{a:.1f} 秒）早：时间往回走了")
-                elif 0 < c - a < 0.5: R.add("提醒", "起点表", f"starts.json {j}", f"{i} 和 {j} 只差 {c - a:.2f} 秒：没讲的要点要填得和下一条完全一样，不然那一场会闪一下")
-            for i, s in seq:
-                if s < 0 or (end is not None and s > end): R.add("拦", "起点表", f"starts.json {i}", f"{s:.1f} 秒不在 0 到 end（{end}）之间")
+            _, errors, warnings = parse_starts(st, [p["id"] for p in points])
+            for level, rows in (("拦", errors), ("提醒", warnings)):
+                for k, msg in rows: R.add(level, "起点表", f"starts.json {k}" if k else "starts.json", msg)
         if spec.get("aroll") and not os.path.exists(f"{ROOT}/public/{spec['aroll']['src']}"):
             R.add("拦", "出镜代理", f"public/{spec['aroll']['src']}", "没有 A-roll 代理：按 SKILL 的 ffmpeg 一行转 1080p 静音代理")
 

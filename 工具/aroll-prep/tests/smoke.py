@@ -1,12 +1,15 @@
-"""aroll-prep 冒烟测试：造测试素材 → 跑 sync / transcribe / propose_cuts / cut → 打印关键数字 → 删临时文件。
+"""aroll-prep 冒烟测试：现造测试素材 → 跑 sync / transcribe / propose_cuts / cut → 核对关键数字 → 删临时文件。
 
 用法: python tests/smoke.py [--keep] [--skip-asr]
-依赖: ffmpeg、`工具/video-render/out/ep8-full.mp4`（对齐用）、Windows SAPI 中文语音（转写用，没有就跳过）。
+依赖: ffmpeg（对齐用的「口播」全用 ffmpeg 现造：粉噪按音节开关、句间停顿）、
+      Windows SAPI 中文语音（转写链路用，没有就跳过）。不用 video-render 的任何产物。
+有一项对不上就列出来并以退出码 1 结束。
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -16,8 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 TMP = ROOT / "tests" / "_tmp"
-EP8 = ROOT.parent / "video-render" / "out" / "ep8-full.mp4"
 PY = sys.executable
+ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 TTS_PS1 = r'''
 Add-Type -AssemblyName System.Speech
@@ -42,14 +45,19 @@ $s.Dispose()
 Write-Output $v.VoiceInfo.Name
 '''
 
+# 音节约 4Hz、长短不一；句间停顿 0.5–3s
+SPEECH_ENV = ("gt(sin(2*PI*4.1*t+3*sin(2*PI*0.53*t)),-0.2)"
+              "*gt(sin(2*PI*0.13*t)+0.6*sin(2*PI*0.071*t+1),-0.7)")
+FAILS: list[str] = []
+
 
 def sh(*cmd: str, capture: bool = False) -> str:
     r = subprocess.run([str(c) for c in cmd], check=True, capture_output=capture, text=capture,
-                       encoding="utf-8" if capture else None, errors="replace")
+                       encoding="utf-8" if capture else None, errors="replace", env=ENV)
     return r.stdout if capture else ""
 
 
-def ff(*args: str) -> None:
+def ff(*args) -> None:
     sh("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args)
 
 
@@ -58,24 +66,98 @@ def duration(p: Path) -> float:
     return float(out.strip())
 
 
+def check(ok: bool, what: str) -> None:
+    if not ok:
+        FAILS.append(what)
+        print(f"[smoke] ✗ {what}")
+
+
+def speech(out: Path, dur: float, seed: int) -> None:
+    """现造一段「口播」：粉噪按音节开关 + 句间停顿；seed 不同内容就不同。"""
+    ff("-f", "lavfi", "-i", f"anoisesrc=color=pink:seed={seed}:amplitude=0.3:r=48000:d={dur}",
+       "-af", f"highpass=f=150,lowpass=f=4000,volume='{SPEECH_ENV}':eval=frame", "-c:a", "pcm_s16le", out)
+
+
+def camera(out: Path, talk: Path, start: float, dur: float) -> None:
+    """相机段：纯色画面 + talk 的 [start, start+dur]；机内麦离得远，加一点回声和底噪。"""
+    ff("-f", "lavfi", "-i", "color=c=0x202830:s=640x360:r=30", "-ss", start, "-t", dur, "-i", talk,
+       "-f", "lavfi", "-i", f"anoisesrc=color=white:seed=5:amplitude=0.01:r=48000:d={dur}",
+       "-filter_complex", "[1:a]aecho=0.8:0.6:23:0.3,highpass=f=200[c];[c][2:a]amix=inputs=2:normalize=0[a]",
+       "-map", "0:v", "-map", "[a]", "-t", dur, "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
+       "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", out)
+
+
+def recorder(out: Path, talk: Path, start: float, dur: float, delay_ms: int = 0) -> None:
+    """录音笔：talk 的 [start, start+dur]（可先垫 delay_ms 静音），EQ 和相机不同，粉噪 -30dB。"""
+    ff("-ss", start, "-t", dur, "-i", talk, "-f", "lavfi",
+       "-i", f"anoisesrc=color=pink:amplitude=0.0316:seed=9:r=48000:d={dur + delay_ms / 1000 + 1}",
+       "-filter_complex", f"[0:a]adelay=delays={delay_ms}:all=1,equalizer=f=200:t=q:w=1:g=-6,"
+                          f"equalizer=f=4000:t=q:w=1:g=3,apad,atrim=end={dur + delay_ms / 1000}[a];"
+                          f"[1:a]atrim=end={dur + delay_ms / 1000}[n];[a][n]amix=inputs=2:normalize=0[o]",
+       "-map", "[o]", "-ar", "48000", out)
+
+
+def report(out_dir: Path) -> list[dict]:
+    return json.loads((out_dir / "同步报告.json").read_text(encoding="utf-8"))["segments"]
+
+
 def sync_case(name: str, drift_af: str | None) -> dict:
+    """一段相机 + 一条录音笔（录音笔先开机 2.345s）。"""
     d = TMP / name / "原片"
     d.mkdir(parents=True, exist_ok=True)
-    ff("-ss", "0", "-t", "180", "-i", EP8, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", d / "cam01.mp4")
-    rec_filter = ("[0:a]aformat=channel_layouts=mono,adelay=delays=2345:all=1,equalizer=f=200:t=q:w=1:g=-6,"
-                  "equalizer=f=4000:t=q:w=1:g=3,apad,atrim=end=190[a];"
-                  "[1:a]aformat=channel_layouts=mono,atrim=end=190[n];[a][n]amix=inputs=2:normalize=0[o]")
-    ff("-i", d / "cam01.mp4", "-f", "lavfi", "-i", "anoisesrc=color=pink:amplitude=0.0316:r=48000:d=200",
-       "-filter_complex", rec_filter, "-map", "[o]", "-ar", "48000", d / "recorder0.wav")
+    talk = TMP / name / "talk.wav"
+    speech(talk, 200, seed=1)
+    camera(d / "cam01.mp4", talk, 0, 180)
+    recorder(d / "recorder0.wav", talk, 0, 190, delay_ms=2345)
     if drift_af:
         ff("-i", d / "recorder0.wav", "-af", drift_af, d / "recorder.wav")
         (d / "recorder0.wav").unlink()
     else:
         (d / "recorder0.wav").rename(d / "recorder.wav")
     sh(PY, SCRIPTS / "sync.py", d, "--concat")
-    rep = json.loads((TMP / name / "同步" / "同步报告.json").read_text(encoding="utf-8"))["segments"][0]
+    rep = report(TMP / name / "同步")[0]
     return {"offset": rep["offset"], "ppm": rep["ppm"], "acc_ms": rep["acc_ms"], "corrected": rep["corrected"],
-            "conf": rep["conf"], "loudnorm": rep["loudnorm"]}
+            "conf": rep["conf"], "loudnorm": rep["loudnorm"], "scan": rep["scan"]}
+
+
+def multi_case() -> None:
+    """两段相机 + 两条录音笔（录音笔每段都停过），外加一段对不上任何录音笔的试录。"""
+    d = TMP / "multi" / "原片"
+    d.mkdir(parents=True, exist_ok=True)
+    talk = TMP / "multi" / "talk.wav"
+    speech(talk, 330, seed=11)
+    camera(d / "camA.mp4", talk, 20, 120)
+    camera(d / "camB.mp4", talk, 190, 120)
+    recorder(d / "r0.wav", talk, 15, 135)    # camA 偏移 +5
+    recorder(d / "r1.wav", talk, 195, 105)   # camB 偏移 -5：录音笔晚开 5s、早停 10s
+    junk = TMP / "multi" / "junk.wav"
+    speech(junk, 20, seed=99)
+    camera(d / "camC.mp4", junk, 0, 20)      # 试录：哪条录音笔里都没有
+
+    r = subprocess.run([PY, str(SCRIPTS / "sync.py"), str(d), "--dry-run"], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=ENV)
+    log = r.stdout + r.stderr
+    check(r.returncode != 0, "多录音笔：有一段对不上时应该停下")
+    check("--pair camC.mp4=" in log, "多录音笔：停下时要提示 --pair camC.mp4=…")
+    check(not (TMP / "multi" / "同步").exists(), "多录音笔：停下时不该写任何文件")
+    print(f"[smoke] 多录音笔（含一段试录）停下了，退出码 {r.returncode}；提示: "
+          + next((ln.strip() for ln in log.splitlines() if "--pair camC.mp4=" in ln), "（没有）"))
+
+    out = sh(PY, SCRIPTS / "sync.py", d, "--pair", "camC.mp4=r0.wav", "--concat", capture=True)
+    print("".join(ln + "\n" for ln in out.splitlines() if ln.startswith("  cam")), end="")
+    segs = {s["file"]: s for s in report(TMP / "multi" / "同步")}
+    a, b, c = segs["camA.mp4"], segs["camB.mp4"], segs["camC.mp4"]
+    check(Path(a["recorder"]).name == "r0.wav" and a["pairing"] == "自动", f"camA 应自动配 r0.wav，实际 {a['recorder']}")
+    check(Path(b["recorder"]).name == "r1.wav" and b["pairing"] == "自动", f"camB 应自动配 r1.wav，实际 {b['recorder']}")
+    check(Path(c["recorder"]).name == "r0.wav" and c["pairing"] == "--pair", "camC 应按 --pair 配 r0.wav")
+    check(abs(a["offset"] - 5.0) < 0.005, f"camA 偏移 {a['offset']:.4f}，期望 +5.000")
+    check(abs(b["offset"] + 5.0) < 0.005, f"camB 偏移 {b['offset']:.4f}，期望 -5.000")
+    check(any("晚开机" in w for w in b["warnings"]) and any("早停" in w for w in b["warnings"]),
+          f"camB 应警告录音笔晚开、早停: {b['warnings']}")
+    check(any("置信度低" in w for w in c["warnings"]), f"camC 应警告置信度低: {c['warnings']}")
+    check((TMP / "multi" / "同步" / "A-roll-同步-全部.mp4").exists(), "多录音笔 --concat 没出拼接文件")
+    print(f"[smoke] 多录音笔: camA→r0 偏移 {a['offset']:+.3f}s（期望 +5.000）置信度 {a['conf']:.2f}；"
+          f"camB→r1 偏移 {b['offset']:+.3f}s（期望 -5.000）置信度 {b['conf']:.2f}；camC 按 --pair 照常输出")
 
 
 def asr_case() -> dict | None:
@@ -111,6 +193,8 @@ def asr_case() -> dict | None:
             for h, m, s, ms, h2, m2, s2, ms2 in re.findall(r"(\d+):(\d+):(\d+),(\d+) --> (\d+):(\d+):(\d+),(\d+)", srt)]
     mono = all(a < b for a, b in cues) and all(cues[i][1] <= cues[i + 1][0] for i in range(len(cues) - 1)) \
         and (not cues or cues[-1][1] <= dst_dur + 0.01)
+    check(mono, "转写链路：srt 不单调或超出成片时长")
+    check("- 状态: 已执行" in (out / "剪切清单.md").read_text(encoding="utf-8"), "转写链路：剪完清单状态没改成已执行")
     return {"voice": voice, "transcript": (out / "talk01-同步.转写.txt").read_text(encoding="utf-8"),
             "types": sorted({it["type"] for it in items}), "items": len(items),
             "src_dur": src_dur, "dst_dur": dst_dur, "cues": len(cues), "srt_monotonic": mono,
@@ -122,17 +206,22 @@ def main() -> None:
     ap.add_argument("--keep", action="store_true", help="跑完保留 tests/_tmp")
     ap.add_argument("--skip-asr", action="store_true")
     args = ap.parse_args()
-    if not EP8.exists():
-        sys.exit(f"缺少对齐测试素材 {EP8}")
     if TMP.exists():
         shutil.rmtree(TMP)
     TMP.mkdir(parents=True)
     try:
         r1 = sync_case("sync1", None)
-        print(f"[smoke] 对齐（无钟漂）: 偏移 {r1['offset']:.3f}s（期望 2.345）置信度 {r1['conf']:.2f}")
+        print(f"[smoke] 对齐（无钟漂）: 偏移 {r1['offset']:.3f}s（期望 2.345）置信度 {r1['conf']:.2f}"
+              f" 逐窗残差 {r1['scan']['lo_ms']:+.2f} ~ {r1['scan']['hi_ms']:+.2f}ms")
+        check(abs(r1["offset"] - 2.345) < 0.005, f"无钟漂偏移 {r1['offset']:.4f}，期望 2.345")
+        check(r1["conf"] >= 5, f"无钟漂置信度 {r1['conf']:.2f} 偏低")
         r2 = sync_case("sync2", "aresample=480000,asetrate=480144,aresample=48000")  # 精确 ×1.0003
         print(f"[smoke] 对齐（×1.0003）: 偏移 {r2['offset']:.3f}s 钟漂 {r2['ppm']:.1f}ppm（期望 -300）"
               f" 段尾 {r2['acc_ms']:.1f}ms（期望 -54）修正={r2['corrected']} 置信度 {r2['conf']:.2f}")
+        check(abs(r2["ppm"] + 300) < 5 and abs(r2["acc_ms"] + 54) < 2 and r2["corrected"],
+              f"钟漂 {r2['ppm']:.1f}ppm / 段尾 {r2['acc_ms']:.1f}ms / 修正={r2['corrected']}，期望 -300 / -54 / True")
+        check(not r2["scan"]["flagged"], f"钟漂段逐窗核对误报: {r2['scan'].get('spread_ms')}")
+        multi_case()
         if not args.skip_asr:
             ra = asr_case()
             if ra:
@@ -142,6 +231,9 @@ def main() -> None:
         if not args.keep and TMP.exists():
             shutil.rmtree(TMP, ignore_errors=True)
             print("[smoke] 已清理 tests/_tmp")
+    if FAILS:
+        sys.exit(f"[smoke] {len(FAILS)} 项不通过：" + "；".join(FAILS))
+    print("[smoke] 全部通过")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@
 import json, os, re, sys
 
 from card import parse_card, plain
+from common import write_json, write_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGGER = 90   # 叠字比要点多时，多出来的挂在最后一条要点上，每条再晚 3 秒
@@ -45,7 +46,8 @@ def region_of(txt):
     col = "L" if "左" in t else "R" if "右" in t else "W"
     row = "T" if ("上" in t or "顶" in t) else "B" if ("下" in t or "底" in t) else "T" if col != "W" else "T"
     return row + col
-REGION_GRAD = {"L": "left", "R": "right", "C": "all", "W": "top"}
+# 文字区域 → 压暗方向（kit.tsx 的 Grad）：左、右两列压那一侧；居中列和整行按行压上 / 下，中间一行整张压暗（同 center 母版）
+REGION_GRAD = {r + c: {"L": "left", "R": "right"}.get(c) or {"T": "top", "M": "all", "B": "bottom"}[r] for r in "TMB" for c in "LCRW"}
 
 
 def photo_regions(sec):
@@ -124,13 +126,9 @@ def main():
         # 第 i 条叠字挂到场景内第 i 条要点（at 是场景内第几条要点，0 起）
         items = [{"type": "h", "text": t, "at": min(i, span - 1), **({"delay": (i - span + 1) * STAGGER} if i >= span else {})} for i, t in enumerate(texts)]
         sc = {"id": sid, "name": names[sid], "photo": codes[0] if codes else "S00", "move": "in", "items": items}
-        # 文字框：按出图清单里这张图的「文字放哪侧」写区域名；没写就不给，走本期 style.layout 的母版
+        # 文字框和压暗：按出图清单里这张图的「文字放哪侧」写区域名和同一侧的 grad；没写就都不给，走本期 style.layout 的母版
         reg = regions.get(sc["photo"])
-        if reg:
-            sc["box"] = reg
-            sc["grad"] = REGION_GRAD[reg[1]]
-        else:
-            sc["grad"] = "left"
+        if reg: sc.update(box=reg, grad=REGION_GRAD[reg])
         # 对白：叠字自带引号或冒号前有人名的，标成 quote
         for it in sc["items"]:
             if re.match(r'^[“"「].+[”"」]$', it["text"]) or re.match(r"^[^：:]{1,4}[：:]", it["text"]): it["quote"] = True
@@ -141,7 +139,7 @@ def main():
 
     out = f"{ROOT}/src/{ep}"
     os.makedirs(out, exist_ok=True)
-    json.dump(scenemap, open(f"{out}/scenemap.json", "w", encoding="utf-8"), ensure_ascii=False)
+    write_text(f"{out}/scenemap.json", json.dumps(scenemap, ensure_ascii=False))
     # 全局风格里的 <!-- STYLE_DNA ... --> → photo.json 的 style（每期视觉方案，见 video-broll-maker SKILL）
     style = None
     m = re.search(r"<!--\s*STYLE_DNA\s+(.*?)-->", txt, re.S)
@@ -162,7 +160,7 @@ def main():
     if os.path.exists(pj) and not force:
         for sc in json.load(open(pj, encoding="utf-8")).get("scenes", []):
             if sc.get("id") in names and sc.get("name"): names[sc["id"]] = sc["name"]
-    json.dump(names, open(f"{out}/scene-names.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    write_text(f"{out}/scene-names.json", json.dumps(names, ensure_ascii=False, indent=1))
     # 栏目：ai01 → AI经济学（不显示期号）；ep7 → 100 个经济学原理（显示期号）；发布清单里 <!-- SERIES xxx --> 可覆盖栏目名
     is_ai = ep.startswith("ai")
     badge = "" if is_ai else re.sub(r"\D", "", ep).zfill(2)
@@ -171,7 +169,7 @@ def main():
     if force or not os.path.exists(pj):
         spec = {"ep": ep, "folder": folder, "badge": badge, "series": series_name, "photos": f"{ep}/photos", "chapterPhoto": photos[-1] if photos else "S01", "scenes": scenes}
         if style: spec["style"] = style
-        json.dump(spec, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        write_json(pj, spec)
         print(f"写入 {pj}（骨架，接下来手工调）")
     else:
         spec = json.load(open(pj, encoding="utf-8"))
@@ -179,7 +177,7 @@ def main():
         if style and spec.get("style") != style: spec["style"] = style; changed.append("style（来自 STYLE_DNA）")
         if spec.get("folder") != folder: spec["folder"] = folder; changed.append(f"folder = {folder}")
         if changed:
-            json.dump(spec, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+            write_json(pj, spec)
             print(f"{pj} 已存在，只更新了 " + "、".join(changed))
         else: print(f"{pj} 已存在，未覆盖（--force 重写）")
     if style: print("本期视觉方案 style:", json.dumps(style, ensure_ascii=False))

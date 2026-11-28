@@ -1,9 +1,12 @@
 """从 words.json 提议剪点（停顿 / 重说 / 垫字 / 残句），写成可手改的 Markdown 表 + 同名 json。
 
 用法: python scripts/propose_cuts.py <words.json> [--pause 1.5] [--out 剪切清单.md]
-      [--window 60] [--similarity 0.75]
+      [--window 60] [--similarity 0.75] [--merge]
 
 表里 `处理` 列默认 `删`；人工改成 `留` 就不剪，也可以直接改 开始/结束 时间（mm:ss.sss 或纯秒）。
+清单头部写 `状态: 草稿`，cut.py 剪完改成 `状态: 已执行（成片 mm:ss.sss）`。
+目标清单已存在时不覆盖（里面可能有手改）：新提议写到 `<名>.new.md` / `.new.json`；
+`--merge` 把已有清单里没有的新提议插进原清单，原有的行（手改的处理、时间、手加的行）和表头说明一字不动。
 """
 from __future__ import annotations
 
@@ -14,7 +17,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import fmt_time, load_json, write_json  # noqa: E402
+from _common import cutlist_cells, fmt_time, load_json, parse_time, set_status, write_json, write_text  # noqa: E402
 
 CLAUSE_END = "。？！；?!;，,.、…"
 PUNCT_RE = re.compile(r"[\s。？！；，,.、…:：\"'“”‘’（）()《》<>\[\]【】—\-~～!?]+")
@@ -175,18 +178,100 @@ def propose(data: dict, pause: float, window: float, sim_thr: float) -> list[dic
     return kept
 
 
+TABLE_HEAD = ["| # | 开始 | 结束 | 时长 | 类型 | 内容 | 处理 |", "|---|---|---|---|---|---|---|"]
+MERGE_TOL = 0.3  # --merge：类型相同且起点差 ≤ 0.3s（或两段大半重叠）算已有的同一处
+
+
+def row_line(it: dict) -> str:
+    note = it["note"].replace("|", "｜")
+    return (f"| {it['n']} | {fmt_time(it['start'])} | {fmt_time(it['end'])} | {it['end'] - it['start']:.2f} | "
+            f"{it['type']} | {note} | {it['action']} |")
+
+
 def render_md(items: list[dict], src: Path, data: dict, pause: float) -> str:
     total = sum(it["end"] - it["start"] for it in items)
     lines = [f"# 剪切清单 — {Path(data.get('media', src)).name}", "",
+             "- 状态: 草稿",
              f"- 来源: `{src.name}`（时长 {fmt_time(data.get('duration', 0))}）",
              f"- 规则: 停顿 > {pause:.1f}s；重说 60s 窗内相似度 ≥ 0.75；垫字 呃/嗯/啊/那个/就是；残句 下一句同开头",
              f"- 提议 {len(items)} 处，合计约 {total:.1f}s。`处理` 列：`删` 执行，`留` 跳过；时间可直接改（mm:ss.sss 或秒）。", "",
-             "| # | 开始 | 结束 | 时长 | 类型 | 内容 | 处理 |", "|---|---|---|---|---|---|---|"]
-    for it in items:
-        note = it["note"].replace("|", "｜")
-        lines.append(f"| {it['n']} | {fmt_time(it['start'])} | {fmt_time(it['end'])} | {it['end'] - it['start']:.2f} | "
-                     f"{it['type']} | {note} | {it['action']} |")
+             *TABLE_HEAD, *(row_line(it) for it in items)]
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- --merge
+def table_rows(lines: list[str]) -> list[dict]:
+    """清单的表格数据行 {i 行号, n, start, end, type, note, action}；时间解析不了的 start/end 记 None（照样原样保留）。"""
+    rows = []
+    for i, line in enumerate(lines):
+        cells = cutlist_cells(line)
+        if cells is None:
+            continue
+        try:
+            start, end = parse_time(cells[1]), parse_time(cells[2])
+        except ValueError:
+            start = end = None
+        rows.append({"i": i, "n": int(cells[0]), "start": start, "end": end, "type": cells[4], "note": cells[5],
+                     "action": cells[6]})
+    return rows
+
+
+def already_listed(it: dict, rows: list[dict]) -> bool:
+    """新提议在已有清单里有没有对应的行：整段落在某一行里（不管类型和处理——删掉的或决定留的地方都不再提），
+    或类型相同且起点差 ≤ MERGE_TOL，或类型相同且两段重叠超过较短一段的一半。"""
+    for r in rows:
+        if r["start"] is None:
+            continue
+        if r["start"] - 0.01 <= it["start"] and it["end"] <= r["end"] + 0.01:
+            return True
+        if r["type"] != it["type"]:
+            continue
+        overlap = min(it["end"], r["end"]) - max(it["start"], r["start"])
+        if abs(it["start"] - r["start"]) <= MERGE_TOL or overlap > 0.5 * min(it["end"] - it["start"], r["end"] - r["start"]):
+            return True
+    return False
+
+
+def merge_md(text: str, items: list[dict]) -> tuple[str, list[dict]]:
+    """把已有清单里没有的新提议插进表格：按起点插到时间位置，序号接着已有的最大号往后编，状态改回草稿；
+    已有的每一行（含表头说明、手改的处理和时间、手加的行）原样不动。返回 (新文本, 新增的行)，没有新增时原文返回。"""
+    lines = text.splitlines()
+    rows = table_rows(lines)
+    fresh = [dict(it) for it in items if not already_listed(it, rows)]
+    if not fresh:
+        return text, []
+    n0 = max((r["n"] for r in rows), default=0) + 1
+    for k, it in enumerate(fresh):
+        it["n"] = n0 + k
+    timed = [r for r in rows if r["start"] is not None]
+    before: dict[int, list[str]] = {}
+    tail: list[str] = []
+    for it in fresh:
+        nxt = next((r for r in timed if r["start"] > it["start"]), None)
+        (before.setdefault(nxt["i"], []) if nxt else tail).append(row_line(it))
+    if rows:
+        anchor = rows[-1]["i"]
+    else:  # 表是空的：接在表头分隔行后面；连表头都没有就在文末补一张表
+        anchor = next((i for i, s in enumerate(lines) if s.strip().startswith("|") and "---" in s), None)
+        if anchor is None:
+            lines += ["", *TABLE_HEAD]
+            anchor = len(lines) - 1
+    out: list[str] = []
+    for i, line in enumerate(lines):
+        out += before.get(i, [])
+        out.append(line)
+        if i == anchor:
+            out += tail
+    span = f"#{n0}" if len(fresh) == 1 else f"#{n0}–#{n0 + len(fresh) - 1}"
+    return set_status("\n".join(out) + "\n", f"草稿（--merge 新增 {len(fresh)} 处：{span}）"), fresh
+
+
+def summary(items: list[dict]) -> str:
+    counts: dict[str, int] = {}
+    for it in items:
+        counts[it["type"]] = counts.get(it["type"], 0) + 1
+    total = sum(it["end"] - it["start"] for it in items)
+    return f"{len(items)} 处（{'，'.join(f'{k} {v}' for k, v in counts.items()) or '无'}），合计 {total:.1f}s"
 
 
 def main() -> None:
@@ -196,19 +281,33 @@ def main() -> None:
     ap.add_argument("--window", type=float, default=60.0, help="重说检测窗口秒数（默认 60）")
     ap.add_argument("--similarity", type=float, default=0.75, help="重说相似度阈值（默认 0.75）")
     ap.add_argument("--out", type=Path, help="默认与 words.json 同目录的 剪切清单.md")
+    ap.add_argument("--merge", action="store_true", help="清单已存在时把新提议并进去（原有的行一字不动）")
     args = ap.parse_args()
 
     data = load_json(args.words_json)
     items = propose(data, args.pause, args.window, args.similarity)
     out_md = args.out or args.words_json.parent / "剪切清单.md"
-    out_md.write_text(render_md(items, args.words_json, data, args.pause), encoding="utf-8")
+    if out_md.exists() and args.merge:
+        text, fresh = merge_md(out_md.read_text(encoding="utf-8"), items)
+        if not fresh:
+            print(f"[propose] 新提议 {len(items)} 处都已在 {out_md.name} 里，清单没动")
+            return
+        write_text(out_md, text)
+        rows = [{k: r[k] for k in ("n", "start", "end", "type", "note", "action")}
+                for r in table_rows(text.splitlines()) if r["start"] is not None]
+        write_json(out_md.with_suffix(".json"), {"source": str(args.words_json), "pause": args.pause, "items": rows})
+        print(f"[propose] 并进 {out_md.name}：新增 {summary(fresh)}；原有的行原样保留 → {out_md}")
+        for it in fresh:
+            print(f"  #{it['n']} {fmt_time(it['start'])}–{fmt_time(it['end'])} {it['type']} {it['note']}")
+        return
+    if out_md.exists():
+        new_md = out_md.with_name(out_md.stem + ".new.md")
+        print(f"[propose] 已有 {out_md.name}（可能有手改），不覆盖，新提议写到 {new_md.name}；"
+              f"要把新提议并进原清单（手改的都保留）就加 --merge")
+        out_md = new_md
+    write_text(out_md, render_md(items, args.words_json, data, args.pause))
     write_json(out_md.with_suffix(".json"), {"source": str(args.words_json), "pause": args.pause, "items": items})
-    counts = {}
-    for it in items:
-        counts[it["type"]] = counts.get(it["type"], 0) + 1
-    total = sum(it["end"] - it["start"] for it in items)
-    print(f"[propose] {len(items)} 处（{'，'.join(f'{k} {v}' for k, v in counts.items()) or '无'}），"
-          f"合计 {total:.1f}s → {out_md}")
+    print(f"[propose] {summary(items)} → {out_md}")
 
 
 if __name__ == "__main__":

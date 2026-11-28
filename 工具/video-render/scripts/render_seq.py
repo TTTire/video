@@ -9,7 +9,7 @@
   python3 scripts/render_seq.py <epN> [选项]
 选项：
   --comp <合成 id>        默认由期号推出：ep8 → Ep8Photo，ai01 → Ai01Photo；带字幕核对版传 Ep8PhotoCheck
-  --frames <a-b>          只渲一段（默认整片）
+  --frames <a-b>          只渲一段（默认整片）。只渲一段必须另给 --out：写进整片的 out/<epN>-photo.mp4 / -full.mp4 / -check-full.mp4 会把成片截短覆盖，直接报错
   --out <文件>            默认 out/<epN>-photo.mp4
   --audio-from <文件>     直接拷贝这个文件里的音轨（画面重出、音频不变时用）；不写就单独渲一次整轨音频
   --no-audio              只要画面
@@ -53,6 +53,17 @@ def run(cmd, timeout=None):
         return False, "超时，已杀掉"
 
 
+def frame_range(ep, frames, out, total):
+    """--frames / --out → (首帧, 末帧, 输出文件绝对路径)。只渲一段却写进整片的默认文件（render.py full / fullcheck / aroll 传的也算）就报错退出"""
+    first, last = map(int, frames.split("-")) if frames else (0, total - 1)
+    path = os.path.abspath(out or f"{ROOT}/out/{ep}-photo.mp4")
+    whole = {os.path.normcase(os.path.abspath(f"{ROOT}/out/{ep}-{k}.mp4")) for k in ("photo", "full", "check-full")}
+    if (first, last) != (0, total - 1) and os.path.normcase(path) in whole:
+        sys.exit(f"--frames {frames} 只渲一段，不能写进整片 {os.path.relpath(path, ROOT)}（会把成片截短覆盖掉）："
+                 f"加 --out 另给文件名，比如 --out out/{ep}-{first}-{last}.mp4")
+    return first, last, path
+
+
 def main():
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("ep")
@@ -75,8 +86,7 @@ def main():
     ep = a.ep
     comp = a.comp or comp_of(ep) + "Photo"
     tl = json.load(open(f"{ROOT}/src/{ep}/timeline.json", encoding="utf-8"))
-    first, last = (map(int, a.frames.split("-")) if a.frames else (0, tl["total"] - 1))
-    out = os.path.abspath(a.out or f"{ROOT}/out/{ep}-photo.mp4")
+    first, last, out = frame_range(ep, a.frames, a.out, tl["total"])
     work = f"{ROOT}/out/{ep}-seq/{comp}"
     frames_dir = f"{work}/frames"
     bundle = f"{ROOT}/out/{ep}-seq/bundle"

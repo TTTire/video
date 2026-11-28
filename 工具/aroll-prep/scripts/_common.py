@@ -1,4 +1,4 @@
-"""aroll-prep 共用工具：venv 切换、CUDA DLL 注入、ffmpeg/ffprobe 封装、音频读 numpy、时间格式。"""
+"""aroll-prep 共用工具：venv 切换、CUDA DLL 注入、ffmpeg/ffprobe 封装、音频读 numpy、时间格式、原子写文件、剪切清单表格行与状态行。"""
 from __future__ import annotations
 
 import json
@@ -187,9 +187,48 @@ def parse_time(text: str) -> float:
     return total
 
 
+def write_text(path: Path | str, text: str) -> None:
+    """先写 .tmp 再 os.replace：中途断了不会留下写一半的文件（剪切清单是手改过的，坏了找不回来）。"""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def write_json(path: Path | str, data) -> None:
-    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_text(path, json.dumps(data, ensure_ascii=False, indent=1))
 
 
 def load_json(path: Path | str):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- 剪切清单
+_STATUS_RE = re.compile(r"^\s*[-*]?\s*状态\s*[:：]")
+
+
+def cutlist_cells(line: str) -> list[str] | None:
+    """剪切清单的表格数据行（`| # | 开始 | 结束 | 时长 | 类型 | 内容 | 处理 |`，# 是整数）→ 单元格列表；别的行 → None。"""
+    s = line.strip()
+    if not s.startswith("|"):
+        return None
+    cells = [c.strip() for c in s.strip("|").split("|")]
+    return cells if len(cells) >= 7 and cells[0].isdigit() else None
+
+
+def set_status(text: str, status: str) -> str:
+    """把剪切清单表格前的 `- 状态: …` 行改成 status；没有这行就插在标题下面。"""
+    lines = text.splitlines()
+    new = f"- 状态: {status}"
+    head_end = next((i for i, s in enumerate(lines) if s.strip().startswith("|")), len(lines))
+    for i in range(head_end):
+        if _STATUS_RE.match(lines[i]):
+            lines[i] = new
+            break
+    else:
+        title = next((i for i in range(head_end) if lines[i].startswith("#")), None)
+        j = 0 if title is None else title + 1
+        while j < head_end and not lines[j].strip():
+            j += 1
+        lines[j:j] = [new, ""] if j >= head_end else [new]
+    return "\n".join(lines) + ("\n" if text.endswith("\n") or not text else "")

@@ -82,6 +82,7 @@ export type Style = {
 export type EpisodeSpec = {
   ep: string; photos: string; chapterPhoto: string;
   folder?: string;   // 选题文件夹名（进行中/ 或 已完成/ 下），脚本按它找讲稿卡、发布清单、图片素材；scenes_from_checklist.py 写
+  roughcut?: string;   // 用户审核通过的粗剪（相对选题文件夹）：人声、出镜代理都从它来；deliver.py / recut.py 读，引擎不用
   badge: string;   // 《100 个经济学原理》的期号（栏目卡上滚出来的数），AI经济学为空
   series?: string; style?: Style; scenes: SceneSpec[];
   aroll?: ArollSpec;   // 出镜层，见 aroll.tsx

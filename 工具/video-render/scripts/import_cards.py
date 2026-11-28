@@ -4,10 +4,12 @@
 - 文件名里有 C01 / C12 这种编号即可（"C03 光伏板.png"、"c07.jpg" 都行）。
 - 默认裁成 1:1 中心裁切（photo 卡上半是方图）；--ratio 1.33 裁 4:3。
 - 输出 JPG 质量 90，长边 --size（默认 900，卡上显示最大 440 宽，够了）。
-- --need 给发布清单时，对照「出图清单」里的 C 编号列出缺哪几张。
+- --need 给发布清单时，对照「出图清单」里的 C 编号列出缺哪几张；库里只有占位图的也算缺，另列「还是占位图」。
 """
 import os, re, sys
 from PIL import Image
+
+from common import still_missing
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CODE = re.compile(r"(?<![A-Za-z0-9#])C(\d{1,2})(?![0-9A-Fa-f])", re.I)   # 排除 #C8A16B 这类颜色值
@@ -57,11 +59,13 @@ def main():
     print(f"\n入库 {len(seen)} 张 → {out}")
     if need:
         want = needed_codes(need)
-        missing = [c for c in want if c not in seen and not os.path.exists(f"{out}/{c}.jpg")]
+        missing, held = still_missing(want, seen, out)
         extra = [c for c in seen if c not in want]
         print(f"清单需要 {len(want)} 张：{' '.join(want) or '（清单里没有 C 编号）'}")
         print("还缺：" + (" ".join(missing) if missing else "无 ✓"))
+        if held: print("还是占位图：" + " ".join(held) + "（算在还缺里：换成真图再入库）")
         if extra: print("清单里没有但入库了：" + " ".join(extra))
 
 
-main()
+if __name__ == "__main__":
+    main()

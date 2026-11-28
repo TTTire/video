@@ -11,7 +11,8 @@
 """
 import json, os, re, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from common import ROOT, write_text
+
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 ep = args[0]
 if not re.fullmatch(r"(ep|ai)\d+", ep): sys.exit("期号格式：ep7（100 个经济学原理）或 ai01（AI经济学）")
@@ -27,7 +28,7 @@ os.makedirs(f"{ROOT}/public/{ep}/cards", exist_ok=True)
 
 def write_if_absent(path, content):
     if os.path.exists(path): print(f"  已有 {os.path.relpath(path, ROOT)}"); return
-    open(path, "w", encoding="utf-8").write(content); print(f"  新建 {os.path.relpath(path, ROOT)}")
+    write_text(path, content); print(f"  新建 {os.path.relpath(path, ROOT)}")
 
 write_if_absent(f"{d}/timeline.json", json.dumps({"fps": 30, "total": 60, "scenes": [{"scene": "chapter", "from": 0, "dur": 60, "steps": [0], "chapter": 1, "title": "占位"}], "subs": []}))
 write_if_absent(f"{d}/scenemap.json", "{}")
@@ -52,5 +53,5 @@ if f"'./{ep}/photo.json'" in s:
 if tl_imp not in s: s = s.replace("// ---- 通用照片引擎的期数", tl_imp + "// ---- 通用照片引擎的期数", 1)
 s = s.replace("// ---- /imports ----", imp + "// ---- /imports ----", 1)
 s = s.replace("  // ---- /episodes ----", reg + "  // ---- /episodes ----", 1)
-open(root, "w", encoding="utf-8").write(s)
+write_text(root, s)
 print(f"  Root.tsx 注册 {comp}Photo / {comp}PhotoCheck / {comp}Sheet（栏目：{series}）")

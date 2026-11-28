@@ -6,9 +6,11 @@
       录后：按要点起点表。表不存在时先生成一张空表（讲稿卡里每个要点 id 都列好），照粗剪填完再跑。
 
 要点起点表：{"0.1": "00:00.0", "0.2": "00:07.4", …, "1.0": "01:00.2", …, "end": "08:19.5"}
-  值写秒数或 mm:ss.s，和 A-roll 同一条时间线（分段录的先拼成一条再填）；
+  值写秒数或 mm:ss.s / h:mm:ss.s，和 A-roll 同一条时间线（分段录的先拼成一条再填）；
   N.0 填上一章最后一句说完的时间；end 填最后一句说完（给了 --srt 可不填，取最后一条字幕的结束）；
   临场跳过的要点填和下一条一样的时间；它要是某个场景的起始要点，那个场景时长为 0，会被跳过。
+  写时间轴之前整张表先查一遍（和 check_ep.py 同一套规则，common.parse_starts）：讲稿卡每个 id 都有（含 N.0）、没有多的，
+  格式对，按讲稿卡顺序不往回走，都在 0 到 end 之间。有错就带要点 id 全列出来、退出，不写时间轴。
 场景表 src/<期号>/scenemap.json 由 scenes_from_checklist.py 生成（键是起始要点 id）。
 
 timeline.json：
@@ -20,6 +22,7 @@ timeline.json：
 import json, os, re, sys
 
 from card import parse_card, plain, spoken_len
+from common import parse_starts, write_json, write_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS, CHAPTER_DUR, LEAD, TAIL, MIN_POINT = 30, 2.2, 0.3, 2.0, 2.0
@@ -38,17 +41,6 @@ def args():
         else: pos.append(a); i += 1
     if len(pos) != 2: sys.exit(__doc__)
     return pos, opts
-
-
-def seconds(v):
-    """秒数或 mm:ss.s / h:mm:ss.s → 秒"""
-    if isinstance(v, (int, float)): return float(v)
-    s = 0.0
-    try:
-        for part in str(v).strip().split(":"): s = s * 60 + float(part)
-    except ValueError:
-        sys.exit(f"起点表里的时间「{v}」看不懂，写秒数或 mm:ss.s")
-    return s
 
 
 def parse_srt(path):
@@ -77,24 +69,24 @@ def estimate(points, cpm):
 
 
 def from_starts(points, path, cues):
-    """录后：读要点起点表 → ({要点 id: 秒}, 最后一句说完的秒数)"""
+    """录后：读要点起点表、整张查过 → ({要点 id: 秒}, 最后一句说完的秒数)。有错就全列出来退出，不写时间轴"""
     ids = [p["id"] for p in points]
     if not os.path.exists(path):
-        json.dump({**{i: None for i in ids}, "end": None}, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        write_json(path, {**{i: None for i in ids}, "end": None}, indent=1)
         sys.exit(f"已生成空的要点起点表 {path}：照粗剪填每条要点开口的时间（秒数或 mm:ss.s），"
                  "N.0 填上一章最后一句说完的时间，end 填最后一句说完（给了 --srt 可不填）。填完再跑。")
-    raw = json.load(open(path, encoding="utf-8"))
-    extra = [k for k in raw if k not in ids and k != "end"]
-    if extra: sys.exit("起点表里有讲稿卡没有的要点：" + "、".join(extra) + "（讲稿卡增删过要点，就对着新卡改表）")
-    empty = [i for i in ids if raw.get(i) in (None, "")]
-    if empty: sys.exit("起点表还有要点没填：" + "、".join(empty))
-    start = {i: seconds(raw[i]) for i in ids}
-    back = [f"{a}→{b}" for a, b in zip(ids, ids[1:]) if start[b] < start[a]]
-    if back: sys.exit("起点表的时间往回走了：" + "、".join(back) + "（要点按讲稿卡顺序填；实际讲的顺序变了，就先改讲稿卡和场景表）")
-    end = seconds(raw["end"]) if raw.get("end") not in (None, "") else (cues[-1][1] if cues else None)
+    try: raw = json.load(open(path, encoding="utf-8"))
+    except ValueError as e: sys.exit(f"起点表 {path} 不是合法的 JSON：{e}")
+    if raw.get("end") in (None, "") and cues: raw["end"] = cues[-1][1]   # 没填 end：取最后一条字幕的结束
+    sec, errors, warnings = parse_starts(raw, ids)
+    for k, msg in warnings: print(f"⚠ 起点表 {k}：{msg}")
+    if errors:
+        sys.exit(f"起点表 {path} 有 {len(errors)} 处要改（时间轴没写）：\n" + "\n".join(f"  {k}：{msg}" if k else f"  {msg}" for k, msg in errors)
+                 + "\n讲稿卡增删过要点就对着新卡改表；实际讲的顺序变了，先改讲稿卡和场景表")
+    end = sec.get("end")
     if end is None: sys.exit("起点表要填 end（最后一句说完的时间），或者加 --srt")
-    if end <= start[ids[-1]]: sys.exit(f"end（{end:.1f} 秒）要晚于最后一条要点 {ids[-1]} 的起点")
-    return start, end
+    if end <= sec[ids[-1]]: sys.exit(f"end（{end:.1f} 秒）要晚于最后一条要点 {ids[-1]} 的起点")
+    return {i: sec[i] for i in ids}, end
 
 
 def main():
@@ -148,8 +140,8 @@ def main():
 
     out = f"{ROOT}/src/{ep}/timeline.json"
     source = "starts" if "--starts" in opts else "estimate"
-    json.dump({"fps": FPS, "total": total, "scenes": scenes, "points": frame_of, "subs": subs, "source": source},
-              open(out, "w", encoding="utf-8"), ensure_ascii=False)
+    write_text(out, json.dumps({"fps": FPS, "total": total, "scenes": scenes, "points": frame_of, "subs": subs, "source": source},
+                               ensure_ascii=False))   # 和以前一样一整行、末尾不换行，重跑 diff 最小
     talk = sum(1 for p in points if p["n"])
     head = f"{ep}: {talk} 条要点 + {len(points) - talk} 张章节卡, {len(scenes)} 个场景, {total / FPS / 60:.1f} 分钟"
     if source == "starts": print(f"{head}（按要点起点表{'，字幕来自 srt' if cues else ''}）→ {out}")
@@ -158,4 +150,5 @@ def main():
     for sc in scenes: print(f"  {ts(sc['from'])}  {sc['dur'] / FPS:5.1f}s  {sc['scene']}")
 
 
-main()
+if __name__ == "__main__":
+    main()

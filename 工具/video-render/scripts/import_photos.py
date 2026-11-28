@@ -2,12 +2,14 @@
 用法：python scripts/import_photos.py <图片文件夹> <期号如 ep7> [--need 发布清单.md] [--min 1920]
 
 - 文件名里有 S01 / S20A 这种编号即可（大小写、前后缀都无所谓），比如 "S03 封口机特写.png"、"s20b.jpg"。
-- --need 给发布清单时，会对照「画面与素材清单」里出现的编号，列出还缺哪几张。
+- --need 给发布清单时，会对照「画面与素材清单」里出现的编号，列出还缺哪几张；库里只有占位图（placeholder_photos.py 出的）的也算缺，另列「还是占位图」。
 - 非 16:9 的图按中心裁切；宽度不足 --min（默认 1920）的会警告。
 - 输出统一为 JPG（质量 92），长边不超过 2560。
 """
 import os, re, sys
 from PIL import Image
+
+from common import still_missing
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CODE = re.compile(r"(?<![A-Za-z0-9])S(\d{1,2})([A-Za-z])?(?![0-9])", re.I)
@@ -57,11 +59,13 @@ def main():
     print(f"\n入库 {len(seen)} 张 → {out}")
     if need:
         want = needed_codes(need)
-        missing = [c for c in want if c not in seen and not os.path.exists(f"{out}/{c}.jpg")]
+        missing, held = still_missing(want, seen, out)
         extra = [c for c in seen if c not in want]
         print(f"清单需要 {len(want)} 张：{' '.join(want)}")
         print("还缺：" + (" ".join(missing) if missing else "无 ✓"))
+        if held: print("还是占位图：" + " ".join(held) + "（算在还缺里：换成真图再入库）")
         if extra: print("清单里没有但入库了：" + " ".join(extra))
 
 
-main()
+if __name__ == "__main__":
+    main()

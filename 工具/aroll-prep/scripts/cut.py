@@ -1,19 +1,23 @@
-"""按剪切清单剪成片：边界吸附到音频最安静处，一条 ffmpeg filter_complex 输出；可选把字幕重定时。
+"""按剪切清单剪成片：边界吸附到音频最安静处、再对齐到整帧，一条 ffmpeg filter_complex 输出；可选把字幕重定时。
 
 用法: python scripts/cut.py <同步后视频> <剪切清单.md> [--words words.json] [--out 成片路径]
       [--height 1080] [--fps 30] [--snap 0.3] [--margin 0.08] [--encoder auto|h264_nvenc|libx264]
+
+剪完把清单头部的状态行改成 `状态: 已执行（成片 mm:ss.sss）`。
 """
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import (ensure_venv, ffmpeg_bin, fmt_srt_time, fmt_time, h264_args, load_json, media_duration,  # noqa: E402
-                     parse_time, pick_h264_encoder, read_audio, run, write_json)
+from _common import (cutlist_cells, ensure_venv, ffmpeg_bin, ffprobe_json, fmt_srt_time, fmt_time, h264_args,  # noqa: E402
+                     load_json, media_duration, parse_time, pick_h264_encoder, read_audio, run, set_status,
+                     write_json, write_text)
 
 ensure_venv()
 import numpy as np  # noqa: E402
@@ -27,10 +31,8 @@ FRAME = 0.02  # RMS 帧长（秒）
 def parse_cutlist(path: Path) -> list[dict]:
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip().startswith("|"):
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 7 or not cells[0].isdigit():
+        cells = cutlist_cells(line)
+        if cells is None:
             continue
         try:
             start, end = parse_time(cells[1]), parse_time(cells[2])
@@ -72,27 +74,40 @@ def quiet_run(t: float, db: np.ndarray, radius: float) -> tuple[float, float]:
     return (lo + l) * FRAME, (lo + r + 1) * FRAME
 
 
-def snap_start(t: float, db: np.ndarray, radius: float, margin: float) -> float:
-    """删除段起点：落在安静区里，离前面保留的话音至少 margin；提议值本身在安静区内就尊重提议。"""
+def snap_start(t: float, db: np.ndarray, radius: float, margin: float) -> tuple[float, float, float]:
+    """删除段起点：落在安静区里，离前面保留的话音至少 margin；提议值本身在安静区内就尊重提议。
+    返回 (吸附值, 允许下限, 允许上限)，对齐整帧时尽量不出这个范围。"""
     l, r = quiet_run(t, db, radius)
     lo_ok, hi_ok = l + margin, max(l + margin, r - margin)
-    return min(max(t, lo_ok), hi_ok)
+    return min(max(t, lo_ok), hi_ok), lo_ok, hi_ok
 
 
-def snap_end(t: float, db: np.ndarray, radius: float, margin: float) -> float:
-    """删除段终点：落在安静区里，离后面保留的话音起点至少 margin。"""
+def snap_end(t: float, db: np.ndarray, radius: float, margin: float) -> tuple[float, float, float]:
+    """删除段终点：落在安静区里，离后面保留的话音起点至少 margin。返回值同 snap_start。"""
     l, r = quiet_run(t, db, radius)
     hi_ok, lo_ok = r - margin, min(l, r - margin)
-    return min(max(t, lo_ok), hi_ok)
+    return min(max(t, lo_ok), hi_ok), lo_ok, hi_ok
 
 
-def plan_cuts(rows: list[dict], db: np.ndarray, duration: float, radius: float, margin: float) -> list[dict]:
+def on_frame(t: float, lo: float, hi: float, fps: int) -> float:
+    """t 取到最近的整帧（1/fps 的整数倍）；最近的整帧出了 [lo, hi] 就改取范围里离 t 最近的整帧，范围里没有整帧才只管最近。"""
+    k = round(t * fps)
+    k_lo, k_hi = math.ceil(lo * fps - 1e-6), math.floor(hi * fps + 1e-6)
+    if k_lo <= k_hi:
+        k = min(max(k, k_lo), k_hi)
+    return k / fps
+
+
+def plan_cuts(rows: list[dict], db: np.ndarray, duration: float, radius: float, margin: float,
+              fps: int) -> list[dict]:
+    """删除段：吸附到安静区，再对齐到整帧（离话音 ≥ margin 的范围里取最近的整帧），相距 < MERGE_GAP 的合并。
+    片头（≤ 0.05s）对齐到 0，片尾（离结尾 ≤ 0.05s）对齐到源结尾。"""
     cuts = []
     for r in rows:
         if not r["delete"]:
             continue
-        a = snap_start(r["start"], db, radius, margin)
-        b = snap_end(r["end"], db, radius, margin)
+        a = on_frame(*snap_start(r["start"], db, radius, margin), fps)
+        b = on_frame(*snap_end(r["end"], db, radius, margin), fps)
         if r["start"] <= 0.05:
             a = 0.0
         if r["end"] >= duration - 0.05:
@@ -113,28 +128,30 @@ def plan_cuts(rows: list[dict], db: np.ndarray, duration: float, radius: float, 
     return merged
 
 
-def keep_segments(cuts: list[dict], duration: float) -> list[dict]:
-    keeps, pos, t = [], 0.0, 0.0
+def keep_segments(cuts: list[dict], duration: float, fps: int) -> list[dict]:
+    """保留段：源区间 → 成片区间。按帧号算，src/dst 都是 1/fps 的整数倍；源结尾不在整帧上就截到最后一个整帧。"""
+    last = math.floor(duration * fps + 1e-6)
+    spans, pos, t = [], 0, 0
     for c in cuts:
-        if c["start"] > pos + 0.02:
-            keeps.append({"src_start": pos, "src_end": c["start"], "dst_start": t})
-            t += c["start"] - pos
-        pos = c["end"]
-    if duration > pos + 0.02:
-        keeps.append({"src_start": pos, "src_end": duration, "dst_start": t})
-        t += duration - pos
-    for k in keeps:
-        k["dst_end"] = k["dst_start"] + (k["src_end"] - k["src_start"])
-    return keeps
+        a, b = round(c["start"] * fps), min(round(c["end"] * fps), last)
+        if a > pos:
+            spans.append((pos, a, t))
+            t += a - pos
+        pos = max(pos, b)
+    if last > pos:
+        spans.append((pos, last, t))
+    return [{"src_start": a / fps, "src_end": b / fps, "dst_start": d / fps, "dst_end": (d + b - a) / fps}
+            for a, b, d in spans]
 
 
 # ---------------------------------------------------------------- 渲染
 def render(src: Path, keeps: list[dict], out: Path, height: int, fps: int, enc: str) -> None:
+    """先把视频转成 fps 帧/秒再按整帧边界 trim：每段画面帧数 = 段长 × fps，和音频一样长，接缝处不错位。"""
     parts, labels = [], []
     for i, k in enumerate(keeps):
         a, b = k["src_start"], k["src_end"]
-        parts.append(f"[0:v]trim=start={a:.4f}:end={b:.4f},setpts=PTS-STARTPTS[v{i}]")
-        parts.append(f"[0:a]atrim=start={a:.4f}:end={b:.4f},asetpts=PTS-STARTPTS[a{i}]")
+        parts.append(f"[0:v]fps={fps}:start_time=0,trim=start={a:.6f}:end={b:.6f},setpts=PTS-STARTPTS[v{i}]")
+        parts.append(f"[0:a]atrim=start={a:.6f}:end={b:.6f},asetpts=PTS-STARTPTS[a{i}]")
         labels.append(f"[v{i}][a{i}]")
     parts.append("".join(labels) + f"concat=n={len(keeps)}:v=1:a=1[vc][ac]")
     parts.append(f"[vc]scale=-2:{height}:flags=lanczos,fps={fps},format=yuv420p[v]")
@@ -214,6 +231,14 @@ def write_srt(cues: list[dict], path: Path) -> None:
 
 
 # ---------------------------------------------------------------- 主流程
+def av_duration(path: Path) -> float:
+    """画面和声音都有的那段多长：取音视频流时长的最小值。容器时长按最长的流算，画面常比声音早结束一帧，
+    按容器时长剪会让最后一段少一帧、成片帧数对不上。"""
+    durs = [float(s["duration"]) for s in ffprobe_json(path).get("streams", [])
+            if s.get("codec_type") in ("video", "audio") and s.get("duration")]
+    return min(durs) if durs else media_duration(path)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video", type=Path)
@@ -229,21 +254,25 @@ def main() -> None:
 
     video = args.video.resolve()
     out = (args.out or video.parent / f"{video.stem}-成片.mp4").resolve()
-    duration = media_duration(video)
+    duration = av_duration(video)
     rows = parse_cutlist(args.cutlist)
     dels = [r for r in rows if r["delete"]]
     print(f"[cut] 清单 {len(rows)} 行，执行 {len(dels)} 行；源时长 {fmt_time(duration)}")
 
     t0 = time.time()
     db = rms_db(read_audio(video, 16000), 16000)
-    cuts = plan_cuts(dels, db, duration, args.snap, args.margin)
-    keeps = keep_segments(cuts, duration)
+    cuts = plan_cuts(dels, db, duration, args.snap, args.margin, args.fps)
+    keeps = keep_segments(cuts, duration, args.fps)
     removed = sum(c["end"] - c["start"] for c in cuts)
-    new_dur = duration - removed
+    new_dur = keeps[-1]["dst_end"] if keeps else 0.0
+    frames = round(new_dur * args.fps)
     for c in cuts:
+        fa, fb = round(c["start"] * args.fps), round(c["end"] * args.fps)
         print(f"  删 #{','.join(map(str, c['n']))}: {fmt_time(c['orig'][0])}–{fmt_time(c['orig'][1])} "
-              f"→ 吸附 {fmt_time(c['start'])}–{fmt_time(c['end'])}（{c['end'] - c['start']:.2f}s）")
-    print(f"[cut] 删 {len(cuts)} 段共 {removed:.2f}s，保留 {len(keeps)} 段，成片 {fmt_time(new_dur)}（分析 {time.time() - t0:.1f}s）")
+              f"→ 实际 {fmt_time(c['start'])}–{fmt_time(c['end'])}"
+              f"（第 {fa}–{'结尾' if c['end'] >= duration else fb} 帧，{c['end'] - c['start']:.3f}s）")
+    print(f"[cut] 删 {len(cuts)} 段共 {removed:.2f}s，保留 {len(keeps)} 段，成片 {fmt_time(new_dur)}"
+          f"（{frames} 帧 @ {args.fps}fps，分析 {time.time() - t0:.1f}s）")
 
     enc = pick_h264_encoder() if args.encoder == "auto" else args.encoder
     t0 = time.time()
@@ -252,7 +281,12 @@ def main() -> None:
 
     write_json(out.parent / "剪辑映射.json", {
         "source": str(video), "output": str(out), "source_duration": duration, "output_duration": new_dur,
+        "fps": args.fps, "output_frames": frames, "cutlist": str(args.cutlist.resolve()), "words": str(args.words.resolve()) if args.words else None,
+        "params": {"snap": args.snap, "margin": args.margin, "height": args.height},   # 重剪（video-render 的 recut.py）照这几个参数剪，剪点才不会整体挪
         "cuts": cuts, "keeps": keeps})
+    status = f"已执行（成片 {fmt_time(new_dur)}）"
+    write_text(args.cutlist, set_status(args.cutlist.read_text(encoding="utf-8"), status))
+    print(f"[cut] 清单状态 → {status}")
     if args.words:
         data = load_json(args.words)
         retimed = retime_words(data, keeps)

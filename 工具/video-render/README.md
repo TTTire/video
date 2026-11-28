@@ -12,12 +12,17 @@ python3 scripts/new_episode.py epN                                              
 python3 scripts/scenes_from_checklist.py "<发布清单.md>" "<讲稿卡.md>" epN [--force]   # 校验起始要点 → scenemap / scene-names / photo.json 骨架，打印每个场景的要点范围
 python3 scripts/import_photos.py <图片文件夹> epN --need <发布清单.md>                   # 图入库（裁 16:9、统一命名、报缺图）
 python3 scripts/make_timeline.py "<讲稿卡.md>" epN [--cpm 200]                        # 录前：按要点字数估时（AI03 实录：卡上每分钟约 200 字）
-python3 scripts/make_timeline.py "<讲稿卡.md>" epN --starts src/epN/starts.json --srt "<粗剪.srt>"   # 录后：按要点起点表
+python3 scripts/starts_from_words.py "<讲稿卡.md>" "<粗剪.words.json>" epN              # 录后：按逐字转写自动对出起点表 src/epN/starts.json（建议稿，列出要手对的；已有起点表不覆盖，--force 才覆盖）
+python3 scripts/make_timeline.py "<讲稿卡.md>" epN --starts src/epN/starts.json --srt "<粗剪.srt>"   # 录后：按要点起点表（写之前查起点表，有错就停）
 python3 scripts/aroll_face.py epN                                                      # 出镜层跟脸 → src/epN/aroll-face.json（渲出镜层合成时缺了会自动跑；要 pip install opencv-python-headless）
 python3 scripts/aroll_cues.py epN                                                      # 出镜表，列名「要点」
 python3 scripts/check_ep.py epN                                                        # 渲之前查一遍：拦 / 提醒（render.py 渲拼图、小样、全片前自动跑，有拦就停）
 python3 scripts/render.py epN sheet | check 40 | full | fullcheck                     # 拼图 / 40 秒小样 / 全片 / 全片带字幕
-python3 -m pytest tests/                                                               # 检查脚本回归：AI07 拦 0，种进去的 6 类问题都要拦下
+python3 scripts/deliver.py epN [--dest 目录] [--reuse]                                 # 交付：全片 → 查坏帧、帧数 → 混音 → 1080p 成片 → 中英字幕校验 → 4K 字幕版 → 放进选题文件夹
+python3 scripts/mix.py <粗剪.mp4> out/epN-full.mp4 out/epN-mix.wav --report out/epN-mix.md   # 单独混音（deliver.py 里就是这一步）：人声 −16 LUFS、主音效峰值 −18 ~ −12 dBFS、AAC 真峰值 ≤ −1 dBTP
+python3 scripts/recut.py epN                                                           # 用户改了剪点（先用 aroll-prep 的 edit_cuts.py 改剪切清单）：重剪，起点表 / 字的出现时间 / 字幕 / 时间轴 / 出镜代理跟着挪
+python3 scripts/import_sfx.py                                                          # 音效库入库：短促的音效按峰值对齐到 −3 dBFS，铺底和连续音按响度
+python3 -m pytest tests/                                                               # 回归：检查脚本（AI07 拦 0、种进去的问题都拦下）、P0 修复、重剪换算、混音、起点表自动对齐
 ```
 
 全片（`full` / `fullcheck`）走分段渲染 `scripts/render_seq.py`：并行出图片序列 → 查花屏兜底 → 编码 → 合音频，可断点续渲（改过代码加 `--fresh`）。浏览器用 Remotion 自带的 chrome-headless-shell，不要用本机 Chrome（会随机出花屏帧）。测试记录见 `docs/渲染方式测试-2026-10-28.md`；`python scripts/glitch_check.py <成片.mp4>` 可单独查花屏。

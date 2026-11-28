@@ -14,7 +14,7 @@ render.py / render_seq.py 渲出镜层合成前自动调 ensure()：没有脸轨
 """
 import glob, json, os, subprocess, sys, time
 
-from common import FPS, ROOT, comp_of
+from common import FPS, ROOT, comp_of, write_text
 MODEL = f"{ROOT}/assets/models/face_detection_yunet_2023mar.onnx"
 DET_W = 480       # 检测分辨率（宽）。正常半身机位脸约占画面宽 11%，480 宽时约 50 px，YuNet 的框和眼睛点都稳
 JUMP = 0.012      # 相邻两帧脸挪了画面宽的 1.2% 以上 = 跳剪换位。AI04 逐帧实测：说话晃动单帧最多 0.9%，换位的跳剪 1.2%–9.3%
@@ -32,6 +32,13 @@ def track_path(ep):
 
 def aroll_of(ep):
     return json.load(open(f"{ROOT}/src/{ep}/photo.json", encoding="utf-8")).get("aroll")
+
+
+def write_track(ep, src, size, frames, keys):
+    """写脸轨 src/<epN>/aroll-face.json：一行一个关键帧（重跑时 diff 好看），原子写"""
+    json_keys = ",\n".join("    " + json.dumps(k) for k in keys)
+    head = json.dumps({"src": src, "bytes": size, "frames": frames, "note": NOTE}, ensure_ascii=False)[:-1]
+    write_text(track_path(ep), f"{head}, \"keys\": [\n{json_keys}\n]}}\n")
 
 
 def fmt(f):
@@ -150,7 +157,7 @@ def sync_module():
     lines += ["", "export const FACE_TRACKS: Record<string, FaceKey[]> = {"]
     lines += [f"  {comp_of(ep)}: {ep}.keys as FaceKey[]," for ep in eps]
     lines += ["};", ""]
-    open(f"{ROOT}/src/photo/faces.ts", "w", encoding="utf-8", newline="\n").write("\n".join(lines))
+    write_text(f"{ROOT}/src/photo/faces.ts", "\n".join(lines))
 
 
 def build(ep):
@@ -175,9 +182,7 @@ def build(ep):
         sx[a:b], sy[a:b] = runmed(x[a:b], SMOOTH), runmed(y[a:b], SMOOTH)
         segments.append([(a + s, a + e, vx, vy) for s, e, vx, vy in holds_of(sx[a:b], sy[a:b], tx, ty)])
     keys = keys_of(segments)
-    json_keys = ",\n".join("    " + json.dumps(k) for k in keys)
-    head = json.dumps({"src": ar["src"], "bytes": os.path.getsize(src), "frames": n, "note": NOTE}, ensure_ascii=False)[:-1]
-    open(track_path(ep), "w", encoding="utf-8", newline="\n").write(f"{head}, \"keys\": [\n{json_keys}\n]}}\n")
+    write_track(ep, ar["src"], os.path.getsize(src), n, keys)
     sync_module()
 
     # ---- 报告 ----
