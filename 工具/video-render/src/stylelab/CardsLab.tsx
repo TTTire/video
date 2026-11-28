@@ -1,5 +1,5 @@
-// 实物卡 + 数值动效验证台（2026-10-29）：走正式引擎链路，photo.json 真字段 → 真像素。
-// 渲染：python scripts/lab.py tactile → out/stylelab/tactile-*.jpg
+// 卡片 + 数值动效验证台：走正式引擎链路，photo.json 真字段 → 真像素。
+// 渲染：python scripts/lab.py cards → out/stylelab/cards-*.jpg
 // 每帧一个用例；所有 steps 都推到负数，让入场动画走完、数值滚到终点（still 只渲 frame 0）。
 // MID 帧（动画中途）用 steps 推到 -12，看里程表 / 翻牌 / 砸入"正在动"的样子。
 import React from 'react';
@@ -73,9 +73,9 @@ const CASE: Record<number, {id: string; step: number; off: number}> = {
   14: {id: 'tUnits', step: 0, off: -60}, 15: {id: 'tUnits', step: 0, off: -18},
   16: {id: 'tFill', step: 0, off: -60}, 17: {id: 'tGraph', step: 3, off: -60}, 18: {id: 'tGraph', step: 2, off: -16},
 };
-export const TACTILE_CASES = Object.keys(CASE).length;
+export const CARDS_CASES = Object.keys(CASE).length;
 
-export const TactileLab: React.FC = () => {
+export const CardsLab: React.FC = () => {
   useFonts();
   const f = useCurrentFrame();
   const c = CASE[f];
@@ -90,4 +90,4 @@ export const TactileLab: React.FC = () => {
     </ThemeCtx.Provider>
   );
 };
-export default TactileLab;
+export default CardsLab;
