@@ -220,19 +220,3 @@ export const Fill: React.FC<{pct: number; from?: number; at: number; dur?: numbe
     </div>
   );
 };
-
-// ---------- 表格行扫光 ----------
-// 新行出现时一道 20% 金色横光从左扫到右，再落到正常亮度。包在行外面用。
-export const RowSweep: React.FC<{at: number; children: React.ReactNode; color?: string; dur?: number}> = ({at: a, children, color, dur = 16}) => {
-  const C = useC();
-  const f = useCurrentFrame();
-  const k = interpolate(f, [a, a + dur], [-0.3, 1.3], clamp);
-  const o = interpolate(f, [a, a + 8], [0, 1], clamp);
-  const col = color ?? C.gold;
-  return (
-    <div style={{position: 'relative', opacity: o, overflow: 'hidden', borderRadius: 12}}>
-      {children}
-      {k > -0.3 && k < 1.3 && <div style={{position: 'absolute', top: 0, bottom: 0, left: `${k * 100 - 15}%`, width: '30%', background: `linear-gradient(90deg, transparent, ${col}33, transparent)`, pointerEvents: 'none'}} />}
-    </div>
-  );
-};

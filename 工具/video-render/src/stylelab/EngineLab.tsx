@@ -4,13 +4,13 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {EpisodeSpec, buildPhotoEpisode} from '../photo/engine';
-import {useTitleFont} from '../photo/kit';
+import {useFonts} from '../photo/kit';
 import {ThemeCtx} from '../ui';
 
-// 用 ai02（已发布，配色最完整）的真图，文案也是 ai02 发布清单里的事实
+// 用 ai02 的真图（public/lab/ai02/photos，换机器从 已完成/AI时事02-AI越便宜你花得越多/图片素材 重新入库），文案也是 ai02 发布清单里的事实
 const ep: EpisodeSpec = {
-  ep: 'ai02', badge: '', series: 'AI经济学', photos: 'ai02/photos', chapterPhoto: 'S20',
-  style: {layout: 'topleft', scale: 'v2', enter: 'cut', grain: false,
+  ep: 'lab/ai02', badge: '', series: 'AI经济学', photos: 'lab/ai02/photos', chapterPhoto: 'S20',
+  style: {layout: 'topleft', enter: 'cut', grain: false,
     theme: {gold: '#E8833A', coral: '#D9534F', teal: '#7FB89A', bg: '#0A0806', dim: '#CFC6BA'}},
   scenes: [
     // A：notch 卡（前提/定义）+ v2 字号
@@ -60,7 +60,7 @@ const ThemeWrap: React.FC<{children: React.ReactNode}> = ({children}) => (
 );
 
 export const EngineLab: React.FC = () => {
-  useTitleFont();
+  useFonts();
   const f = useCurrentFrame();
   const c = CASE[f];
   if (!c) return <AbsoluteFill style={{background: '#000'}} />;

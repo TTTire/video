@@ -1,4 +1,4 @@
-// 实物感卡片（2026-10-29 起，style.cardSkin = "tactile" 时启用）
+// 实物感卡片（所有卡片都走这一套）
 // 卡不再是半透明色块，而是"一张能拿起来的牌"：厚度（底部双层硬边）、细金边、四角角花、悬浮漂动、入场从侧面飞入 + 轻回弹。
 // 四种语义不变（solid / paper / notch / tab），新增 photo 卡（上图下字，一个实体一张）。
 import React from 'react';
@@ -137,7 +137,7 @@ export const TPhoto: React.FC<{src: string; title?: React.ReactNode; sub?: strin
   );
 };
 
-// 实物壳的分发：engine 在 style.cardSkin === 'tactile' 时用这个替代 kit 的 CardShell
+// 实物壳的分发：按卡片语义选壳
 export const TactileCardShell: React.FC<{kind?: CardKind; label?: string; sub?: string; color?: string; w?: number; seed?: number; children: React.ReactNode}> = ({kind, label, sub, color, w, seed, children}) => {
   if (!kind) return <>{children}</>;
   const inner = <CardCtx.Provider value={{kind}}>{children}</CardCtx.Provider>;

@@ -5,13 +5,13 @@
 import React from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame} from 'remotion';
 import {EpisodeSpec, buildPhotoEpisode} from '../photo/engine';
-import {useTitleFont} from '../photo/kit';
+import {useFonts} from '../photo/kit';
 import {ThemeCtx} from '../ui';
 
+// 用 ai03 的真图和卡内小图：public/lab/ai03/photos、cards（换机器从 已完成/AI时事03-AI越强什么越值钱/图片素材 重新入库）
 const ep: EpisodeSpec = {
-  ep: 'ai03', badge: '', series: 'AI经济学', photos: 'ai03/photos', chapterPhoto: 'S20',
-  style: {layout: 'right', scale: 'v2', enter: 'cut', grain: true, tint: '#1A2432', tintOpacity: 0.28, textEnter: 'fade',
-    cardSkin: 'tactile', cards: 'ai03/cards',
+  ep: 'lab/ai03', badge: '', series: 'AI经济学', photos: 'lab/ai03/photos', chapterPhoto: 'S20',
+  style: {layout: 'right', enter: 'cut', grain: true, tint: '#1A2432', tintOpacity: 0.28,
     theme: {gold: '#C8A16B', coral: '#B5544A', teal: '#7796A8', bg: '#0A0D12', bg2: '#141A24', dim: '#B9C2CC'}},
   scenes: [
     // 0 notch 实物版：角花、金边、中英双标
@@ -76,7 +76,7 @@ const CASE: Record<number, {id: string; step: number; off: number}> = {
 export const TACTILE_CASES = Object.keys(CASE).length;
 
 export const TactileLab: React.FC = () => {
-  useTitleFont();
+  useFonts();
   const f = useCurrentFrame();
   const c = CASE[f];
   if (!c) return <AbsoluteFill style={{background: '#000'}} />;

@@ -1,6 +1,6 @@
 // 样式实验室：只用来出预览图，不接进任何一期，不参与正式渲染。
 // 每一帧 = 一个方案。渲染：python scripts/lab.py all
-// 文案和数字全部取自 ai02 发布清单「事实核对」，照片用 ai02 的真图。
+// 文案和数字全部取自 ai02 发布清单「事实核对」，照片用 ai02 的真图：public/lab/ai02/photos（换机器从 已完成/AI时事02-AI越便宜你花得越多/图片素材 重新入库）。
 import React from 'react';
 import {AbsoluteFill, staticFile, useCurrentFrame} from 'remotion';
 import {ThemeCtx} from '../ui';
@@ -19,7 +19,7 @@ const Label: React.FC<{children: React.ReactNode}> = ({children}) => (
   <div style={{position: 'absolute', left: 90, top: 34, fontFamily: FONTS.sans, fontWeight: 700, fontSize: 28, color: '#FFFFFF80', letterSpacing: 3, textShadow: SHADOW}}>{children}</div>
 );
 const Bg: React.FC<{src: string; dim?: number; blur?: number; grad?: 'left' | 'top' | 'none' | 'all'}> = ({src, dim = 0.25, blur = 0, grad = 'left'}) => (
-  <Photo src={staticFile(`ai02/photos/${src}.jpg`)} dur={300} zoom={[1.02, 1.08]} grad={grad} dim={dim} blur={blur} tint="#24170E" tintOpacity={0.25} />
+  <Photo src={staticFile(`lab/ai02/photos/${src}.jpg`)} dur={300} zoom={[1.02, 1.08]} grad={grad} dim={dim} blur={blur} tint="#24170E" tintOpacity={0.25} />
 );
 const Hero: React.FC<{children: React.ReactNode; size: number; color?: string; style?: React.CSSProperties}> = ({children, size, color, style}) => (
   <div style={{fontFamily: TITLE_FONT, fontWeight: 800, fontSize: size, color: color ?? C.white, lineHeight: 1.14, letterSpacing: 1, textShadow: SHADOW, whiteSpace: 'nowrap', ...style}}>{children}</div>

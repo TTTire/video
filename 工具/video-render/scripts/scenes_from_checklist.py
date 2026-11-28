@@ -140,18 +140,16 @@ def main():
     m = re.search(r"<!--\s*STYLE_DNA\s+(.*?)-->", txt, re.S)
     if m:
         kv = dict(re.findall(r"(\w+)=(\S+)", m.group(1)))
-        style, theme = {}, {}
+        style, theme, fixed = {}, {}, []
         for k, v in kv.items():
             if k in ("gold", "coral", "teal", "bg", "white", "dim"): theme[k] = v
-            elif k == "font": style["titleFont"] = v
-            elif k in ("letterbox", "grain", "badge"): style[k] = v.lower() in ("1", "true", "yes")
+            elif k in ("letterbox", "grain"): style[k] = v.lower() in ("1", "true", "yes")
             elif k == "tintOpacity": style[k] = float(v)
-            elif k in ("layout", "tint", "enter", "scale", "cardSkin", "textEnter", "sfx"): style[k] = v
+            elif k in ("layout", "tint", "enter"): style[k] = v
+            elif k in ("badge", "scale", "textEnter", "cardSkin", "sfx", "font"): fixed.append(k)
+            else: print(f"⚠ STYLE_DNA 里的 {k} 不认识，跳过")
         if theme: style["theme"] = theme
-        # 新期默认：不打左上角标、字号走 v2 档（2026-10 起）、音效精简（2026-11 起，字出现不再 pop）；老期不写这几条，重渲不变样
-        style.setdefault("badge", False)
-        style.setdefault("scale", "v2")
-        style.setdefault("sfx", "sparse")
+        if fixed: print(f"STYLE_DNA 里的 {' '.join(fixed)} 不用再写：不打角标、v2 字号、文字渐显、实物卡、精简音效、得意黑标题现在都是固定的")
     pj = f"{out}/photo.json"
     # photo.json 里已经手工写了更好的场景名时，scene-names 以它为准
     if os.path.exists(pj) and not force:
@@ -178,7 +176,7 @@ def main():
             else: print(f"{pj} 已存在，未覆盖（--force 重写）")
         else: print(f"{pj} 已存在，未覆盖（--force 重写）")
     if style: print("本期视觉方案 style:", json.dumps(style, ensure_ascii=False))
-    print(f"栏目：{series_name}" + ("（角标不显示期号）" if not badge else f"　期号 {badge}"))
+    print(f"栏目：{series_name}" + (f"　期号 {badge}" if badge else ""))
     if is_ai and any(sc.get("id") == "series" for sc in scenes): print("⚠ AI经济学期不放栏目卡（type: series），开场用普通 title 场景")
     print(f"scenemap: {len(scenemap)} 个场景 → {out}/scenemap.json")
     print(f"需要的图 {len(photos)} 张：{' '.join(photos)}")

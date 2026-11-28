@@ -11,18 +11,13 @@
     "enter": "cut",
     "letterbox": false,
     "grain": false,
-    "badge": false,
-    "scale": "v2",
-    "textEnter": "fade",
-    "cardSkin": "tactile",
     "theme": {
       "gold": "#D8B36A",
       "coral": "#E05A4E",
       "teal": "#4FB3A8",
       "bg": "#070B12",
       "dim": "#B8C2D0"
-    },
-    "sfx": "sparse"
+    }
   },
   "aroll": {
     "src": "ai07/aroll.mp4",

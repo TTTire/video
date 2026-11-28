@@ -42,9 +42,19 @@ def log(msg):
     print(time.strftime("[%H:%M:%S] ") + msg, flush=True)
 
 
+def free_port():
+    """给 Remotion 的本地服务要一个空闲端口。它默认只在 3000–3100 里找；Windows 开了 Hyper-V / WSL 时这一段常被系统整段保留，
+    渲染就报 No available ports found。并行的几个进程各要各的。"""
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 def run(cmd, timeout=None):
     """跑命令；超时就杀掉整个进程组（含 Chrome），返回 (成功, 输出尾部)。"""
     win = os.name == "nt"
+    if cmd[:2] == ["npx", "remotion"] and cmd[2] in ("render", "still"): cmd = [*cmd, f"--port={free_port()}"]
     cmd = [shutil.which(cmd[0]) or cmd[0], *cmd[1:]]  # Windows 上 npx 实为 npx.cmd
     kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if win else {"start_new_session": True}
     p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,

@@ -9,6 +9,8 @@ import os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'out', 'stylelab')
 os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from render_seq import free_port   # Windows 常把 Remotion 默认的 3000–3100 端口整段保留
 
 NAMES = {
     0: '字号刻度', 1: 'card-solid', 2: 'card-paper', 3: 'card-notch',
@@ -21,7 +23,7 @@ if arg == 'tactile':
     paths = []
     for i, n in enumerate(T):
         path = os.path.join(OUT, f'tactile-{i:02d}-{n}.jpg')
-        r = subprocess.call(['npx', 'remotion', 'still', 'src/index.ts', 'TactileLab', path, f'--frame={i}', '--jpeg-quality=90'], cwd=ROOT, shell=(os.name == 'nt'))
+        r = subprocess.call(['npx', 'remotion', 'still', 'src/index.ts', 'TactileLab', path, f'--frame={i}', '--jpeg-quality=90', f'--port={free_port()}'], cwd=ROOT, shell=(os.name == 'nt'))
         print(('OK   ' if r == 0 else 'FAIL ') + path); paths.append(path)
         if r != 0: sys.exit(r)
     from PIL import Image
@@ -35,7 +37,7 @@ frames = sorted(NAMES) if arg == 'all' else [int(arg)]
 
 for f in frames:
     path = os.path.join(OUT, f'{f:02d}-{NAMES[f]}.jpg')
-    cmd = ['npx', 'remotion', 'still', 'src/index.ts', 'StyleLab', path, f'--frame={f}', '--jpeg-quality=92']
+    cmd = ['npx', 'remotion', 'still', 'src/index.ts', 'StyleLab', path, f'--frame={f}', '--jpeg-quality=92', f'--port={free_port()}']
     r = subprocess.call(cmd, cwd=ROOT, shell=(os.name == 'nt'))
     print(('OK   ' if r == 0 else 'FAIL ') + path)
     if r != 0:

@@ -6,12 +6,12 @@
 //     "bubble": {"d": 260},            // 小圆直径和圆心（默认 260；圆心左下 220,650 / 右上 1770,290，按 layout 和场景 arollSide / arollPos 定；右下不能放，抖音按钮会盖住）
 //     "cues": [{"at": ["0.1", "0.4"], "mode": "full"}, {"at": ["2.3", "2.5"], "mode": "half"}, ...]
 //   }
-// cue 的 at 是要点 id [起, 止)（讲稿卡的 章.序，止写 "end" 到片尾），按 timeline.points 换成帧；ep8 及以前写的是口播稿行号，照旧认
+// cue 的 at 是要点 id [起, 止)（讲稿卡的 章.序，止写 "end" 到片尾），按 timeline.points 换成帧
 // max：最多几秒（要点很长、只想在它开头露一下脸时写，如 {"at": ["1.5", "1.6"], "mode": "half", "max": 5}）
 // mode: full 全屏 | half 左半屏 | bubble 小圆 | hide
 // 切换：bubble ⇄ full 是圆形 iris（圆从小圆位置长大到盖满屏 / 缩回），24 帧；half ⇄ 其他是竖直 wipe + 圆角卡；每次切换 whoosh。
-// style.sfx = "sparse"（精简音效）时，正好落在换场景那一帧的切换不响——换场景本身有 pop / 章节卡 flip，不再叠一声。bubble 之间换位置 / 换大小平滑滑过去，不响。
-// A-roll 一律 muted —— 人声由用户在剪映里放原音轨；这里只出画面和音效。
+// 正好落在换场景那一帧的切换不响——换场景本身有 pop / 章节卡 flip，不再叠一声。bubble 之间换位置 / 换大小平滑滑过去，不响。
+// A-roll 一律 muted —— 这里只出画面和音效，人声在渲染完后另外混进成片。
 import React from 'react';
 import {AbsoluteFill, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Video} from '@remotion/media';
@@ -34,23 +34,22 @@ const faceAt = (keys: FaceKey[], f: number): [number, number] => {
 };
 
 export type ArollMode = 'full' | 'half' | 'bubble' | 'hide';
-export type ArollCue = {at: [number | string, number | string]; mode: ArollMode; max?: number};
+export type ArollCue = {at: [string, string]; mode: ArollMode; max?: number};
 // 小圆大小（场景写 "arollSize"）：不写 = 默认直径（bubble.d，默认 260）；m = 1.3 倍，l = 1.6 倍。
 // 放大时外沿贴住默认小圆的外沿（右上圆贴右上、左下圆贴左下），圆往画面里长：不出画、不进字幕区，但会多占字列和照片主体那一侧
 export const BUBBLE_SIZE = {m: 1.3, l: 1.6} as const;
 export type ArollSize = keyof typeof BUBBLE_SIZE;
 // face: 脸在 A-roll 画面里的位置（0–1 比例，默认 [0.5, 0.42]；x 脸的水平中心，y 两眼连线），bubble / half 态以它为中心裁。
-//   有脸轨（faceKeys）时逐帧用脸轨、不看 face；photo.json 写 faceTrack: false 就不跟脸、一直用 face（老期都写了，重渲不变样）
+//   有脸轨（faceKeys，scripts/aroll_face.py 生成）时逐帧用脸轨；还没跟脸时用 face
 // bubbleView: 小圆直径装下 A-roll 画面高度的多少（默认 0.62 = 半身；0.31 = 只有脸，旧版效果）；bubbleFaceAt: 两眼在圆里从上往下的位置（默认 0.32）
 // hideOn: 这些场景 id 自动 hide（默认 ["chapter", "series"]：章节卡和栏目卡不露脸），不用手写 cue
-// sfx: 跟 style.sfx（register.tsx 传进来），"sparse" 时落在换场景那一帧的切换不响
-export type ArollSpec = {src: string; idle?: ArollMode; bubble?: {d?: number; x?: number; y?: number}; cues: ArollCue[]; dur?: number; pos?: string; ring?: boolean; face?: [number, number]; faceTrack?: boolean; faceKeys?: FaceKey[]; layout?: 'right' | 'topleft' | 'center' | 'bottom'; hideOn?: string[]; halfView?: number; bubbleView?: number; bubbleFaceAt?: number; sfx?: 'sparse'};
+export type ArollSpec = {src: string; idle?: ArollMode; bubble?: {d?: number; x?: number; y?: number}; cues: ArollCue[]; dur?: number; pos?: string; ring?: boolean; face?: [number, number]; faceKeys?: FaceKey[]; layout?: 'right' | 'topleft' | 'center' | 'bottom'; hideOn?: string[]; halfView?: number; bubbleView?: number; bubbleFaceAt?: number};
 
-// 把 cue 换成帧区间：frameOf(要点 id 或老期行号) = 它开始的帧（register.tsx 的 cueFrame）
+// 把 cue 换成帧区间：frameOf(要点 id) = 它开始的帧（register.tsx 的 cueFrame）
 export type ArollSeg = {from: number; to: number; mode: ArollMode; side?: 'left' | 'right'; pos?: [number, number]; size?: ArollSize; quiet?: boolean};
 // scenes 里每项可带 side / pos / size：photo.json 场景写 "arollSide": "right" 表示小圆放右上；两边都有字时写 "arollPos": [x, y] 直接给圆心；"arollSize": "m" / "l" 放大小圆
-// sound：这个场景开头自己有声音（场景 pop / 章节卡、栏目卡 flip）；精简音效时正好落在这一帧的切换记 quiet，不响
-export const buildArollSegs = (spec: ArollSpec, frameOf: (at: number | string) => number, total: number, scenes: {scene: string; from: number; dur: number; side?: 'left' | 'right'; pos?: [number, number]; size?: ArollSize; sound?: boolean}[] = []): ArollSeg[] => {
+// sound：这个场景开头自己有声音（场景 pop / 章节卡、栏目卡 flip）；正好落在这一帧的切换记 quiet，不响
+export const buildArollSegs = (spec: ArollSpec, frameOf: (at: string) => number, total: number, scenes: {scene: string; from: number; dur: number; side?: 'left' | 'right'; pos?: [number, number]; size?: ArollSize; sound?: boolean}[] = []): ArollSeg[] => {
   const idle = spec.idle ?? 'bubble';
   // cue + 场景 hide 合成一张帧级表：先铺 idle，再盖 cue，最后 hideOn 的场景强制 hide
   const hideOn = new Set(spec.hideOn ?? ['chapter', 'series']);
@@ -74,11 +73,9 @@ export const buildArollSegs = (spec: ArollSpec, frameOf: (at: number | string) =
     if (l && l.mode === frames[i] && key(l.from) === key(i)) l.to = i + 1;
     else out.push({from: i, to: i + 1, mode: frames[i], ...(frames[i] === 'bubble' ? spots[i] : {})});
   }
-  // 精简音效：切换落在自带声音的场景开头（±3 帧，要点起点和场景起点同源，只差取整）就不响
-  if (spec.sfx === 'sparse') {
-    const cuts = scenes.filter((s) => s.sound).map((s) => s.from);
-    out.forEach((sg) => { if (cuts.some((c) => Math.abs(c - sg.from) <= 3)) sg.quiet = true; });
-  }
+  // 切换落在自带声音的场景开头（±3 帧，要点起点和场景起点同源，只差取整）就不响
+  const cuts = scenes.filter((s) => s.sound).map((s) => s.from);
+  out.forEach((sg) => { if (cuts.some((c) => Math.abs(c - sg.from) <= 3)) sg.quiet = true; });
   return out;
 };
 

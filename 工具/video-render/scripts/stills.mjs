@@ -5,6 +5,7 @@
 import {bundle} from '@remotion/bundler';
 import {renderStill, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -22,9 +23,11 @@ if (!compId || !outDir || !frames.length || frames.some((f) => Number.isNaN(f.fr
 const dir = path.resolve(ROOT, outDir);
 fs.mkdirSync(dir, {recursive: true});
 const serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: path.join(ROOT, 'public')});
-const composition = await selectComposition({serveUrl, id: compId});
+// 空闲端口：Remotion 默认只在 3000–3100 里找，Windows 开了 Hyper-V / WSL 时这一段常被系统整段保留
+const port = await new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
+const composition = await selectComposition({serveUrl, id: compId, port});
 for (const {label, frame} of frames) {
   const output = path.join(dir, `${label}-${frame}.jpg`);
-  await renderStill({composition, serveUrl, output, frame, imageFormat: 'jpeg', jpegQuality: 88});
+  await renderStill({composition, serveUrl, output, frame, imageFormat: 'jpeg', jpegQuality: 88, port});
   console.log(`  ${label} @${frame} → ${path.relative(ROOT, output)}`);
 }

@@ -7,7 +7,6 @@
 - 跳剪那一帧脸突然换了位置 → 取景跟着同一帧硬切（画面本来就在跳，看不出来）
 - 同一条里人慢慢挪出 ±36 px（1080p，约画面宽 2%）→ 1 秒慢进慢出平移重新对中；没挪出去就不动——像摄影师补机位，不跟着说话的晃动走
 - x = 脸框中心，y = 两眼连线（photo.json 的 bubbleFaceAt 就是两眼在圆里从上往下的位置）
-- 本期 photo.json 的 aroll 写了 "faceTrack": false 就不跟（老期都写了，重渲不变样）
 render.py / render_seq.py 渲出镜层合成前自动调 ensure()：没有脸轨、或代理换过（文件大小对不上）就先跑这个，约 1 分钟。
 跑完会重写 src/photo/faces.ts（按 src/*/aroll-face.json 生成的 import 表，register.tsx 从这里取脸轨）。
 
@@ -52,8 +51,7 @@ def detect(path):
     try:
         import cv2
     except ImportError:
-        sys.exit("跟脸要 OpenCV：python -m pip install opencv-python-headless（Mac 用 pip3）。"
-                 "这期不跟脸就在 photo.json 的 aroll 里写 \"faceTrack\": false")
+        sys.exit("跟脸要 OpenCV：python -m pip install opencv-python-headless（Mac 用 pip3）")
     info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,nb_frames",
                                       "-of", "json", path], capture_output=True, text=True, check=True).stdout)["streams"][0]
     w, h, total = info["width"], info["height"], int(info.get("nb_frames") or 0)
@@ -172,7 +170,7 @@ def build(ep):
     xs, ys, w, h = detect(src)
     n, aspect = len(xs), h / w
     found = ~np.isnan(xs)
-    if found.sum() < n * 0.2: sys.exit(f"只有 {found.mean():.0%} 的帧找到脸，跟不了：检查代理是不是这期的 A-roll；不跟就写 \"faceTrack\": false")
+    if found.sum() < n * 0.2: sys.exit(f"只有 {found.mean():.0%} 的帧找到脸，跟不了：检查代理是不是这期的 A-roll")
     idx = np.arange(n)
     x, y = np.interp(idx, idx[found], xs[found]), np.interp(idx, idx[found], ys[found])   # 没找到脸的帧（转头、挡住）按前后补
     cuts = find_cuts(x, y, aspect)
@@ -215,7 +213,7 @@ def build(ep):
 def ensure(ep):
     """渲出镜层合成前调：本期要跟脸、脸轨没有或代理换过就先跑。返回 True = 刚重新生成（之前渲好的帧作废）。"""
     ar = aroll_of(ep)
-    if not ar or ar.get("faceTrack") is False: return False
+    if not ar: return False
     src = f"{ROOT}/public/{ar['src']}"
     if not os.path.exists(src): return False   # 缺代理让 Remotion 自己报
     if os.path.exists(track_path(ep)):

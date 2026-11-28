@@ -1,6 +1,6 @@
 """新建一期的渲染骨架并注册到 Root.tsx。
 用法：python scripts/new_episode.py <期号> [--series 栏目名]
-  期号：《100 个经济学原理》用 ep7、ep8…（角标显示期号）；AI经济学用 ai01、ai02…（角标不显示期号，栏目名自动是「AI经济学」）
+  期号：《100 个经济学原理》用 ep7、ep8…（栏目卡显示期号）；AI经济学用 ai01、ai02…（没有栏目卡，栏目名自动是「AI经济学」）
 
 生成（已存在的不覆盖）：
 - src/<epN>/timeline.json   占位（跑 make_timeline.py 后会被覆盖）
@@ -18,7 +18,7 @@ if not re.fullmatch(r"(ep|ai)\d+", ep): sys.exit("期号格式：ep7（100 个�
 n = re.sub(r"\D", "", ep)
 is_ai = ep.startswith("ai")
 series = sys.argv[sys.argv.index("--series") + 1] if "--series" in sys.argv else ("AI经济学" if is_ai else "100 个经济学原理")
-badge = "" if is_ai else n.zfill(2)   # AI经济学不显示期号
+badge = "" if is_ai else n.zfill(2)   # 栏目卡上的期号；AI经济学没有
 comp = ("Ai" if is_ai else "Ep") + n   # 合成名 Ai01Photo / Ep7Photo
 d = f"{ROOT}/src/{ep}"
 os.makedirs(d, exist_ok=True)
@@ -32,9 +32,9 @@ def write_if_absent(path, content):
 write_if_absent(f"{d}/timeline.json", json.dumps({"fps": 30, "total": 60, "scenes": [{"scene": "chapter", "from": 0, "dur": 60, "steps": [0], "chapter": 1, "title": "占位"}], "subs": []}))
 write_if_absent(f"{d}/scenemap.json", "{}")
 write_if_absent(f"{d}/scene-names.json", "{}")
-write_if_absent(f"{d}/photo.json", json.dumps({"ep": ep, "badge": badge, "series": series, "photos": f"{ep}/photos", "chapterPhoto": "S01", "style": {"badge": False, "scale": "v2", "textEnter": "fade", "cardSkin": "tactile", "sfx": "sparse"}, "scenes": []}, ensure_ascii=False, indent=2))
+write_if_absent(f"{d}/photo.json", json.dumps({"ep": ep, "badge": badge, "series": series, "photos": f"{ep}/photos", "chapterPhoto": "S01", "style": {}, "scenes": []}, ensure_ascii=False, indent=2))
 write_if_absent(f"{d}/custom.tsx", f'''// 第 {n} 期的特殊图表（柱状图、表格、对比图等）。photo.json 里用 {{"type":"custom","name":"xxx"}} 引用。
-// 组件拿到 P（steps/step/dur）：p.step 是当前到了场景内第几条要点，at(p, i) 是第 i 条要点开始的帧（同一条要点里的先后自己加帧数）。参考 src/ep6/custom.tsx。
+// 组件拿到 P（steps/step/dur）：p.step 是当前到了场景内第几条要点，at(p, i) 是第 i 条要点开始的帧（同一条要点里的先后自己加帧数）。参考 src/ai07/custom.tsx。
 import React from 'react';
 import {{P}} from '../photo/kit';
 import {{CustomMap}} from '../photo/engine';
