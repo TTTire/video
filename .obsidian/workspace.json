@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "进行中/12-100-一价定律-黄牛为什么不炒茅台了/黄牛为什么不炒茅台了-讲稿卡.md",
+                "file": "进行中/12-100-一价定律-黄牛为什么不炒茅台了/黄牛为什么不炒茅台了-发布清单.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "黄牛为什么不炒茅台了-讲稿卡"
+              "title": "黄牛为什么不炒茅台了-发布清单"
             }
           }
         ]
@@ -197,6 +197,7 @@
   },
   "active": "b5207beafa1bf954",
   "lastOpenFiles": [
+    "进行中/12-100-一价定律-黄牛为什么不炒茅台了/黄牛为什么不炒茅台了-讲稿卡.md",
     "工具/aroll-prep/tests/_tmp/asr/同步/剪辑映射.json",
     "工具/aroll-prep/tests/_tmp/asr/同步/talk01-同步-成片.mp4",
     "工具/aroll-prep/tests/_tmp/asr/同步/talk01-同步-成片.tmp.mp4",
@@ -209,7 +210,6 @@
     "工具/aroll-prep/tests/_tmp/asr/同步/talk01-同步.mp4",
     "工具/aroll-prep/tests/_tmp/asr/同步",
     "工具/aroll-prep/tests/_tmp/asr/原片/rec.wav",
-    "工具/aroll-prep/tests/_tmp/asr/原片/talk01.mp4",
     "工具/aroll-prep/tests/_tmp/multi/同步/同步报告.md",
     "工具/aroll-prep/tests/_tmp/sync2/同步/同步报告.md",
     "工具/aroll-prep/tests/_tmp/sync1/同步/同步报告.md",
