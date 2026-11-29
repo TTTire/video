@@ -126,3 +126,16 @@ def test_edit_cuts_keep_restores_all_merged_rows():
 def test_edit_cuts_keep_far_from_any_cut_fails():
     with pytest.raises(ValueError, match="没有剪点"):
         edit_cuts.edit(MD, MAPPING, [], [30.0])
+
+
+def test_snapshot_restores_before_rerun(tmp_path):
+    """recut 跑到一半出错：起点表、字幕已经挪过、剪辑映射已经换成新的。重跑时必须先拷回改前的，不然新映射被当成旧映射，字全挪错"""
+    files = {n: tmp_path / n for n in ("剪辑映射.json", "starts.json", "x-中文字幕.srt")}
+    for n, p in files.items():
+        p.write_text(f"改前 {n}", encoding="utf-8")
+    bak = tmp_path / "recut-改前"
+    assert recut.snapshot(str(bak), [str(p) for p in files.values()]) is False
+    for n, p in files.items():
+        p.write_text(f"挪了一半 {n}", encoding="utf-8")
+    assert recut.snapshot(str(bak), [str(p) for p in files.values()]) is True
+    assert all(p.read_text(encoding="utf-8") == f"改前 {n}" for n, p in files.items())

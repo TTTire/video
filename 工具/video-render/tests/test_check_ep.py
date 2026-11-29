@@ -84,3 +84,14 @@ def test_bubble_bottom_right(ai07):
     b = copy.deepcopy(ai07)
     scene(b, "resign")["arollPos"] = [1700, 850]
     assert any(f["kind"] == "小圆位置" and f["where"].startswith("resign") for f in blocks(b))
+
+
+def test_series_scene_items_count_as_changes(ai07):
+    """栏目卡场景里另写的字（引擎照常渲）也算变化；只有序号、tagline 那两下的话，switch 这 22 秒要报 8 秒无变化"""
+    b = copy.deepcopy(ai07)
+    sc = scene(b, "switch")
+    sc.update(type="series", num=7, title="关键人风险", tagline="离不开一个人")
+    sc["items"] = [{"type": "t", "text": "KEY-PERSON RISK", "at": 0, "delay": d} for d in (200, 400, 600)]
+    assert not any(f["kind"] == "8秒无变化" and f["where"].startswith("switch") for f in blocks(b))
+    sc["items"] = []
+    assert any(f["kind"] == "8秒无变化" and f["where"].startswith("switch") for f in blocks(b))

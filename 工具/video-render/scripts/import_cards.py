@@ -1,7 +1,7 @@
 """把卡内小图入库：C01 / C02… → 裁成方形（或指定比例）→ public/<epN>/cards/C01.jpg
 用法：python scripts/import_cards.py <图片文件夹> <期号如 ai03> [--need 发布清单.md] [--ratio 1] [--size 900]
 
-- 文件名里有 C01 / C12 这种编号即可（"C03 光伏板.png"、"c07.jpg" 都行）。
+- 文件名里有 C01 / C12 这种编号即可（"C03 光伏板.png"、"c07.jpg" 都行）；一个编号只能有一个文件，新旧并存就先停下来列出来。
 - 默认裁成 1:1 中心裁切（photo 卡上半是方图）；--ratio 1.33 裁 4:3。
 - 输出 JPG 质量 90，长边 --size（默认 900，卡上显示最大 440 宽，够了）。
 - --need 给发布清单时，对照「出图清单」里的 C 编号列出缺哪几张；库里只有占位图的也算缺，另列「还是占位图」。
@@ -9,15 +9,9 @@
 import os, re, sys
 from PIL import Image
 
-from common import still_missing
+from common import IMG_EXT, code_of, duplicate_note, note_sources, raw_images, still_missing
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CODE = re.compile(r"(?<![A-Za-z0-9#])C(\d{1,2})(?![0-9A-Fa-f])", re.I)   # 排除 #C8A16B 这类颜色值
-
-
-def code_of(name):
-    m = CODE.search(name)
-    return f"C{int(m.group(1)):02d}" if m else None
 
 
 def needed_codes(md):
@@ -26,7 +20,7 @@ def needed_codes(md):
     sec = txt[i:] if i >= 0 else txt
     j = sec.find("\n## ", 5)
     sec = sec[:j] if j > 0 else sec
-    return sorted({code_of(x) for x in re.findall(r"(?<![A-Za-z0-9#])C\d{1,2}(?![0-9A-Fa-f])", sec) if code_of(x)})
+    return sorted({code_of(x, "C") for x in re.findall(r"(?<![A-Za-z0-9#])C\d{1,2}(?![0-9A-Fa-f])", sec) if code_of(x, "C")})
 
 
 def main():
@@ -37,14 +31,13 @@ def main():
     size = int(sys.argv[sys.argv.index("--size") + 1]) if "--size" in sys.argv else 900
     out = f"{ROOT}/public/{ep}/cards"
     os.makedirs(out, exist_ok=True)
-    seen = {}
+    files, dups = raw_images(src, "C")
+    if dups: sys.exit("同一个编号有几个文件，先留一个再入库：" + duplicate_note(dups))
     for f in sorted(os.listdir(src)):
-        if not f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")): continue
-        c = code_of(f)
-        if not c:
-            print(f"  跳过（没有 C 编号）: {f}"); continue
-        if c in seen:
-            print(f"  重复编号 {c}: {f}（已用 {seen[c]}）"); continue
+        if f.lower().endswith(IMG_EXT) and not code_of(f, "C") and not code_of(f, "S") and not code_of(f, "D"):
+            print(f"  跳过（没有 C 编号）: {f}")
+    seen = {}
+    for c, f in sorted(files.items()):
         im = Image.open(f"{src}/{f}").convert("RGB")
         w, h = im.size
         tw, th = (round(h * ratio), h) if w / h >= ratio else (w, round(w / ratio))
@@ -56,6 +49,7 @@ def main():
         im.save(f"{out}/{c}.jpg", quality=90)
         seen[c] = f
         print(f"  {f:40s} → {c}.jpg  {w}×{h} → {im.width}×{im.height}")
+    note_sources(out, seen, src)
     print(f"\n入库 {len(seen)} 张 → {out}")
     if need:
         want = needed_codes(need)

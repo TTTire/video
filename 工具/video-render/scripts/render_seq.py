@@ -1,6 +1,5 @@
 """分段渲染：并行出图片序列 → 查花屏帧（兜底）→ 编码 → 合入音频。
 比单进程整段渲染快、能断点续渲、单段卡死只重跑那一段。
-背景和测试数据见 docs/渲染方式测试-2026-10-28.md。
 
 花屏帧只在用本机 Chrome 时出现（USE_SYSTEM_CHROME=1）；默认的 chrome-headless-shell 零坏帧，
 查花屏这一步基本是空跑（整期约 1 分钟），留着当兜底，可以用 --no-check 跳过。
@@ -15,17 +14,17 @@
   --no-audio              只要画面
   --workers 2 --concurrency 2   并行进程数 × 每进程并发（实测 2×2 最稳，3×3 稍快但内存近 5 GB）
   --chunk 300             每个渲染任务的帧数（越小断点续渲越细）
-  --fresh                 清掉之前的图片序列从头渲（改过 photo.json / 代码后必须加）
+  --fresh                 清掉之前的图片序列从头渲（不加也行：留下的帧比 photo.json、时间轴、代码、图、音效旧时会自己从头渲）
   --keep                  完成后保留图片序列（默认删除，整期约 4–5 GB）
   --no-check              跳过查花屏（确认用的是 headless shell 时可以省约 1 分钟）
 
-断点续渲：中途崩了直接重跑同一条命令（不加 --fresh），已经出好的帧不会重出。
+断点续渲：中途崩了直接重跑同一条命令，已经出好的帧不会重出；期间改过 photo.json、代码、换过图，留下的帧作废、自动从头渲。
 每个任务有超时，卡死自动杀掉重试，最多 3 次。
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
-from common import FPS, ROOT, comp_of, free_port
+from common import FPS, ROOT, comp_of, free_port, newer_inputs
 JPEG_MB = 0.4  # 每帧 jpeg 约 0.37 MB
 
 
@@ -94,6 +93,12 @@ def main():
         import aroll_face
         if aroll_face.ensure(ep):
             a.fresh = True                     # 脸轨刚重新生成，之前渲好的帧是旧取景，从头渲
+    if not a.fresh and os.path.isdir(frames_dir):
+        done = [e.stat().st_mtime for e in os.scandir(frames_dir)]
+        newer = newer_inputs(ep, min(done)) if done else []
+        if newer:                              # 帧缓存只认帧号、不看内容：上次留下的帧比输入旧就全部作废
+            log("上次留下的帧比 " + "、".join(os.path.relpath(p, ROOT) for p in newer[:3]) + (" 等" if len(newer) > 3 else "") + " 旧，从头渲")
+            a.fresh = True
     if a.fresh:
         shutil.rmtree(work, ignore_errors=True)
     os.makedirs(frames_dir, exist_ok=True)

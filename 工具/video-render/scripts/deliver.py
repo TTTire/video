@@ -1,19 +1,21 @@
 """交付一期：全片（含出镜层）→ 查坏帧、帧数 → 混音 → 1080p 成片 → 中英字幕校验 → 4K 字幕版 → 按命名放进选题文件夹。
 用法（在 工具/video-render 下）：
-  python scripts/deliver.py <期号> [--dest 目录] [--reuse] [--fresh] [--workers 2] [--concurrency 2]
+  python scripts/deliver.py <期号> [--dest 目录] [--fresh] [--changes] [--workers 2] [--concurrency 2]
     --dest   交付到别的文件夹（试跑用，不动选题文件夹里已有的成片）；默认是本期的选题文件夹
-    --reuse  out/<期号>-full.mp4 比 photo.json、时间轴、custom.tsx、引擎代码、public/<期号> 都新、帧数也对，就不重渲
-    --fresh  全片从头渲（render_seq 断点续渲会沿用旧帧；改过 photo.json / 代码后必须加）
+    --fresh  全片从头渲。不加时：out/<期号>-full.mp4 比所有渲染输入（photo.json、时间轴、代码、图、音效）都新、帧数也对就沿用，
+             不然重渲；中途崩了重跑同一条命令，接着渲
+    --changes 不渲染：列出上次交付（选题文件夹里成片的修改时间）以后改过的渲染输入和这期间的提交，重新交付前看会顺带变什么
 要先有：
-  photo.json 的 "roughcut"：用户审核通过的粗剪（选题文件夹里的 mp4，相对选题文件夹写）。人声从它来，出镜代理也从它转
+  粗剪：photo.json 的 "roughcut"（相对选题文件夹），没写就是 粗剪/<选题名>-粗剪.mp4。人声从它来，出镜代理也从它转
   选题文件夹里的 <选题名>-中文字幕.srt、<选题名>-英文字幕.srt：中文按讲稿卡数字表和专有名词校对过，英文逐条同时间轴
   check_ep.py 录后检查拦 0（这里会再跑一遍）
+选题文件夹里已经有成片的（改完重新交付），旧的两个 mp4 先挪到 out/<期号>-上一版/（mp4 不进 git，留一版对比、退回用）。
 交付 4 个文件：<选题名>-成片-4K字幕版.mp4、<选题名>-成片.mp4（1080p，不带字幕）、<选题名>-中文字幕.srt、<选题名>-英文字幕.srt
 （<选题名> = 讲稿卡文件名去掉 -讲稿卡.md）。中间产物在 out/：<期号>-full.mp4（只有音效的画面）、<期号>-mix.wav / .md（混音和响度报告）。
 """
-import argparse, glob, json, os, re, shutil, subprocess, sys, time
+import argparse, json, os, re, shutil, subprocess, sys, time
 
-from common import FPS, ROOT, comp_of, package_dir, package_file
+from common import FPS, ROOT, comp_of, newer_inputs, package_dir, package_file
 import check_ep
 import mix
 from burn_subs import parse_srt
@@ -66,12 +68,8 @@ def check_subs(zh_path, en_path, duration):
 def stale_reason(out, ep):
     """全片能不能沿用：没有 / 比它的输入旧 → 原因；能用 → None"""
     if not os.path.exists(out): return "还没渲"
-    deps = [f"{ROOT}/src/{ep}/{n}" for n in ("photo.json", "timeline.json", "custom.tsx", "aroll-face.json")] + [f"{ROOT}/src/sfx-manifest.json"]
-    deps += glob.glob(f"{ROOT}/src/*.tsx") + glob.glob(f"{ROOT}/src/photo/*.ts*")
-    deps += [os.path.join(d, f) for top in (f"{ROOT}/public/{ep}", f"{ROOT}/public/sfx") for d, _, fs in os.walk(top) for f in fs]   # 音效库重新入库也要重渲
-    t = os.path.getmtime(out)
-    newer = [d for d in deps if os.path.exists(d) and os.path.getmtime(d) > t]
-    return ("、".join(os.path.relpath(d, ROOT) for d in newer[:3]) + " 比它新") if newer else None
+    newer = newer_inputs(ep, os.path.getmtime(out))
+    return ("、".join(os.path.relpath(p, ROOT) for p in newer[:3]) + " 比它新") if newer else None
 
 
 def render_full(ep, comp, out, a):
@@ -96,21 +94,37 @@ def skipped_points(tl):
 
 
 def put(src, dst):
-    """挪到交付位置：同一个盘直接换名（覆盖旧文件也是一步到位），跨盘先拷成 .tmp 再换名"""
+    """挪到交付位置：同一个盘直接换名（覆盖旧文件也是一步到位），跨盘先拷成 .tmp 再换名。文件在播放器、剪映里开着就停下来说"""
+    busy = f"{os.path.basename(dst)} 被别的程序开着（播放器、剪映），换不了：关掉再重跑 deliver.py（全片沿用，只重做混音和 4K）"
     try:
         os.replace(src, dst)
-    except OSError:
+    except PermissionError:
+        sys.exit(busy)
+    except OSError:                                    # 跨盘
         shutil.copy2(src, dst + ".tmp")
-        os.replace(dst + ".tmp", dst)
+        try:
+            os.replace(dst + ".tmp", dst)
+        except PermissionError:
+            sys.exit(busy)
         os.remove(src)
+
+
+def dirty_render_code():
+    """渲染用的代码里没提交的改动（别的期正在改的、还没定的）：会一起渲进成片"""
+    try:
+        out = subprocess.run(["git", "-c", "core.quotepath=false", "status", "--porcelain", "--", "src", "remotion.config.ts", "package.json", "package-lock.json"],
+                             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    except OSError:
+        return []
+    return [ln[3:] for ln in out.splitlines() if ln.strip()]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ep")
     ap.add_argument("--dest")
-    ap.add_argument("--reuse", action="store_true")
     ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--changes", action="store_true")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--concurrency", type=int, default=2)
     a = ap.parse_args()
@@ -126,11 +140,24 @@ def main():
     card = package_file(folder, "讲稿卡")
     if not card: sys.exit(f"{folder} 里没有 *-讲稿卡.md")
     name = os.path.basename(card)[:-len("-讲稿卡.md")]
+    if a.changes:   # 重新交付之前：上次交付以后改过的都会进新成片，用户没要改的地方也会变
+        film = os.path.join(folder, f"{name}-成片.mp4")
+        if not os.path.exists(film): sys.exit(f"{os.path.basename(film)} 还没交付过")
+        since = os.path.getmtime(film)
+        when = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(since))
+        newer = newer_inputs(ep, since)
+        print(f"上次交付 {when}（{os.path.basename(film)} 的修改时间）以后改过的渲染输入 {len(newer)} 个" + ("：" if newer else "：无"))
+        for p in newer: print("  " + os.path.relpath(p, ROOT))
+        commits = subprocess.run(["git", "-c", "core.quotepath=false", "log", f"--since={when}", "--date=format:%m-%d %H:%M",
+                                  "--format=  %h %ad %s", "--", "src", "scripts/mix.py", "scripts/burn_subs.py", "remotion.config.ts",
+                                  "package-lock.json"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+        print("这期间动到引擎、本期配置、混音、字幕版的提交：\n" + (commits.rstrip() or "  无"))
+        return
     dest = os.path.abspath(a.dest or folder)
     os.makedirs(dest, exist_ok=True)
-    if not spec.get("roughcut"): sys.exit("photo.json 没写 \"roughcut\"（用户审核通过的粗剪 mp4，相对选题文件夹）：人声从它来")
-    voice = os.path.join(folder, spec["roughcut"])
-    if not os.path.exists(voice): sys.exit(f"粗剪不在：{voice}")
+    rough = spec.get("roughcut") or f"粗剪/{name}-粗剪.mp4"
+    voice = os.path.join(folder, rough)
+    if not os.path.exists(voice): sys.exit(f"粗剪不在：{voice}（photo.json 没写 roughcut 时默认 粗剪/<选题名>-粗剪.mp4）")
     zh, en = (os.path.join(folder, f"{name}-{k}字幕.srt") for k in ("中文", "英文"))
     for p in (zh, en):
         if not os.path.exists(p): sys.exit(f"还没有 {os.path.basename(p)}：中文从粗剪的 srt 校对（讲稿卡数字表、专有名词），英文逐条翻译、同时间轴")
@@ -143,11 +170,13 @@ def main():
         if os.path.exists(proxy) and abs(frames(proxy) - frames(voice)) > 1:
             sys.exit(f"出镜代理 {frames(proxy)} 帧、粗剪 {frames(voice)} 帧：粗剪换过，先重转代理再交付")
     if not check_ep.gate(ep, "final"): sys.exit("检查有「拦」，改完再交付（python scripts/check_ep.py %s）" % ep)
+    dirty = dirty_render_code()
+    if dirty: log("提醒 渲染代码有没提交的改动，会一起渲进成片：" + "、".join(dirty[:5]) + (" 等" if len(dirty) > 5 else "") + "（不是本期要的，先问清楚）")
 
     # ---- 1. 全片（只有音效）----
     comp = comp_of(ep) + ("Full" if spec.get("aroll") else "Photo")
     full = f"{ROOT}/out/{ep}-full.mp4"
-    why = stale_reason(full, ep) if a.reuse else "没加 --reuse"
+    why = "--fresh" if a.fresh else stale_reason(full, ep)
     if why is None and frames(full) != total: why = f"帧数 {frames(full)}，应为 {total}"
     if why:
         log(f"1/5 全片 {comp}（{why}，重渲）")
@@ -189,8 +218,14 @@ def main():
 
     # ---- 5. 放进选题文件夹 ----
     log(f"5/5 交付 → {dest}")
+    prev, kept = f"{ROOT}/out/{ep}-上一版", []
     for p in (film, film4k):
-        put(p, os.path.join(dest, os.path.basename(p)))
+        target = os.path.join(dest, os.path.basename(p))
+        if os.path.exists(target):
+            os.makedirs(prev, exist_ok=True)
+            put(target, os.path.join(prev, os.path.basename(p)))
+            kept.append(os.path.basename(p))
+        put(p, target)
     for p in (zh, en):
         if os.path.normcase(os.path.dirname(os.path.abspath(p))) != os.path.normcase(dest): shutil.copy2(p, dest)
     shutil.rmtree(tmpdir, ignore_errors=True)
@@ -200,6 +235,7 @@ def main():
     print(f"  {name}-成片-4K字幕版.mp4   3840×2160，烧了中英字幕，{total} 帧")
     print(f"  {name}-成片.mp4            1080p，动画轨 + 出镜层 + 人声 + 音效，没烧字幕")
     print(f"  {name}-中文字幕.srt / -英文字幕.srt   各 {n_subs} 条，时间轴就是成片时间轴")
+    if kept: print(f"  上一版的成片挪到了 {os.path.relpath(prev, ROOT)}/（对比、退回用）")
     print("混音（报告 " + os.path.relpath(report, ROOT) + "）：")
     for line in mix.summary_lines(r): print("  " + line)
     print(f"  - 成片实测：{meas['lufs']:.1f} LUFS-I，真峰值 {meas['tp']:.1f} dBTP")

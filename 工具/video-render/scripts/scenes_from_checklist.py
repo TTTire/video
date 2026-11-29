@@ -3,14 +3,16 @@
 
 读取 `## 画面与素材清单` 下的分场景表格（列：# | 场景 id | 起始要点 | 这段在讲什么 | 图 | 叠字 | 环境声），输出：
 - src/<epN>/scenemap.json      {起始要点 id: 场景 id}，按讲稿卡顺序
-- src/<epN>/scene-names.json   {场景 id: 中文名}（给剪辑说明和拼图用）
+- src/<epN>/scene-names.json   {场景 id: 中文名}（给拼图用）
 - src/<epN>/photo.json         场景骨架（已存在时不覆盖，加 --force 才重写）：照片、叠字按顺序挂到场景内的要点上，之后手工调
+  叠字列「」外面的方括号是展示形式名：[document#N] → 文档页（页取「文档页截图」表里对应事实核对 N 的 D）；别的引擎还没有，报警告、不出字
 并打印需要出的图和每个场景的要点范围。要点 id = 章.序（开头 0.1 起，第 N 章 N.1 起，章节卡 N.0），解析规则见 card.py。
+格式说明：工具/video-broll-maker/references/checklist-format.md
 """
 import json, os, re, sys
 
 from card import parse_card, plain
-from common import write_json, write_text
+from common import duplicate_note, raw_images, write_json, write_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGGER = 90   # 叠字比要点多时，多出来的挂在最后一条要点上，每条再晚 3 秒
@@ -65,6 +67,58 @@ def photo_regions(sec):
     return out
 
 
+# 叠字列「」外面的方括号 = 展示形式名（[document#3]）；字里的 [[青]] 是颜色标记，markdown 链接 [..](..) 也不算
+FORM_RE = re.compile(r"(?<!\[)\[([^\[\]]+)\](?![\]\(])")
+
+
+def doc_rows(sec):
+    """读「### 文档页截图」表（编号 | 截的是什么 | 高亮哪一句 | 对应事实核对 | 用在）→ [(D01, {事实核对条目号})]，按表里的顺序"""
+    i = sec.find("### 文档页截图")
+    if i < 0: return []
+    sub = sec[i + 4:]
+    j = re.search(r"\n### ", sub)
+    out = []
+    for r in table_rows(sub[:j.start()] if j else sub):
+        m = re.fullmatch(r"D(\d{1,2})", r[0].strip("`* "), re.I)
+        if m and len(r) >= 4: out.append((f"D{int(m.group(1)):02d}", {int(x) for x in re.findall(r"\d+", r[3])}))
+    return out
+
+
+def doc_images(pkg):
+    """选题文件夹 图片素材/ 里的文档页截图 → {D01: 路径}（和 import_docs.py 同一套认法）；同一个编号有几张时报出来，取排在前面的"""
+    d = os.path.join(pkg, "图片素材")
+    files, dups = raw_images(d, "D")
+    if dups: print("⚠ " + duplicate_note(dups))
+    return {c: os.path.join(d, f) for c, f in files.items()}
+
+
+def doc_spec(sid, forms, rows, pics, ep):
+    """场景叠字列的方括号形式 → 文档页骨架 {"pages": [...], "beats": []}；一页都没有返回 None。
+    [document#N] 的页 = 「文档页截图」表里对应事实核对写了 N 的 D（一格写几个，按写的顺序接上）；
+    src / w / h 同 import_docs.py：<期号>/docs/D01.png，原图像素（原尺寸入库）。beats 填 photo.json 时手填"""
+    codes = []
+    for form in forms:
+        form = form.strip()
+        m = re.fullmatch(r"document\s*#\s*(\d+)", form, re.I)
+        if not m:
+            print(f"⚠ 场景 {sid}：[{form}] 要写事实核对条目号，如 [document#3]" if form.lower().startswith("document")
+                  else f"⚠ 引擎还没有 [{form}]：场景 {sid} 先用卡片")
+            continue
+        hit = [c for c, facts in rows if int(m.group(1)) in facts]
+        if not hit: print(f"⚠ 场景 {sid}：[{form}] 在「文档页截图」表里没有对应的 D（没有哪一行的「对应事实核对」写了 {int(m.group(1))}）")
+        codes += [c for c in hit if c not in codes]
+    if not codes: return None
+    from PIL import Image   # 只有文档页场景要量图
+    pages = []
+    for c in codes:
+        w = h = 0
+        if c in pics:
+            with Image.open(pics[c]) as im: w, h = im.size
+        else: print(f"⚠ 场景 {sid}：图片素材/ 里没有 {c}，w / h 先写 0（截好后跑 import_docs.py，按它打印的尺寸填）")
+        pages.append({"src": f"{ep}/docs/{c}.png", "w": w, "h": h})
+    return {"pages": pages, "beats": []}
+
+
 def scene_marks(txt, points):
     """发布清单全文 + 讲稿卡要点 → ([(讲稿卡下标, 分场景表的一行)], {S 编号: 文字区域})。表有错就 sys.exit 说明哪一行错了"""
     sec = section(txt, "画面与素材清单")
@@ -110,6 +164,7 @@ def main():
     marks, regions = scene_marks(txt, points)
     folder = os.path.basename(os.path.dirname(os.path.abspath(md)))   # 选题文件夹名：check_ep / deliver 按它找讲稿卡和发布清单
 
+    doc_table, pics = doc_rows(section(txt, "画面与素材清单")), doc_images(os.path.dirname(os.path.abspath(md)))
     scenemap, names, scenes, photos = {}, {}, [], []
     for n, (k, r) in enumerate(marks):
         no, sid, start, what, pic, overlay, amb = r[:7]
@@ -122,16 +177,22 @@ def main():
         codes = re.findall(r"S\d{1,2}[A-Za-z]?", pic)
         codes = [f"S{int(re.sub(r'\D', '', c)):02d}{c[-1].upper() if c[-1].isalpha() else ''}" for c in codes]
         photos += [c for c in codes if c not in photos]
-        texts = re.findall(r"「([^」]+)」", overlay) or ([overlay] if overlay and overlay not in ("—", "-", "无") else [])
+        # 「」外面的方括号是展示形式名，不当字；一格里没有「」时，去掉方括号形式剩下的整格当一条字
+        forms = FORM_RE.findall(re.sub(r"「[^」]*」", "", overlay))
+        rest = FORM_RE.sub("", overlay).strip() if forms else overlay
+        no_text = not rest or rest in ("-", "无") or rest.startswith("—") or re.match(r"^(无|-)\s*[（(]", rest)   # 「—（讲述性，不上字）」这类写法 = 这场不上字
+        texts = re.findall(r"「([^」]+)」", overlay) or ([] if no_text else [rest])
         # 第 i 条叠字挂到场景内第 i 条要点（at 是场景内第几条要点，0 起）
         items = [{"type": "h", "text": t, "at": min(i, span - 1), **({"delay": (i - span + 1) * STAGGER} if i >= span else {})} for i, t in enumerate(texts)]
-        sc = {"id": sid, "name": names[sid], "photo": codes[0] if codes else "S00", "move": "in", "items": items}
+        doc = doc_spec(sid, forms, doc_table, pics, ep) if forms else None
+        sc = {"id": sid, "name": names[sid], "photo": codes[0] if codes else "S00", "move": "in", **({"doc": doc} if doc else {}), "items": items}
         # 文字框和压暗：按出图清单里这张图的「文字放哪侧」写区域名和同一侧的 grad；没写就都不给，走本期 style.layout 的母版
         reg = regions.get(sc["photo"])
         if reg: sc.update(box=reg, grad=REGION_GRAD[reg])
         # 对白：叠字自带引号或冒号前有人名的，标成 quote
         for it in sc["items"]:
             if re.match(r'^[“"「].+[”"」]$', it["text"]) or re.match(r"^[^：:]{1,4}[：:]", it["text"]): it["quote"] = True
+        if doc: items.insert(0, {"type": "custom", "name": "doc"})   # 文档页铺满画面、在字下面（docpage.tsx 的 DocPage）
         # 第二张图：从第 2 条要点换；场景只有一条要点时，讲到 6 秒换
         if len(codes) > 1: sc["swap"] = {"at": 1, "photo": codes[1]} if span > 1 else {"at": 0, "delay": 180, "photo": codes[1]}
         if amb and amb not in ("—", "-", "无"): sc["ambience"] = amb
@@ -154,7 +215,7 @@ def main():
             elif k in ("badge", "scale", "textEnter", "cardSkin", "sfx", "font"): fixed.append(k)
             else: print(f"⚠ STYLE_DNA 里的 {k} 不认识，跳过")
         if theme: style["theme"] = theme
-        if fixed: print(f"STYLE_DNA 里的 {' '.join(fixed)} 不用再写：不打角标、v2 字号、文字渐显、实物卡、精简音效、得意黑标题现在都是固定的")
+        if fixed: print(f"STYLE_DNA 里的 {' '.join(fixed)} 不用再写：不打角标、v2 字号、文字渐显、电影玻璃卡、精简音效、得意黑标题现在都是固定的")
     pj = f"{out}/photo.json"
     # photo.json 里已经手工写了更好的场景名时，scene-names 以它为准
     if os.path.exists(pj) and not force:
@@ -188,6 +249,13 @@ def main():
     if regions: print("文字区域（来自出图清单）：" + " ".join(f"{k}={v}" for k, v in regions.items()))
     miss = [c for c in photos if c not in regions]
     if miss: print("⚠ 出图清单里没写文字区域的图：" + " ".join(miss) + "（这些场景走母版）")
+    docs = [sc for sc in scenes if sc.get("doc")]
+    if docs:
+        print("文档页：" + "、".join(f"{sc['id']}（{' '.join(os.path.splitext(os.path.basename(p['src']))[0] for p in sc['doc']['pages'])}）" for sc in docs)
+              + "，beats（滑入、高亮、聚焦、翻页）填 photo.json 时手填，见 document-highlight.md")
+        cu = f"{out}/custom.tsx"
+        if not (os.path.exists(cu) and "DocPage" in open(cu, encoding="utf-8").read()):
+            print(f"⚠ src/{ep}/custom.tsx 还没注册文档页：import {{DocPage}} from '../photo/docpage'，CustomMap 里加 doc: DocPage")
     # 顺手列出每个场景从哪条要点讲到哪条，方便核对
     for n, (k, _) in enumerate(marks):
         end = marks[n + 1][0] if n + 1 < len(marks) else len(points)

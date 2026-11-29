@@ -4,7 +4,7 @@
   python scripts/render.py <epN> check [秒数]       带字幕的核对版，默认只渲前 40 秒 → out/<epN>-check.mp4
   python scripts/render.py <epN> full               正式版（只有音效，剪辑用）→ out/<epN>-photo.mp4
                                                     走交付版流程 scripts/render_seq.py：并行出图片序列 → 自动修花屏帧 → 编码 → 合音频
-                                                    中途崩了直接重跑同一条命令会接着渲；改过 photo.json / 代码后加 --fresh
+                                                    中途崩了直接重跑同一条命令会接着渲（改过 photo.json、代码、换过图会自己从头渲；--fresh 强制从头）
   python scripts/render.py <epN> fullcheck          全片带字幕核对版 → out/<epN>-check-full.mp4（同样走交付版流程）
   python scripts/render.py <epN> still <帧号>        单帧 → out/_check/<epN>-<帧号>.jpg
   --- 有 A-roll（photo.json 顶层写了 aroll）时多三个：---

@@ -1,7 +1,7 @@
 """文档页截图入库：D 编号原比例入库 → public/<epN>/docs/，打印每张的像素尺寸（填 photo.json 场景 doc.pages 的 w / h）。
 用法：python scripts/import_docs.py <图片文件夹> <期号如 ep10> [--need 发布清单.md]
 
-- 文件名里有 D01 这种编号即可（"D01 PNAS 第1页.png"、"d02.png" 都行）。
+- 文件名里有 D01 这种编号即可（"D01 PNAS 第1页.png"、"d02.png" 都行）；一个编号只能有一个文件，新旧并存就先停下来列出来。
 - 不裁、不缩：文档页要放大聚焦，宽度不到 2560 会警告（放大后字会糊，回去按 2 倍像素比 / ≥ 2560 宽重截）。
 - 统一存成 PNG（文字边缘不出 JPEG 噪点）。
 - --need 给发布清单时，对照「画面与素材清单」里出现的 D 编号，列出还缺哪几张。
@@ -13,14 +13,10 @@ import sys
 
 from PIL import Image
 
+from common import code_of, duplicate_note, note_sources, raw_images
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CODE = re.compile(r"(?<![A-Za-z0-9])D(\d{1,2})(?![0-9])", re.I)
 MIN_W = 2560
-
-
-def code_of(name):
-    m = CODE.search(name)
-    return f"D{int(m.group(1)):02d}" if m else None
 
 
 def needed_codes(md):
@@ -29,7 +25,7 @@ def needed_codes(md):
     sec = txt[i:] if i >= 0 else txt
     j = sec.find("\n## ", 5)
     sec = sec[:j] if j > 0 else sec
-    return sorted({code_of(x) for x in re.findall(r"(?<![A-Za-z0-9])D\d{1,2}(?![0-9])", sec) if code_of(x)})
+    return sorted({code_of(x, "D") for x in re.findall(r"(?<![A-Za-z0-9])D\d{1,2}(?![0-9])", sec) if code_of(x, "D")})
 
 
 def main():
@@ -38,18 +34,16 @@ def main():
     need = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else None
     out = f"{ROOT}/public/{ep}/docs"
     os.makedirs(out, exist_ok=True)
+    files, dups = raw_images(src, "D")
+    if dups: sys.exit("同一个编号有几个文件，先留一个再入库：" + duplicate_note(dups))
     seen = {}
-    for f in sorted(os.listdir(src)):
-        if not f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")): continue
-        c = code_of(f)
-        if not c: continue
-        if c in seen:
-            print(f"  重复编号 {c}: {f}（已用 {seen[c]}）"); continue
+    for c, f in sorted(files.items()):
         im = Image.open(f"{src}/{f}").convert("RGB")
         im.save(f"{out}/{c}.png")
         seen[c] = f
         warn = f" ⚠ 宽不到 {MIN_W}，放大后字会糊" if im.width < MIN_W else ""
         print(f"  {f:40s} → {c}.png  {im.width}×{im.height}（photo.json: \"src\": \"{ep}/docs/{c}.png\", \"w\": {im.width}, \"h\": {im.height}）{warn}")
+    note_sources(out, seen, src)
     print(f"\n入库 {len(seen)} 张 → {out}")
     if need:
         want = needed_codes(need)
@@ -58,4 +52,5 @@ def main():
         print("还缺：" + (" ".join(missing) if missing else "无 ✓"))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -8,7 +8,7 @@
 """
 import glob, json, math, os, re, sys
 
-from common import FPS, ROOT, comp_of, package_dir, package_file, parse_starts
+from common import FPS, ROOT, comp_of, duplicate_note, package_dir, package_file, parse_starts, raw_images, source_changed
 from card import parse_card
 
 # ---------- 版式常数 ----------
@@ -36,8 +36,6 @@ HALF = (60, 90, 700, 810)                 # 半屏出镜卡
 TEXT_TYPES = {"h", "t", "tag", "big", "stamp", "count", "nums", "stagger", "compare", "odometer", "flap", "slam", "rank", "units", "fill"}
 MARK = re.compile(r"\*\*|\[\[|\]\]|\(\(|\)\)|~~")
 CJK = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u3000-\u303f“”‘’]")
-CODE = {"S": re.compile(r"(?<![A-Za-z0-9])S(\d{1,2})([A-Za-z])?(?![0-9])", re.I), "D": re.compile(r"(?<![A-Za-z0-9])D(\d{1,2})(?![0-9])", re.I),
-        "C": re.compile(r"(?<![A-Za-z0-9#])C(\d{1,2})(?![0-9A-Fa-f])", re.I)}
 
 
 # ---------- 字宽 / 字高估算 ----------
@@ -302,12 +300,13 @@ def check(b, stage=None):
         for pg in (sc.get("doc") or {}).get("pages") or []: used.setdefault(("D", pg["src"]), sc["id"])
     if any(sc["scene"] == "chapter" for sc in tl["scenes"]): used.setdefault(("S", spec.get("chapterPhoto")), "chapter")
     from PIL import Image
-    pics = {}
-    if b["folder"] and os.path.isdir(f"{b['folder']}/图片素材"):
-        for f in os.listdir(f"{b['folder']}/图片素材"):
-            for kind, rx in CODE.items():
-                m = rx.search(f)
-                if m: pics.setdefault(f"{kind}{int(m.group(1)):02d}" + ((m.group(2) or "").upper() if kind == "S" else ""), f"{b['folder']}/图片素材/{f}")
+    pics, dupl = {}, {}
+    pdir = f"{b['folder']}/图片素材" if b["folder"] else None
+    for kind in ("S", "C", "D"):
+        files, dups = raw_images(pdir, kind) if pdir else ({}, {})
+        pics.update({c: f"{pdir}/{f}" for c, f in files.items()})
+        dupl.update(dups)
+    if dupl: R.add("拦", "原图重复", "图片素材/", duplicate_note(dupl))
     for (kind, code), sid in sorted(used.items(), key=lambda x: x[0]):
         path = {"S": f"{ROOT}/public/{spec['photos']}/{code}.jpg", "C": f"{ROOT}/public/{ep}/cards/{code}.jpg", "D": f"{ROOT}/public/{code}"}[kind]
         name = os.path.splitext(os.path.basename(code))[0] if kind == "D" else code
@@ -316,6 +315,9 @@ def check(b, stage=None):
             R.add("拦" if stage == "final" else "提醒", "占位图", sid, f"{name} 还是占位图"); continue
         raw = pics.get(name)
         if not raw: R.add("提醒", "原图", sid, f"图片素材/ 里没有 {name} 的原图：换机器重新入库会缺"); continue
+        if source_changed(path, name, raw):
+            tool = {"S": "photos", "C": "cards", "D": "docs"}[kind]
+            R.add("拦", "没重新入库", sid, f"{name} 的原图换过（{os.path.basename(raw)}），入库的还是旧的：重跑 import_{tool}.py"); continue
         if kind in ("S", "D") and Image.open(raw).width < 2560:
             R.add("拦", "图太小", sid, f"{name} 原图宽 {Image.open(raw).width}，要 ≥ 2560（{'重出' if kind == 'S' else '按 2 倍像素比重截'}）")
 
@@ -338,10 +340,9 @@ def check(b, stage=None):
         sc = by_id.get(sid)
         if sc is None: continue
         if sc.get("type") == "chapter": continue
-        if sc.get("type") == "series":   # 栏目卡（和 engine.tsx SeriesCard 一样）：不到 3 条要点 → 1.5 秒滚序号、再 1.5 秒出 tagline；3 条及以上 → 跟第 2、3 条
+        if sc.get("type") == "series":   # 栏目卡（和 engine.tsx SeriesCard 一样）：不到 3 条要点 → 1.5 秒滚序号、再 1.5 秒出 tagline；3 条及以上 → 跟第 2、3 条。场景里另写的字引擎照常渲，下面照常算
             for off in (45, 90) if len(steps) < 3 else steps[1:3]:
                 if off < dur: active[min(total - 1, f0 + off)] = 1
-            continue
         enter = "flip" if sid == "chapter" else style.get("enter", "blur")
         hold = CROSS if enter != "cut" else 0
         n = len(steps)

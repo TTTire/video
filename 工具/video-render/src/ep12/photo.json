@@ -1,0 +1,989 @@
+{
+  "ep": "ep12",
+  "badge": "12",
+  "series": "100 个经济学原理",
+  "photos": "ep12/photos",
+  "chapterPhoto": "S17",
+  "scenes": [
+    {
+      "id": "noodle",
+      "name": "郑州黄牛：\"一瓶的利润也就能吃一碗烩",
+      "photo": "S01",
+      "move": "in",
+      "origin": "BR",
+      "ambience": "街道夜晚",
+      "enterSfx": null,
+      "hook": {
+        "text": "一瓶的利润\n也就能吃一碗烩面吧",
+        "at": 0,
+        "delay": 135,
+        "size": 88
+      },
+      "boxes": {
+        "by": "ML"
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "hook"
+        },
+        {
+          "type": "t",
+          "text": "—— 郑州一位黄牛，11 月",
+          "box": "by",
+          "at": 0,
+          "delay": 297
+        }
+      ]
+    },
+    {
+      "id": "then",
+      "name": "2021-年初：指导价-1499-原",
+      "photo": "S02",
+      "move": "still",
+      "enterSfx": null,
+      "arollSide": "right",
+      "card": "tab",
+      "cardLabel": "2021 年初",
+      "doc": {
+        "maxZoom": 4.5,
+        "pages": [
+          {
+            "src": "ep12/docs/D04.png",
+            "w": 2904,
+            "h": 831
+          },
+          {
+            "src": "ep12/docs/D05.png",
+            "w": 2679,
+            "h": 915
+          }
+        ],
+        "beats": [
+          {
+            "at": 0,
+            "delay": 0,
+            "page": 0
+          },
+          {
+            "at": 0,
+            "delay": 250,
+            "page": 0,
+            "hl": [
+              [
+                0.0306,
+                0.8688,
+                0.5792,
+                0.0746
+              ]
+            ],
+            "focus": [
+              0.4045,
+              0.8688,
+              0.2148,
+              0.0746
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 378,
+            "page": 1
+          },
+          {
+            "at": 0,
+            "delay": 468,
+            "page": 1,
+            "hl": [
+              [
+                0.274,
+                0.7443,
+                0.6891,
+                0.0699
+              ],
+              [
+                0.0317,
+                0.8623,
+                0.0239,
+                0.0699
+              ]
+            ],
+            "focus": [
+              0.7297,
+              0.7443,
+              0.2424,
+              0.0699
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "官方指导价 1499",
+          "at": 0,
+          "delay": 171
+        },
+        {
+          "type": "h",
+          "text": "原箱批发价 3000+",
+          "at": 0,
+          "delay": 330
+        }
+      ]
+    },
+    {
+      "id": "now",
+      "name": "现在随手就能抢到；11-17-散瓶批",
+      "photo": "S03",
+      "move": "in",
+      "origin": "BR",
+      "card": "tab",
+      "cardLabel": "2026-11-17 · 散瓶批发价",
+      "boxes": {
+        "gap": "BL"
+      },
+      "items": [
+        {
+          "type": "big",
+          "text": "1660",
+          "color": "white",
+          "at": 0,
+          "delay": 200
+        },
+        {
+          "type": "h",
+          "text": "官方价 1639",
+          "at": 0,
+          "delay": 270
+        },
+        {
+          "type": "slam",
+          "text": "只差 21 块",
+          "box": "gap",
+          "at": 0,
+          "delay": 315
+        }
+      ]
+    },
+    {
+      "id": "guess",
+      "name": "第一反应：黄牛没市场了-价自然就下来",
+      "photo": "S04",
+      "move": "in",
+      "origin": "BR",
+      "items": []
+    },
+    {
+      "id": "flip",
+      "name": "因果是反的：价差没了-黄牛才走",
+      "photo": "S04",
+      "move": "out",
+      "origin": "BR",
+      "items": [
+        {
+          "type": "h",
+          "text": "黄牛走了，价才下来",
+          "color": "dim",
+          "at": 0,
+          "delay": 72,
+          "until": 0,
+          "untilDelay": 158
+        },
+        {
+          "type": "flap",
+          "from": "黄牛走了，价才下来",
+          "to": "价差没了，黄牛才走",
+          "at": 0,
+          "delay": 158
+        }
+      ]
+    },
+    {
+      "id": "series",
+      "name": "栏目卡：第-12-个-一价定律",
+      "type": "series",
+      "num": 12,
+      "title": "一价定律",
+      "tagline": "两个价，为什么撑不住",
+      "photo": "S05",
+      "move": "out",
+      "origin": "MR",
+      "boxes": {
+        "en": {
+          "x": 90,
+          "y": 556,
+          "w": 900
+        }
+      },
+      "items": [
+        {
+          "type": "t",
+          "text": "LAW OF ONE PRICE",
+          "box": "en",
+          "at": 0,
+          "delay": 300
+        }
+      ]
+    },
+    {
+      "id": "markup",
+      "name": "看起来是黄牛在加价：抢到原价酒-反手",
+      "photo": "S06",
+      "move": "in",
+      "origin": "BR",
+      "items": [
+        {
+          "type": "h",
+          "text": "抢到原价酒，反手一卖",
+          "at": 0,
+          "delay": 178,
+          "until": 1,
+          "untilDelay": 54
+        },
+        {
+          "type": "h",
+          "text": "赚几百上千",
+          "color": "teal",
+          "at": 0,
+          "delay": 279,
+          "until": 1,
+          "untilDelay": 54
+        }
+      ]
+    },
+    {
+      "id": "friend",
+      "name": "身边做黄牛的朋友不怎么收茅台了-转去",
+      "photo": "S07",
+      "move": "in",
+      "origin": "BR",
+      "card": "notch",
+      "cardLabel": "我身边的一个朋友",
+      "items": [
+        {
+          "type": "h",
+          "text": "不怎么收茅台了",
+          "at": 0,
+          "delay": 120
+        },
+        {
+          "type": "h",
+          "text": "改倒电脑：",
+          "at": 0,
+          "delay": 350
+        },
+        {
+          "type": "t",
+          "text": "薅平台券，低价买进再卖",
+          "at": 0,
+          "delay": 468
+        }
+      ]
+    },
+    {
+      "id": "chase",
+      "name": "他不造差价-他找差价；这期要问差价从",
+      "photo": "S07",
+      "move": "out",
+      "origin": "BR",
+      "items": [
+        {
+          "type": "h",
+          "text": "他不造差价，",
+          "at": 0,
+          "delay": 60,
+          "until": 1
+        },
+        {
+          "type": "h",
+          "text": "他找差价",
+          "at": 0,
+          "delay": 240,
+          "until": 1
+        }
+      ]
+    },
+    {
+      "id": "puzzle",
+      "name": "我也疑惑过：上一期两个价-这一期一个",
+      "photo": "S05",
+      "move": "in",
+      "origin": "MR",
+      "card": "tab",
+      "cardLabel": "上一期",
+      "boxes": {
+        "this": {
+          "y": 400,
+          "card": "tab",
+          "label": "这一期"
+        }
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "同一张票，两个价",
+          "at": 0,
+          "delay": 116
+        },
+        {
+          "type": "h",
+          "text": "同一样东西，一个价",
+          "box": "this",
+          "at": 0,
+          "delay": 248
+        }
+      ]
+    },
+    {
+      "id": "law",
+      "name": "答案在上一期第三个条件：防不住转卖-",
+      "photo": "S08",
+      "move": "in",
+      "origin": "BR",
+      "card": "notch",
+      "cardLabel": "上一期 · 条件三",
+      "boxes": {
+        "term": "TW"
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "防得住转卖",
+          "at": 0,
+          "delay": 180,
+          "strikeAt": 0,
+          "strikeDelay": 351,
+          "until": 0,
+          "untilDelay": 576
+        },
+        {
+          "type": "h",
+          "text": "防不住转卖",
+          "at": 0,
+          "delay": 414,
+          "until": 0,
+          "untilDelay": 576
+        },
+        {
+          "type": "h",
+          "text": "一价定律",
+          "font": "song",
+          "textfx": "gradient",
+          "size": 140,
+          "box": "term",
+          "at": 0,
+          "delay": 702,
+          "sfx": "impact",
+          "vol": 0.35
+        }
+      ]
+    },
+    {
+      "id": "pipe",
+      "name": "差价是倒手人的工钱；两个水杯连一根管",
+      "photo": "S09",
+      "move": "in",
+      "origin": "BR",
+      "items": [
+        {
+          "type": "h",
+          "text": "差价 = 倒手人的工钱",
+          "at": 0,
+          "delay": 54,
+          "until": 0,
+          "untilDelay": 468
+        },
+        {
+          "type": "h",
+          "text": "路越通，工钱越薄",
+          "at": 0,
+          "delay": 171,
+          "until": 0,
+          "untilDelay": 468
+        },
+        {
+          "type": "h",
+          "text": "薄到只剩倒手的成本",
+          "color": "gold",
+          "at": 0,
+          "delay": 234,
+          "until": 0,
+          "untilDelay": 468
+        }
+      ]
+    },
+    {
+      "id": "blocked",
+      "name": "茅台的管子堵在原价那头：要抢-要抽签",
+      "photo": "S10",
+      "move": "still",
+      "enterSfx": null,
+      "arollSide": "right",
+      "doc": {
+        "pages": [
+          {
+            "src": "ep12/docs/D02.png",
+            "w": 2696,
+            "h": 1580
+          }
+        ],
+        "beats": [
+          {
+            "at": 0,
+            "delay": 0,
+            "page": 0
+          },
+          {
+            "at": 0,
+            "delay": 630,
+            "page": 0,
+            "hl": [
+              [
+                0.7771,
+                0.7671,
+                0.1743,
+                0.0475
+              ],
+              [
+                0.0438,
+                0.843,
+                0.5241,
+                0.0475
+              ]
+            ],
+            "focus": [
+              0.3483,
+              0.843,
+              0.2481,
+              0.0475
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 715,
+            "page": 0,
+            "hl": [
+              [
+                0.5812,
+                0.843,
+                0.2723,
+                0.0475
+              ]
+            ],
+            "focus": [
+              0.5925,
+              0.843,
+              0.2495,
+              0.0475
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "管子堵在原价那头",
+          "at": 0,
+          "delay": 99
+        },
+        {
+          "type": "h",
+          "text": "要抢 · 要抽签",
+          "color": "dim",
+          "at": 0,
+          "delay": 189
+        },
+        {
+          "type": "h",
+          "text": "差价归抢得到的人",
+          "at": 0,
+          "delay": 423
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "name": "11-11-管子通了：16-款按指导",
+      "photo": "S11",
+      "move": "in",
+      "origin": "BR",
+      "card": "tab",
+      "cardLabel": "11 月 11 日起 · i茅台",
+      "items": [
+        {
+          "type": "h",
+          "text": "16 款：全天补货，\n敞开卖",
+          "at": 0,
+          "delay": 153
+        },
+        {
+          "type": "h",
+          "text": "有的一次能买 60 瓶",
+          "at": 0,
+          "delay": 333
+        },
+        {
+          "type": "h",
+          "text": "飞天还限购，\n但随手就抢到",
+          "at": 0,
+          "delay": 414
+        }
+      ]
+    },
+    {
+      "id": "loss",
+      "name": "回收商：抢到-1639-回收只给-1",
+      "photo": "S12",
+      "move": "still",
+      "enterSfx": null,
+      "arollSide": "right",
+      "card": "tab",
+      "cardLabel": "买入",
+      "boxes": {
+        "sell": {
+          "y": 400,
+          "card": "tab",
+          "label": "卖出"
+        },
+        "net": "BL"
+      },
+      "doc": {
+        "pages": [
+          {
+            "src": "ep12/docs/D01.png",
+            "w": 2920,
+            "h": 2168
+          }
+        ],
+        "beats": [
+          {
+            "at": 0,
+            "delay": 0,
+            "page": 0
+          },
+          {
+            "at": 0,
+            "delay": 153,
+            "page": 0,
+            "hl": [
+              [
+                0.0959,
+                0.798,
+                0.5288,
+                0.0378
+              ]
+            ],
+            "focus": [
+              0.3219,
+              0.798,
+              0.2826,
+              0.0378
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 279,
+            "page": 0,
+            "hl": [
+              [
+                0.638,
+                0.798,
+                0.2825,
+                0.0378
+              ]
+            ],
+            "focus": [
+              0.65,
+              0.798,
+              0.2593,
+              0.0378
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 355,
+            "page": 0,
+            "hl": [
+              [
+                0.0397,
+                0.8681,
+                0.2634,
+                0.0378
+              ]
+            ],
+            "focus": [
+              0.0509,
+              0.8681,
+              0.2414,
+              0.0378
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 504,
+            "page": 0,
+            "focus": null
+          }
+        ]
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "i茅台抢到 1639",
+          "at": 0,
+          "delay": 234
+        },
+        {
+          "type": "h",
+          "text": "回收只给 1580",
+          "box": "sell",
+          "at": 0,
+          "delay": 342
+        },
+        {
+          "type": "h",
+          "text": "((倒手 −59))",
+          "box": "net",
+          "at": 0,
+          "delay": 365,
+          "sfx": "error",
+          "vol": 0.3
+        }
+      ]
+    },
+    {
+      "id": "cable",
+      "name": "消息也是一条路：1866-电报接通-",
+      "photo": "S13",
+      "move": "in",
+      "origin": "BR",
+      "arollSide": "right",
+      "doc": {
+        "pages": [
+          {
+            "src": "ep12/docs/D03.png",
+            "w": 2811,
+            "h": 1899
+          }
+        ],
+        "beats": [
+          {
+            "at": 0,
+            "delay": 459,
+            "page": 0
+          },
+          {
+            "at": 0,
+            "delay": 500,
+            "page": 0,
+            "hl": [
+              [
+                0.6734,
+                0.7846,
+                0.2081,
+                0.0316
+              ]
+            ],
+            "focus": [
+              0.7003,
+              0.7846,
+              0.2081,
+              0.0316
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 560,
+            "page": 0,
+            "hl": [
+              [
+                0.0573,
+                0.8225,
+                0.5546,
+                0.0316
+              ]
+            ],
+            "focus": [
+              0.3067,
+              0.8225,
+              0.295,
+              0.0316
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "1866 · 跨大西洋电报",
+          "at": 0,
+          "delay": 162
+        },
+        {
+          "type": "h",
+          "text": "以前靠轮船带消息：十来天",
+          "at": 0,
+          "delay": 378
+        },
+        {
+          "type": "t",
+          "text": "电报接通后，价差的平均值和波动都降了",
+          "at": 0,
+          "delay": 621
+        }
+      ]
+    },
+    {
+      "id": "forces",
+      "name": "不全是开路：官方价-1499-→-1",
+      "photo": "S14",
+      "move": "in",
+      "origin": "BR",
+      "boxes": {
+        "both": "ML",
+        "more": {
+          "bottom": 270,
+          "card": "tab",
+          "label": "另外几股力"
+        }
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "price"
+        },
+        {
+          "type": "t",
+          "text": "需求走弱 · 淡季 · 双 11 放货",
+          "box": "more",
+          "at": 0,
+          "delay": 256
+        },
+        {
+          "type": "h",
+          "text": "两头一起往中间走",
+          "color": "gold",
+          "box": "both",
+          "at": 0,
+          "delay": 455
+        }
+      ]
+    },
+    {
+      "id": "residue",
+      "name": "回到那碗烩面：剩下二三十到七十来块-",
+      "photo": "S01",
+      "move": "out",
+      "origin": "BR",
+      "ambience": "街道夜晚",
+      "card": "tab",
+      "cardLabel": "11-17 · 11-20",
+      "boxes": {
+        "e1": "BL",
+        "end": "BL"
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "批发比官方高 21",
+          "at": 0,
+          "delay": 108,
+          "until": 0,
+          "untilDelay": 504
+        },
+        {
+          "type": "h",
+          "text": "零售比官方高 71",
+          "at": 0,
+          "delay": 150,
+          "until": 0,
+          "untilDelay": 504
+        },
+        {
+          "type": "h",
+          "text": "= 倒手本身的成本",
+          "at": 0,
+          "delay": 207,
+          "until": 0,
+          "untilDelay": 504
+        },
+        {
+          "type": "t",
+          "text": "外地回收：邮费卖家自己出",
+          "box": "e1",
+          "at": 0,
+          "delay": 378,
+          "until": 0,
+          "untilDelay": 729
+        },
+        {
+          "type": "h",
+          "text": "**缩到倒手成本，不是缩到零**",
+          "box": "end",
+          "at": 0,
+          "delay": 729
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "name": "限量-抢购-只有某个渠道-只有某些人",
+      "photo": "S15",
+      "move": "in",
+      "origin": "MR",
+      "ambience": "商场",
+      "card": "tab",
+      "cardLabel": "听到这几个词",
+      "boxes": {
+        "end": "TL"
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "限量",
+          "at": 0,
+          "delay": 99,
+          "until": 0,
+          "untilDelay": 360
+        },
+        {
+          "type": "h",
+          "text": "抢购",
+          "at": 0,
+          "delay": 135,
+          "until": 0,
+          "untilDelay": 360
+        },
+        {
+          "type": "h",
+          "text": "只有某个渠道能买",
+          "at": 0,
+          "delay": 153,
+          "until": 0,
+          "untilDelay": 360
+        },
+        {
+          "type": "h",
+          "text": "只有某些人拿得到券",
+          "at": 0,
+          "delay": 225,
+          "until": 0,
+          "untilDelay": 360
+        },
+        {
+          "type": "h",
+          "text": "**差价，已经有主人了**",
+          "box": "end",
+          "at": 0,
+          "delay": 360,
+          "sfx": "cash",
+          "vol": 0.3
+        }
+      ]
+    },
+    {
+      "id": "moveon",
+      "name": "朋友去倒电脑：说明那边的路还没通",
+      "photo": "S07",
+      "move": "in",
+      "origin": "BR",
+      "items": []
+    },
+    {
+      "id": "rule",
+      "name": "先问倒手的路是谁堵着的；差价归堵路的",
+      "photo": "S16",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "ambience": "街道夜晚",
+      "items": [
+        {
+          "type": "h",
+          "text": "先别急着骂黄牛",
+          "at": 0,
+          "delay": 126,
+          "until": 0,
+          "untilDelay": 342
+        },
+        {
+          "type": "h",
+          "text": "差价归堵路的人",
+          "size": 140,
+          "stagger": 3,
+          "em": [
+            3,
+            7
+          ],
+          "at": 0,
+          "delay": 342,
+          "sfx": "impact",
+          "vol": 0.3
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "name": "留给大家：酒和米面同在\"食品烟酒\"一",
+      "photo": "S17",
+      "move": "out",
+      "origin": "BR",
+      "boxes": {
+        "stat": {
+          "card": "tab",
+          "label": "统计局 · 恩格尔系数"
+        }
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "食品烟酒：\n酒和米面同一栏",
+          "box": "stat",
+          "at": 0,
+          "delay": 207,
+          "until": 0,
+          "untilDelay": 414
+        },
+        {
+          "type": "h",
+          "text": "下期 · 第 13 个 · 恩格尔定律",
+          "at": 0,
+          "delay": 576
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layout": "topleft",
+    "tint": "#0E2A20",
+    "tintOpacity": 0.25,
+    "enter": "slideL",
+    "letterbox": false,
+    "grain": true,
+    "theme": {
+      "gold": "#A8D5BA",
+      "coral": "#E8705A",
+      "teal": "#6FB3D9",
+      "bg": "#06100D",
+      "dim": "#B8C6BE"
+    }
+  },
+  "folder": "12-100-一价定律-黄牛为什么不炒茅台了"
+}

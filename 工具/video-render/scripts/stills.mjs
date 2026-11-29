@@ -1,6 +1,6 @@
 // 一次打包、连渲多张单帧（比逐帧跑 npx remotion still 快十倍）。拼图每个场景只抽开头几帧，晚出的字要靠这个看。
 // 用法：node scripts/stills.mjs <合成 id> <输出目录> <名字=帧号 …>
-//   node scripts/stills.mjs Ep11FullCheck out/ep11-keys define=303 card=462 series=1156
+//   node scripts/stills.mjs Ai07FullCheck out/ai07-keys open=313 keyrisk=5457 board2=8598
 // 每帧一张 <输出目录>/<名字>-<帧号>.jpg
 import {bundle} from '@remotion/bundler';
 import {renderStill, selectComposition} from '@remotion/renderer';
