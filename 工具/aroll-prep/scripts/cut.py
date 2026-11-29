@@ -177,6 +177,11 @@ def remap(t: float, keeps: list[dict]) -> float | None:
 UNSURE_RE = re.compile(r"^(- U\d+ )([\d:.]+)（(.*?)(?:，粗剪 [^）]*)?）：")
 
 
+def rough_pos(cut: dict, keeps: list[dict]) -> float:
+    """剪点在粗剪上的位置：剪点前面那段保留的结尾（从片头剪起的是 0）"""
+    return next((k["dst_end"] for k in keeps if abs(k["src_end"] - cut["start"]) < 1e-3), 0.0)
+
+
 def mark_unsure(md: str, cuts: list[dict], keeps: list[dict]) -> tuple[str, int]:
     """剪切清单「## 拿不准」一节每条注上它在粗剪上的位置（清单里的时间是同步素材的，问用户要说粗剪上的）→ (新清单, 注了几条)。
     这条的行剪掉了（或时间落在剪掉的段里）写「粗剪 mm:ss.s 处剪掉了」，没剪写「粗剪 mm:ss.s」；重剪再跑会换成新位置。"""
@@ -191,8 +196,7 @@ def mark_unsure(md: str, cuts: list[dict], keeps: list[dict]) -> tuple[str, int]
         row = re.match(r"第 (\d+) 行", m.group(3))
         cut = next((c for c in cuts if (row and int(row.group(1)) in c["n"]) or c["start"] - 1e-3 <= t < c["end"] - 1e-3), None)
         if cut:
-            pos = next((k["dst_end"] for k in keeps if abs(k["src_end"] - cut["start"]) < 1e-3), 0.0)
-            where = f"粗剪 {fmt_time(pos, 1)} 处剪掉了"
+            where = f"粗剪 {fmt_time(rough_pos(cut, keeps), 1)} 处剪掉了"
         else:
             pos = remap(t, keeps)
             where = f"粗剪 {fmt_time(pos, 1)}" if pos is not None else "粗剪里没有"
@@ -303,7 +307,7 @@ def main() -> None:
         fa, fb = round(c["start"] * args.fps), round(c["end"] * args.fps)
         print(f"  删 #{','.join(map(str, c['n']))}: {fmt_time(c['orig'][0])}–{fmt_time(c['orig'][1])} "
               f"→ 实际 {fmt_time(c['start'])}–{fmt_time(c['end'])}"
-              f"（第 {fa}–{'结尾' if c['end'] >= duration else fb} 帧，{c['end'] - c['start']:.3f}s）")
+              f"（第 {fa}–{'结尾' if c['end'] >= duration else fb} 帧，{c['end'] - c['start']:.3f}s；粗剪 {fmt_time(rough_pos(c, keeps), 1)} 处）")
     print(f"[cut] 删 {len(cuts)} 段共 {removed:.2f}s，保留 {len(keeps)} 段，成片 {fmt_time(new_dur)}"
           f"（{frames} 帧 @ {args.fps}fps，分析 {time.time() - t0:.1f}s）")
 

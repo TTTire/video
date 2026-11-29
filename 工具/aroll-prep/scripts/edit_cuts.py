@@ -2,10 +2,12 @@
 用法（在 工具/aroll-prep 下，不用 venv）：
   python scripts/edit_cuts.py <剪辑映射.json> 看 01:46.5-01:49.5                          先看那一段（只读）
   python scripts/edit_cuts.py <剪辑映射.json> 删 01:48.12-01:48.52 [删 …] [留 03:26.0 …] [--list 剪切清单.md]
-    看 a-b   列出粗剪上 a 到 b 的字（逐字时间）、静音段（低于 −45 dB、0.1 秒以上）和已有的剪点。用户说的时间只是大概，
-             删之前先看：逐字时间在停顿边上会差零点几秒，删哪一段以静音为准
+    看 a-b   列出粗剪上 a 到 b 的字（逐字时间）、停顿（低于 −45 dB 的静音，连同中间夹着的没字的短响：咂嘴、吸气）和已有的剪点；
+             长停顿再给出压到正常气口的删法（句末留 0.35、句内留 0.25 秒，短响一起删，和提剪点的规则一样）。
+             用户说的时间只是大概，删之前先看：逐字时间在停顿边上会差零点几秒，删哪一段以静音为准
     删 a-b   粗剪上 a 到 b 这段删掉：换算成同步素材的时间，在清单末尾加一行（类型「审看」，处理 = 删）。
-             审看行重剪时不吸附，删的就是写的这段（取到整帧）；离已有剪点不到 0.25 秒会并成一个剪点
+             审看行重剪时不吸附，删的就是写的这段（取到整帧）；离已有剪点不到 0.25 秒会并成一个剪点。
+             会让粗剪字幕少掉字的（一个字的逐字时间一大半落在这段里、又伸出去），打 ⚠ 说怎么改那一行
     留 t     粗剪上 t 前后 0.6 秒内的那个剪点不剪了：把合成这个剪点的清单行都改成「留」
   时间都是粗剪（剪辑映射.json 的 output）上的：mm:ss.s、h:mm:ss.s 或秒。清单默认是剪辑映射里记的那份。
 改完重剪：在 工具/video-render 下 python scripts/recut.py <期号>（重剪粗剪，起点表、字的出现时间、字幕、时间轴跟着挪）。
@@ -21,10 +23,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import ffmpeg_bin, fmt_time, load_json, parse_time  # noqa: E402
+from propose_cuts import BURST_MAX, BURST_SIDE, CLAUSE_KEEP, PAUSE_KEEP, SENT_END  # noqa: E402
 
 NEAR = 0.6        # 「留 t」找剪点的范围（秒）
 EPS = 1e-6
-SIL_DB, SIL_MIN = -45, 0.1   # 「看」：低于 −45 dB、连续 0.1 秒以上算静音（剪点规则用的同一个阈值）
+SIL_DB, SIL_MIN = -45, 0.1   # 「看」：低于 −45 dB、连续 0.1 秒以上算一段停顿（剪点规则用的同一个阈值）
+SHORT_SIL = 0.05             # 「看」：找停顿里夹着的短响时，静音只要这么长（和 propose_cuts 量静音一样）
 GAP = 0.15                   # 「看」：字和字隔不到 0.15 秒连成一句显示
 
 
@@ -60,8 +64,9 @@ def row_cells(line: str) -> list[str] | None:
     return cells if len(cells) >= 7 and cells[0].isdigit() else None
 
 
-def edit(md: str, mapping: dict, dels: list[tuple[float, float]], keeps_at: list[float]) -> tuple[str, list[str]]:
-    """→ (改过的清单全文, 每处改动的说明)"""
+def edit(md: str, mapping: dict, dels: list[tuple[float, float]], keeps_at: list[float],
+         words: list[dict] | None = None) -> tuple[str, list[str]]:
+    """→ (改过的清单全文, 每处改动的说明)。words = 粗剪的逐字时间，用来提醒会被重定时去掉的字"""
     lines = md.splitlines()
     rows = {int(c[0]): i for i, line in enumerate(lines) if (c := row_cells(line))}
     if not rows:
@@ -83,7 +88,7 @@ def edit(md: str, mapping: dict, dels: list[tuple[float, float]], keeps_at: list
         notes.append(f"留 粗剪 {fmt_time(p, 2)} 的剪点：清单第 {'、'.join(map(str, hit))} 行改成「留」，"
                      f"同步素材 {fmt_time(c['start'])}–{fmt_time(c['end'])}（{c['end'] - c['start']:.2f} 秒）放回来")
     last, n_next = max(rows.values()), max(rows) + 1
-    add = []
+    add, fps = [], mapping.get("fps", 30)
     for a, b in dels:
         if b <= a:
             raise ValueError(f"删 {fmt_time(a, 2)}-{fmt_time(b, 2)}：结束要晚于开始")
@@ -91,6 +96,12 @@ def edit(md: str, mapping: dict, dels: list[tuple[float, float]], keeps_at: list
         add.append(f"| {n_next} | {fmt_time(sa)} | {fmt_time(sb)} | {sb - sa:.2f} | 审看 | 粗剪 {fmt_time(a, 2)}–{fmt_time(b, 2)} 删 | 删 |")
         notes.append(f"删 粗剪 {fmt_time(a, 2)}–{fmt_time(b, 2)}：清单加第 {n_next} 行，同步素材 {fmt_time(sa)}–{fmt_time(sb)}"
                      + (f"（跨过 {round(sb - sa - (b - a), 2)} 秒已经剪掉的）" if sb - sa - (b - a) > 0.05 else ""))
+        for w in dropped(words or [], a, b):
+            m = (w["start"] + w["end"]) / 2
+            fix = (f"把第 {n_next} 行的「结束」改成 {fmt_time(to_src(m - 1 / fps, mapping['keeps'], 'end'))}" if w["end"] > b
+                   else f"把第 {n_next} 行的「开始」改成 {fmt_time(to_src(m + 1 / fps, mapping['keeps'], 'start'))}")
+            notes.append(f"⚠ 「{w['word']}」（逐字时间 {fmt_time(w['start'], 2)}–{fmt_time(w['end'], 2)}）一大半在这段里，"
+                         f"重剪后粗剪字幕会少这个字：该删就不用管，声音其实留着的话{fix}")
         n_next += 1
     lines[last + 1:last + 1] = add
     text = "\n".join(lines) + "\n"
@@ -98,14 +109,56 @@ def edit(md: str, mapping: dict, dels: list[tuple[float, float]], keeps_at: list
     return text, notes
 
 
-def silences(media: Path, a: float, b: float) -> list[tuple[float, float]]:
-    """粗剪 a–b 秒里的静音段（ffmpeg silencedetect，只读）"""
+def dropped(words: list[dict], a: float, b: float) -> list[dict]:
+    """删 a-b 以后粗剪字幕里会没有、声音却还留着一截的字：中点在 a-b 里，又伸出去 ≥ 0.05 秒（cut.py 重定时按中点去字）"""
+    return [w for w in words if a < (w["start"] + w["end"]) / 2 < b and (w["start"] < a - 0.05 or w["end"] > b + 0.05)]
+
+
+def silences(media: Path, a: float, b: float, min_len: float = SIL_MIN) -> list[tuple[float, float]]:
+    """粗剪 a–b 秒里 ≥ min_len 的静音段（ffmpeg silencedetect，只读）"""
     r = subprocess.run([ffmpeg_bin(), "-nostdin", "-v", "info", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(media), "-vn",
-                        "-af", f"silencedetect=n={SIL_DB}dB:d={SIL_MIN}", "-f", "null", "-"],
+                        "-af", f"silencedetect=n={SIL_DB}dB:d={min_len}", "-f", "null", "-"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     starts = [float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", r.stderr)]
     ends = [float(x) for x in re.findall(r"silence_end: (-?[\d.]+)", r.stderr)]
     return [(a + max(0.0, s), a + (ends[i] if i < len(ends) else b - a)) for i, s in enumerate(starts)]
+
+
+def pause_groups(sil: list[tuple[float, float]], words: list[dict]) -> list[list[tuple[float, float]]]:
+    """静音段连成停顿：两段之间只夹一下 ≤ BURST_MAX、没有字的短响（咂嘴、吸气），而且有一边静音 ≥ BURST_SIDE，就算同一个停顿
+    （和 propose_cuts 量停顿一样）。只要里面有一段 ≥ SIL_MIN 的。"""
+    mids = [(w["start"] + w["end"]) / 2 for w in words]
+    groups: list[list[tuple[float, float]]] = []
+    for s, e in sil:
+        if groups:
+            ps, pe = groups[-1][-1]
+            if s - pe <= BURST_MAX and (pe - ps >= BURST_SIDE or e - s >= BURST_SIDE) and not any(pe <= m <= s for m in mids):
+                groups[-1].append((s, e))
+                continue
+        groups.append([(s, e)])
+    return [g for g in groups if any(e - s >= SIL_MIN for s, e in g)]
+
+
+def suggest(group: list[tuple[float, float]], words: list[dict], fps: int) -> tuple[float, float, float, bool] | None:
+    """把这个停顿压到正常气口的删法，和 propose_cuts 的规则一样：句末留 PAUSE_KEEP、句内留 CLAUSE_KEEP，两边各一半；
+    最后一下短响贴着开口的，短响整下删掉、气口留在前面。两头别过前后两个字的中点（不然重定时会去掉那个字），取到整帧。
+    → (起, 止, 留, 句末?)；本来就不长的返回 None"""
+    a, e = group[0][0], group[-1][1]
+    prev = [w for w in words if w["start"] < a - 0.02]
+    sent = bool(prev) and prev[-1]["word"].strip()[-1:] in SENT_END
+    keep = PAUSE_KEEP if sent else CLAUSE_KEEP
+    if e - a <= keep + 0.1:
+        return None
+    tail = e - group[-1][0]
+    x, y = (a + keep - tail, group[-1][0]) if len(group) > 1 and tail < keep / 2 else (a + keep / 2, e - keep / 2)
+    mid = lambda w: (w["start"] + w["end"]) / 2
+    if prev:
+        x = max(x, mid(prev[-1]) + 1 / fps)
+    nxt = next((w for w in words if w["end"] > e + 0.02), None)
+    if nxt:
+        y = min(y, mid(nxt) - 1 / fps)
+    f = lambda v: round(v * fps) / fps
+    return (f(x), f(y), keep, sent) if f(y) - f(x) >= 1 / fps else None
 
 
 def phrases(words: list[dict], a: float, b: float) -> list[tuple[float, float, str]]:
@@ -121,17 +174,34 @@ def phrases(words: list[dict], a: float, b: float) -> list[tuple[float, float, s
     return [tuple(p) for p in out]
 
 
+def rough_words(mapping: dict, at_map) -> list[dict]:
+    """粗剪的逐字时间（cut.py 按剪辑映射重定时的那份，粗剪旁边同名 .words.json）；没有就空"""
+    media = at_map(mapping["output"])
+    wj = media.with_name(media.stem + ".words.json")
+    return [w for s in load_json(wj)["segments"] for w in s["words"]] if wj.exists() else []
+
+
 def look(mapping: dict, at_map, a: float, b: float) -> list[str]:
     """「看 a-b」要打印的几行"""
     media = at_map(mapping["output"])
-    wj = media.with_name(media.stem + ".words.json")
-    words = [w for s in load_json(wj)["segments"] for w in s["words"]] if wj.exists() else []
+    words = rough_words(mapping, at_map)
     t = lambda x: fmt_time(x, 2)
     lines = [f"[看] 粗剪 {t(a)}–{t(b)}（{media.name}）"]
     ph = phrases(words, a, b)
     lines += [f"  {'字' if i == 0 else '  '}   {t(s)}–{t(e)}  {w}" for i, (s, e, w) in enumerate(ph)] or ["  字   （这段没有逐字转写）"]
-    sil = silences(media, a, b)
-    lines += [f"  {'静音' if i == 0 else '    '} {t(s)}–{t(e)}（{e - s:.2f} 秒）" for i, (s, e) in enumerate(sil)] or ["  静音 （没有 0.1 秒以上的静音）"]
+    groups = pause_groups(silences(media, a, b, SHORT_SIL), words)
+    if not groups:
+        lines.append("  静音 （没有 0.1 秒以上的停顿）")
+    for i, g in enumerate(groups):
+        s, e = g[0][0], g[-1][1]
+        bursts = "、".join(f"{t(p[1])}–{t(q[0])}" for p, q in zip(g, g[1:]))
+        desc = f"{t(s)}–{t(e)}（{e - s:.2f} 秒" + (f"，中间夹着没字的短响 {bursts}，像咂嘴、吸气；{t(e)} 开口）" if bursts else "）")
+        edge = s <= a + 0.02 or e >= b - 0.02
+        lines.append(f"  {'静音' if i == 0 else '    '} {desc}" + ("（贴着窗口边，放宽了再看）" if edge else ""))
+        sug = None if edge else suggest(g, words, mapping.get("fps", 30))
+        if sug:
+            x, y, keep, sent = sug
+            lines.append(f"       → 压到正常气口（{'句末' if sent else '句内'}留 {keep:.2f} 秒）：删 {fmt_time(x)}-{fmt_time(y)}")
     cuts = [(p, c) for p, c in cut_positions(mapping) if a <= p <= b]
     lines += [f"  {'剪点' if i == 0 else '    '} {t(p)}（清单第 {'、'.join(map(str, c['n']))} 行，那里剪掉了 {c['end'] - c['start']:.2f} 秒）" for i, (p, c) in enumerate(cuts)]
     return lines
@@ -171,7 +241,7 @@ def main() -> None:
             print("\n".join(look(mapping, at_map, x, y)))
         return
     try:
-        text, notes = edit(md_path.read_text(encoding="utf-8"), mapping, dels, keeps_at)
+        text, notes = edit(md_path.read_text(encoding="utf-8"), mapping, dels, keeps_at, rough_words(mapping, at_map))
     except ValueError as e:
         sys.exit(str(e))
     tmp = md_path.with_name(md_path.name + ".tmp")

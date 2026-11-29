@@ -639,19 +639,20 @@ def filler_items(units: list[dict], words: list[dict], sil: Silence | None) -> l
 
 
 # ---------------------------------------------------------------- 停顿
-def bridged_runs(sil: Silence, words: list[dict]) -> list[tuple[float, float, int]]:
-    """静音段；两段中间只夹一下 ≤ BURST_MAX 的短响（没有字落在里面）且至少一边 ≥ BURST_SIDE 时并成一段。返回 (起, 止, 并掉的短响数)。"""
+def bridged_runs(sil: Silence, words: list[dict]) -> list[tuple[float, float, int, float]]:
+    """静音段；两段中间只夹一下 ≤ BURST_MAX 的短响（没有字落在里面）且至少一边 ≥ BURST_SIDE 时并成一段。
+    返回 (起, 止, 并掉的短响数, 最后一段静音的起点)：最后一下短响到这里为止。"""
     mids = sorted(word_mid(w) for w in words)
-    out: list[tuple[float, float, int]] = []
+    out: list[tuple[float, float, int, float]] = []
     for a, b in sil.runs:
         if out:
-            pa, pb, n = out[-1]
+            pa, pb, n, _ = out[-1]
             island = a - pb
             has_word = bisect_left(mids, pb) < bisect_right(mids, a)
             if island <= BURST_MAX and (pb - pa >= BURST_SIDE or b - a >= BURST_SIDE) and not has_word:
-                out[-1] = (pa, b, n + 1)
+                out[-1] = (pa, b, n + 1, a)
                 continue
-        out.append((a, b, 0))
+        out.append((a, b, 0, a))
     return out
 
 
@@ -661,22 +662,27 @@ def pause_items(sil: Silence | None, words: list[dict], pause: float, clause_pau
     starts = [w["start"] for w in words]
     out = []
     if sil is not None:
-        runs = [(a, b, n) for a, b, n in bridged_runs(sil, words) if a > 0.05 and b < sil.duration - 0.05]
+        runs = [r for r in bridged_runs(sil, words) if r[0] > 0.05 and r[1] < sil.duration - 0.05]
         gaps = []
-        for a, b, n in runs:
+        for a, b, n, last in runs:
             pi, ni = prev_word_index(words, starts, a), next_word_index(words, starts, b)
             if pi is not None and ni is not None:
-                gaps.append((a, b, pi, n))
+                gaps.append((a, b, pi, n, last))
     else:
-        gaps = [(words[i - 1]["end"], words[i]["start"], i - 1, 0) for i in range(1, len(words))]
-    for a, b, pi, bursts in gaps:
+        gaps = [(words[i - 1]["end"], words[i]["start"], i - 1, 0, words[i - 1]["end"]) for i in range(1, len(words))]
+    for a, b, pi, bursts, last in gaps:
         sent = ends_sentence(words[pi]["word"])
         thr, keep = (pause, PAUSE_KEEP) if sent else (clause_pause, CLAUSE_KEEP)
         if b - a <= thr:
             continue
         ctx = "".join(words[k]["word"] for k in range(max(0, pi - 5), pi + 1)).strip()
         note = f"「…{ctx}」后空 {b - a:.1f}s，留 {keep:.2f}s" + (f"（中间夹 {bursts} 下短响，一起删）" if bursts else "")
-        out.append({"type": "停顿", "start": a + keep / 2, "end": b - keep / 2, "note": note})
+        tail = b - last                      # 最后一下短响之后、下一句开口之前的静音
+        if bursts and tail < keep / 2:       # 短响贴着下一句开口：两边各留一半会留下半下短响，改成整下删掉、气口留在前面
+            start, end = a + keep - tail, last
+        else:
+            start, end = a + keep / 2, b - keep / 2
+        out.append({"type": "停顿", "start": start, "end": end, "note": note})
     return out
 
 

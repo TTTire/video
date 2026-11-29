@@ -63,6 +63,21 @@ class ReviewRows(unittest.TestCase):
         self.assertIn("- U6 00:25.000（没有剪点，粗剪 00:23.0）：拖长", out)
         self.assertEqual(cut.mark_unsure(out, cuts, keeps), (out, 3))
 
+    def test_look_groups_smack_and_suggests_cut(self):
+        """AI07 1:47：「硬。」后静音 0.64 秒，接一下没字的咂嘴，再隔 0.06 秒开口「总」（Whisper 把「总」标在咂嘴上）。
+        要连成一个停顿；建议的删法整下删掉咂嘴、留约 0.35 秒，终点不过「总」的中点（不然重定时会去掉这个字）"""
+        words = [{"word": "硬。", "start": 107.30, "end": 107.58}, {"word": "总", "start": 108.26, "end": 108.77}]
+        (g,) = edit_cuts.pause_groups([(107.62, 108.26), (108.45, 108.51)], words)
+        self.assertEqual(len(g), 2)
+        x, y, keep, sent = edit_cuts.suggest(g, words, 30)
+        self.assertTrue(sent)
+        self.assertGreater(y, 108.45 - 1 / 30, "咂嘴整下删掉（取整帧最多差 1 帧）")
+        self.assertLess(y, (108.26 + 108.77) / 2, "不过「总」的中点")
+        self.assertAlmostEqual((x - 107.62) + (108.51 - y), keep, delta=1 / 30 + 0.01)
+        self.assertEqual(edit_cuts.dropped(words, x, y), [])
+        self.assertEqual([w["word"] for w in edit_cuts.dropped(words, 108.12, 108.52)], ["总"])   # 剪映里那 0.4 秒：会把「总」从字幕里去掉
+        self.assertIsNone(edit_cuts.suggest([(107.62, 107.95)], words, 30), "0.33 秒本来就不长")
+
 
 if __name__ == "__main__":
     unittest.main()

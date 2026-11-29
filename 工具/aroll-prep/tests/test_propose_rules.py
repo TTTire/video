@@ -130,6 +130,20 @@ class RulesTest(unittest.TestCase):
         self.near(pauses[0]["end"], e1 + 1.0 - pc.PAUSE_KEEP / 2)
         self.assertIn("短响", pauses[0]["note"])
 
+    def test_burst_right_before_next_sentence_is_cut_whole(self):
+        """AI07 1:47 那种：停顿 0.55s，紧接一下 0.2s 咂嘴，再隔 0.1s 就开口。两边各留一半会留下半下咂嘴；要整下删掉，总共还是留 0.35s"""
+        t = Talk(self.tmp, 12.0)
+        e1 = t.sentence(0.5, "这句说完了。")
+        t.sound(e1 + 0.55, e1 + 0.75, -25.0)
+        t.sentence(e1 + 0.85, "下一句开始。")
+        items, _, _, _ = propose(t)
+        pauses = of_type(items, "停顿")
+        self.assertEqual(len(pauses), 1, [it["note"] for it in pauses])
+        self.assertGreaterEqual(pauses[0]["end"], e1 + 0.75 - 0.02, "咂嘴要整下删掉")
+        self.assertLess(pauses[0]["end"], e1 + 0.85, "不碰下一句")
+        kept = (pauses[0]["start"] - e1) + (e1 + 0.85 - pauses[0]["end"])
+        self.near(kept, pc.PAUSE_KEEP, tol=0.05, msg="留下的停顿")
+
     def test_breath_inside_sentence_is_U4(self):
         t = Talk(self.tmp, 12.0)
         e1 = t.sentence(0.5, "数据中心一个季度")
