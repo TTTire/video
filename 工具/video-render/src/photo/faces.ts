@@ -1,7 +1,9 @@
 // 出镜层脸轨：scripts/aroll_face.py 按 src/*/aroll-face.json 生成，别手改
 import type {FaceKey} from './aroll';
 import ai07 from '../ai07/aroll-face.json';
+import ep12 from '../ep12/aroll-face.json';
 
 export const FACE_TRACKS: Record<string, FaceKey[]> = {
   Ai07: ai07.keys as FaceKey[],
+  Ep12: ep12.keys as FaceKey[],
 };

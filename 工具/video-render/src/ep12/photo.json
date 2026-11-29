@@ -4,19 +4,34 @@
   "series": "100 个经济学原理",
   "photos": "ep12/photos",
   "chapterPhoto": "S17",
+  "roughcut": "11月29日.mp4",
+  "aroll": {
+    "src": "ep12/aroll.mp4",
+    "idle": "bubble",
+    "cues": [
+      {"at": ["0.1", "0.2"], "mode": "full", "max": 4.0},
+      {"at": ["0.4", "0.5"], "mode": "full"},
+      {"at": ["1.3", "1.4"], "mode": "full", "max": 7.6},
+      {"at": ["1.5", "2.0"], "mode": "full"},
+      {"at": ["2.1", "2.2"], "mode": "full", "max": 4.5},
+      {"at": ["2.2", "2.3"], "mode": "full", "max": 6.8},
+      {"at": ["2.5", "2.6"], "mode": "full", "max": 3.0},
+      {"at": ["3.4", "3.5"], "mode": "full"}
+    ]
+  },
   "scenes": [
     {
       "id": "noodle",
       "name": "郑州黄牛：\"一瓶的利润也就能吃一碗烩",
       "photo": "S01",
-      "move": "in",
-      "origin": "BR",
+      "zoom": [1.14, 1.2],
+      "origin": "62% 100%",
       "ambience": "街道夜晚",
       "enterSfx": null,
       "hook": {
         "text": "一瓶的利润\n也就能吃一碗烩面吧",
         "at": 0,
-        "delay": 135,
+        "delay": 137,
         "size": 88
       },
       "boxes": {
@@ -32,7 +47,7 @@
           "text": "—— 郑州一位黄牛，11 月",
           "box": "by",
           "at": 0,
-          "delay": 297
+          "delay": 251
         }
       ]
     },
@@ -67,7 +82,7 @@
           },
           {
             "at": 0,
-            "delay": 250,
+            "delay": 226,
             "page": 0,
             "hl": [
               [
@@ -86,12 +101,12 @@
           },
           {
             "at": 0,
-            "delay": 378,
+            "delay": 326,
             "page": 1
           },
           {
             "at": 0,
-            "delay": 468,
+            "delay": 410,
             "page": 1,
             "hl": [
               [
@@ -125,13 +140,13 @@
           "type": "h",
           "text": "官方指导价 1499",
           "at": 0,
-          "delay": 171
+          "delay": 150
         },
         {
           "type": "h",
           "text": "原箱批发价 3000+",
           "at": 0,
-          "delay": 330
+          "delay": 303
         }
       ]
     },
@@ -152,20 +167,20 @@
           "text": "1660",
           "color": "white",
           "at": 0,
-          "delay": 200
+          "delay": 179
         },
         {
           "type": "h",
           "text": "官方价 1639",
           "at": 0,
-          "delay": 270
+          "delay": 235
         },
         {
           "type": "slam",
           "text": "只差 21 块",
           "box": "gap",
           "at": 0,
-          "delay": 315
+          "delay": 308
         }
       ]
     },
@@ -173,32 +188,32 @@
       "id": "guess",
       "name": "第一反应：黄牛没市场了-价自然就下来",
       "photo": "S04",
-      "move": "in",
-      "origin": "BR",
+      "zoom": [1.14, 1.18],
+      "origin": "62% 100%",
       "items": []
     },
     {
       "id": "flip",
       "name": "因果是反的：价差没了-黄牛才走",
       "photo": "S04",
-      "move": "out",
-      "origin": "BR",
+      "zoom": [1.19, 1.14],
+      "origin": "62% 100%",
       "items": [
         {
           "type": "h",
           "text": "黄牛走了，价才下来",
           "color": "dim",
           "at": 0,
-          "delay": 72,
+          "delay": 64,
           "until": 0,
-          "untilDelay": 158
+          "untilDelay": 140
         },
         {
           "type": "flap",
           "from": "黄牛走了，价才下来",
           "to": "价差没了，黄牛才走",
           "at": 0,
-          "delay": 158
+          "delay": 140
         }
       ]
     },
@@ -225,7 +240,7 @@
           "text": "LAW OF ONE PRICE",
           "box": "en",
           "at": 0,
-          "delay": 300
+          "delay": 240
         }
       ]
     },
@@ -240,7 +255,7 @@
           "type": "h",
           "text": "抢到原价酒，反手一卖",
           "at": 0,
-          "delay": 178,
+          "delay": 137,
           "until": 1,
           "untilDelay": 54
         },
@@ -249,7 +264,7 @@
           "text": "赚几百上千",
           "color": "teal",
           "at": 0,
-          "delay": 279,
+          "delay": 214,
           "until": 1,
           "untilDelay": 54
         }
@@ -268,19 +283,19 @@
           "type": "h",
           "text": "不怎么收茅台了",
           "at": 0,
-          "delay": 120
+          "delay": 255
         },
         {
           "type": "h",
           "text": "改倒电脑：",
           "at": 0,
-          "delay": 350
+          "delay": 304
         },
         {
           "type": "t",
           "text": "薅平台券，低价买进再卖",
           "at": 0,
-          "delay": 468
+          "delay": 361
         }
       ]
     },
@@ -295,14 +310,21 @@
           "type": "h",
           "text": "他不造差价，",
           "at": 0,
-          "delay": 60,
+          "delay": 10,
           "until": 1
         },
         {
           "type": "h",
           "text": "他找差价",
           "at": 0,
-          "delay": 240,
+          "delay": 73,
+          "until": 1
+        },
+        {
+          "type": "t",
+          "text": "茅台没差价了，他就换个地方",
+          "at": 0,
+          "delay": 253,
           "until": 1
         }
       ]
@@ -327,14 +349,14 @@
           "type": "h",
           "text": "同一张票，两个价",
           "at": 0,
-          "delay": 116
+          "delay": 145
         },
         {
           "type": "h",
           "text": "同一样东西，一个价",
           "box": "this",
           "at": 0,
-          "delay": 248
+          "delay": 271
         }
       ]
     },
@@ -354,19 +376,19 @@
           "type": "h",
           "text": "防得住转卖",
           "at": 0,
-          "delay": 180,
+          "delay": 230,
           "strikeAt": 0,
-          "strikeDelay": 351,
+          "strikeDelay": 312,
           "until": 0,
-          "untilDelay": 576
+          "untilDelay": 528
         },
         {
           "type": "h",
           "text": "防不住转卖",
           "at": 0,
-          "delay": 414,
+          "delay": 322,
           "until": 0,
-          "untilDelay": 576
+          "untilDelay": 528
         },
         {
           "type": "h",
@@ -376,7 +398,7 @@
           "size": 140,
           "box": "term",
           "at": 0,
-          "delay": 702,
+          "delay": 602,
           "sfx": "impact",
           "vol": 0.35
         }
@@ -393,26 +415,26 @@
           "type": "h",
           "text": "差价 = 倒手人的工钱",
           "at": 0,
-          "delay": 54,
+          "delay": 36,
           "until": 0,
-          "untilDelay": 468
+          "untilDelay": 360
         },
         {
           "type": "h",
           "text": "路越通，工钱越薄",
           "at": 0,
-          "delay": 171,
+          "delay": 129,
           "until": 0,
-          "untilDelay": 468
+          "untilDelay": 360
         },
         {
           "type": "h",
           "text": "薄到只剩倒手的成本",
           "color": "gold",
           "at": 0,
-          "delay": 234,
+          "delay": 232,
           "until": 0,
-          "untilDelay": 468
+          "untilDelay": 360
         }
       ]
     },
@@ -439,7 +461,7 @@
           },
           {
             "at": 0,
-            "delay": 630,
+            "delay": 495,
             "page": 0,
             "hl": [
               [
@@ -464,7 +486,7 @@
           },
           {
             "at": 0,
-            "delay": 715,
+            "delay": 560,
             "page": 0,
             "hl": [
               [
@@ -492,20 +514,20 @@
           "type": "h",
           "text": "管子堵在原价那头",
           "at": 0,
-          "delay": 99
+          "delay": 61
         },
         {
           "type": "h",
           "text": "要抢 · 要抽签",
           "color": "dim",
           "at": 0,
-          "delay": 189
+          "delay": 125
         },
         {
           "type": "h",
           "text": "差价归抢得到的人",
           "at": 0,
-          "delay": 423
+          "delay": 319
         }
       ]
     },
@@ -522,19 +544,19 @@
           "type": "h",
           "text": "16 款：全天补货，\n敞开卖",
           "at": 0,
-          "delay": 153
+          "delay": 115
         },
         {
           "type": "h",
           "text": "有的一次能买 60 瓶",
           "at": 0,
-          "delay": 333
+          "delay": 239
         },
         {
           "type": "h",
           "text": "飞天还限购，\n但随手就抢到",
           "at": 0,
-          "delay": 414
+          "delay": 312
         }
       ]
     },
@@ -571,7 +593,7 @@
           },
           {
             "at": 0,
-            "delay": 153,
+            "delay": 116,
             "page": 0,
             "hl": [
               [
@@ -590,7 +612,7 @@
           },
           {
             "at": 0,
-            "delay": 279,
+            "delay": 232,
             "page": 0,
             "hl": [
               [
@@ -609,7 +631,7 @@
           },
           {
             "at": 0,
-            "delay": 355,
+            "delay": 304,
             "page": 0,
             "hl": [
               [
@@ -628,7 +650,7 @@
           },
           {
             "at": 0,
-            "delay": 504,
+            "delay": 400,
             "page": 0,
             "focus": null
           }
@@ -643,21 +665,21 @@
           "type": "h",
           "text": "i茅台抢到 1639",
           "at": 0,
-          "delay": 234
+          "delay": 171
         },
         {
           "type": "h",
           "text": "回收只给 1580",
           "box": "sell",
           "at": 0,
-          "delay": 342
+          "delay": 260
         },
         {
           "type": "h",
           "text": "((倒手 −59))",
           "box": "net",
           "at": 0,
-          "delay": 365,
+          "delay": 314,
           "sfx": "error",
           "vol": 0.3
         }
@@ -670,6 +692,9 @@
       "move": "in",
       "origin": "BR",
       "arollSide": "right",
+      "boxes": {
+        "aside": "BL"
+      },
       "doc": {
         "pages": [
           {
@@ -681,12 +706,12 @@
         "beats": [
           {
             "at": 0,
-            "delay": 459,
+            "delay": 408,
             "page": 0
           },
           {
             "at": 0,
-            "delay": 500,
+            "delay": 440,
             "page": 0,
             "hl": [
               [
@@ -705,7 +730,7 @@
           },
           {
             "at": 0,
-            "delay": 560,
+            "delay": 470,
             "page": 0,
             "hl": [
               [
@@ -721,6 +746,12 @@
               0.295,
               0.0316
             ]
+          },
+          {
+            "at": 0,
+            "delay": 565,
+            "page": 0,
+            "focus": null
           }
         ]
       },
@@ -733,19 +764,28 @@
           "type": "h",
           "text": "1866 · 跨大西洋电报",
           "at": 0,
-          "delay": 162
+          "delay": 122
         },
         {
           "type": "h",
           "text": "以前靠轮船带消息：十来天",
           "at": 0,
-          "delay": 378
+          "delay": 309
         },
         {
           "type": "t",
           "text": "电报接通后，价差的平均值和波动都降了",
           "at": 0,
-          "delay": 621
+          "delay": 462,
+          "until": 0,
+          "untilDelay": 656
+        },
+        {
+          "type": "t",
+          "text": "这块我理解得不深 · 讲错欢迎指出",
+          "box": "aside",
+          "at": 0,
+          "delay": 656
         }
       ]
     },
@@ -773,7 +813,7 @@
           "text": "需求走弱 · 淡季 · 双 11 放货",
           "box": "more",
           "at": 0,
-          "delay": 256
+          "delay": 229
         },
         {
           "type": "h",
@@ -789,8 +829,8 @@
       "id": "residue",
       "name": "回到那碗烩面：剩下二三十到七十来块-",
       "photo": "S01",
-      "move": "out",
-      "origin": "BR",
+      "zoom": [1.26, 1.14],
+      "origin": "62% 100%",
       "ambience": "街道夜晚",
       "card": "tab",
       "cardLabel": "11-17 · 11-20",
@@ -803,41 +843,41 @@
           "type": "h",
           "text": "批发比官方高 21",
           "at": 0,
-          "delay": 108,
+          "delay": 75,
           "until": 0,
-          "untilDelay": 504
+          "untilDelay": 465
         },
         {
           "type": "h",
           "text": "零售比官方高 71",
           "at": 0,
-          "delay": 150,
+          "delay": 106,
           "until": 0,
-          "untilDelay": 504
+          "untilDelay": 465
         },
         {
           "type": "h",
           "text": "= 倒手本身的成本",
           "at": 0,
-          "delay": 207,
+          "delay": 155,
           "until": 0,
-          "untilDelay": 504
+          "untilDelay": 465
         },
         {
           "type": "t",
           "text": "外地回收：邮费卖家自己出",
           "box": "e1",
           "at": 0,
-          "delay": 378,
+          "delay": 270,
           "until": 0,
-          "untilDelay": 729
+          "untilDelay": 530
         },
         {
           "type": "h",
           "text": "**缩到倒手成本，不是缩到零**",
           "box": "end",
           "at": 0,
-          "delay": 729
+          "delay": 530
         }
       ]
     },
@@ -858,40 +898,40 @@
           "type": "h",
           "text": "限量",
           "at": 0,
-          "delay": 99,
+          "delay": 117,
           "until": 0,
-          "untilDelay": 360
+          "untilDelay": 319
         },
         {
           "type": "h",
           "text": "抢购",
           "at": 0,
-          "delay": 135,
+          "delay": 145,
           "until": 0,
-          "untilDelay": 360
+          "untilDelay": 319
         },
         {
           "type": "h",
           "text": "只有某个渠道能买",
           "at": 0,
-          "delay": 153,
+          "delay": 185,
           "until": 0,
-          "untilDelay": 360
+          "untilDelay": 319
         },
         {
           "type": "h",
           "text": "只有某些人拿得到券",
           "at": 0,
-          "delay": 225,
+          "delay": 233,
           "until": 0,
-          "untilDelay": 360
+          "untilDelay": 319
         },
         {
           "type": "h",
           "text": "**差价，已经有主人了**",
           "box": "end",
           "at": 0,
-          "delay": 360,
+          "delay": 319,
           "sfx": "cash",
           "vol": 0.3
         }
@@ -917,11 +957,11 @@
       "items": [
         {
           "type": "h",
-          "text": "先别急着骂黄牛",
+          "text": "先别急着攻击黄牛",
           "at": 0,
-          "delay": 126,
+          "delay": 143,
           "until": 0,
-          "untilDelay": 342
+          "untilDelay": 345
         },
         {
           "type": "h",
@@ -933,7 +973,7 @@
             7
           ],
           "at": 0,
-          "delay": 342,
+          "delay": 365,
           "sfx": "impact",
           "vol": 0.3
         }
@@ -957,15 +997,15 @@
           "text": "食品烟酒：\n酒和米面同一栏",
           "box": "stat",
           "at": 0,
-          "delay": 207,
+          "delay": 161,
           "until": 0,
-          "untilDelay": 414
+          "untilDelay": 360
         },
         {
           "type": "h",
           "text": "下期 · 第 13 个 · 恩格尔定律",
           "at": 0,
-          "delay": 576
+          "delay": 480
         }
       ]
     }

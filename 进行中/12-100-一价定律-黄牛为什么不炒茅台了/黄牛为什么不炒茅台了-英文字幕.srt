@@ -1,0 +1,607 @@
+1
+00:00:00,180 --> 00:00:00,820
+Hi everyone
+
+2
+00:00:01,080 --> 00:00:03,980
+This month, a scalper in Zhengzhou told the plain truth
+
+3
+00:00:04,240 --> 00:00:07,960
+He said the profit on one bottle barely buys a bowl of noodles
+
+4
+00:00:08,450 --> 00:00:10,510
+and in a few days it won't even cover that
+
+5
+00:00:10,740 --> 00:00:12,870
+He was talking about Feitian Moutai
+
+6
+00:00:13,140 --> 00:00:15,890
+Five years ago, nobody would have believed that
+
+7
+00:00:16,350 --> 00:00:20,210
+In early 2021, Feitian's official guide price was 1499
+
+8
+00:00:20,460 --> 00:00:23,630
+and the wholesale price for full cases broke 3000 for the first time
+
+9
+00:00:23,890 --> 00:00:26,110
+That Spring Festival, reporters went out to the market
+
+10
+00:00:26,570 --> 00:00:29,740
+Getting a bottle at 1499 was almost impossible
+
+11
+00:00:30,000 --> 00:00:30,800
+So what about now
+
+12
+00:00:31,130 --> 00:00:33,650
+You can grab one on iMoutai with a single tap
+
+13
+00:00:33,880 --> 00:00:37,250
+On November 17, the wholesale price for single bottles was 1660 yuan
+
+14
+00:00:37,770 --> 00:00:41,170
+The official price is 1639, a gap of only 21 yuan
+
+15
+00:00:41,430 --> 00:00:43,910
+My first reaction was that scalpers had lost their market
+
+16
+00:00:44,320 --> 00:00:45,740
+there's no money in it anymore
+
+17
+00:00:46,210 --> 00:00:48,570
+Nobody will pay a markup for Moutai anymore
+
+18
+00:00:48,990 --> 00:00:50,980
+so naturally the price came down
+
+19
+00:00:51,130 --> 00:00:52,920
+But cause and effect are actually the other way around
+
+20
+00:00:53,170 --> 00:00:55,290
+It's not that the scalpers left and then the price fell
+
+21
+00:00:55,710 --> 00:00:57,720
+It's that the price gap disappeared, so the scalpers left
+
+22
+00:00:57,950 --> 00:01:00,460
+This is Pixel Breath's 100 Principles of Economics
+
+23
+00:01:00,760 --> 00:01:02,610
+Number 12, the law of one price
+
+24
+00:01:02,920 --> 00:01:04,540
+Last time, we looked at
+
+25
+00:01:04,560 --> 00:01:06,820
+how the same ticket can sell at two prices
+
+26
+00:01:07,320 --> 00:01:09,060
+This time, we'll talk about
+
+27
+00:01:09,430 --> 00:01:11,300
+why two prices can't hold
+
+28
+00:01:12,490 --> 00:01:15,660
+It's easy to see why people say scalpers drove up the price
+
+29
+00:01:15,930 --> 00:01:19,350
+For years, what we saw was scalpers grabbing bottles at the official price
+
+30
+00:01:19,720 --> 00:01:22,420
+and flipping them for hundreds or even thousands of yuan
+
+31
+00:01:22,920 --> 00:01:25,170
+The price gap seemed to be in their hands
+
+32
+00:01:25,700 --> 00:01:26,520
+So here's the question
+
+33
+00:01:26,870 --> 00:01:29,180
+If they really created the price gap
+
+34
+00:01:29,600 --> 00:01:32,840
+why don't the scalpers keep hyping Moutai
+
+35
+00:01:33,290 --> 00:01:36,050
+I actually have some friends in this business
+
+36
+00:01:36,280 --> 00:01:37,870
+I've bought things from him
+
+37
+00:01:38,140 --> 00:01:40,210
+and sometimes even helped them snap things up
+
+38
+00:01:40,350 --> 00:01:43,080
+Lately I've noticed they hardly buy Moutai anymore
+
+39
+00:01:43,340 --> 00:01:44,990
+They've switched to flipping tech products
+
+40
+00:01:45,220 --> 00:01:47,880
+using platform coupons to buy computers cheap
+
+41
+00:01:48,110 --> 00:01:50,020
+and some appliances, then selling them on
+
+42
+00:01:50,320 --> 00:01:52,240
+They're not creating price gaps
+
+43
+00:01:52,650 --> 00:01:54,600
+they're looking for markets that have them
+
+44
+00:01:54,900 --> 00:01:57,060
+Wherever the same thing sells at two prices
+
+45
+00:01:57,320 --> 00:01:58,440
+that's where he goes
+
+46
+00:01:58,680 --> 00:02:01,290
+When Moutai has no gap left, he moves elsewhere
+
+47
+00:02:01,630 --> 00:02:02,650
+It's that simple
+
+48
+00:02:02,900 --> 00:02:06,690
+So this time, the question isn't just where the scalpers went
+
+49
+00:02:07,220 --> 00:02:09,670
+but where the price gap came from
+
+50
+00:02:09,970 --> 00:02:11,470
+and how it disappeared
+
+51
+00:02:12,670 --> 00:02:14,400
+Honestly, when I was reading up on this
+
+52
+00:02:14,700 --> 00:02:16,370
+I was a bit puzzled too
+
+53
+00:02:16,630 --> 00:02:18,600
+Last time, we covered price discrimination
+
+54
+00:02:18,960 --> 00:02:21,370
+the same ticket can sell at two prices
+
+55
+00:02:21,620 --> 00:02:23,750
+And this time, we're saying the same thing
+
+56
+00:02:24,060 --> 00:02:25,380
+can only sell at one price
+
+57
+00:02:25,620 --> 00:02:27,380
+Don't these two contradict each other
+
+58
+00:02:27,750 --> 00:02:29,330
+I had AI do some research first
+
+59
+00:02:29,640 --> 00:02:32,320
+and the answer was hidden in last episode's three conditions
+
+60
+00:02:32,560 --> 00:02:34,240
+For a seller to charge two prices
+
+61
+00:02:34,470 --> 00:02:36,350
+it first has to be able to stop resale
+
+62
+00:02:36,640 --> 00:02:39,500
+This episode is about the side where resale can't be stopped
+
+63
+00:02:39,750 --> 00:02:42,720
+As long as someone can buy low and sell high
+
+64
+00:02:43,080 --> 00:02:45,460
+the two prices get pulled back together bit by bit
+
+65
+00:02:45,960 --> 00:02:48,640
+Economists call this the law of one price
+
+66
+00:02:49,190 --> 00:02:50,420
+In plain terms
+
+67
+00:02:50,690 --> 00:02:53,550
+the price gap is the wage paid to whoever resells
+
+68
+00:02:53,860 --> 00:02:56,980
+The clearer the road, the thinner the wage
+
+69
+00:02:57,310 --> 00:02:59,940
+until it's down to just the cost of reselling
+
+70
+00:03:00,410 --> 00:03:03,320
+Take two cups joined by a tube at the bottom
+
+71
+00:03:03,580 --> 00:03:04,940
+the water ends up at the same level
+
+72
+00:03:05,160 --> 00:03:07,440
+Only when the tube is blocked can one be higher than the other
+
+73
+00:03:07,680 --> 00:03:09,680
+So where was Moutai's tube blocked
+
+74
+00:03:09,900 --> 00:03:11,580
+Right at the official-price end
+
+75
+00:03:11,830 --> 00:03:13,790
+At the official price, you had to scramble or win a lottery
+
+76
+00:03:14,170 --> 00:03:15,250
+very few people got one
+
+77
+00:03:15,680 --> 00:03:17,870
+so the outside price ended up above the official price
+
+78
+00:03:18,200 --> 00:03:20,580
+and the gap went to whoever managed to get one
+
+79
+00:03:20,910 --> 00:03:24,130
+On November 10, Moutai's acting general manager Wang Li said
+
+80
+00:03:24,380 --> 00:03:26,000
+treating this kind of "can't buy one" as scarcity
+
+81
+00:03:26,240 --> 00:03:28,130
+misunderstands what makes Moutai scarce
+
+82
+00:03:28,390 --> 00:03:30,450
+So what happens once the tube is open
+
+83
+00:03:30,690 --> 00:03:31,830
+Starting November 11
+
+84
+00:03:32,150 --> 00:03:34,690
+iMoutai switched 16 products to all-day restocking
+
+85
+00:03:34,970 --> 00:03:36,390
+sold freely at the guide price
+
+86
+00:03:36,730 --> 00:03:38,460
+some let you buy 60 bottles at once
+
+87
+00:03:38,700 --> 00:03:40,050
+Feitian is still rationed
+
+88
+00:03:40,370 --> 00:03:42,590
+but now you can get one with a single tap
+
+89
+00:03:42,950 --> 00:03:45,560
+With that, the reselling math stops adding up
+
+90
+00:03:45,940 --> 00:03:46,830
+One buyback dealer said
+
+91
+00:03:47,190 --> 00:03:50,230
+if you grab a 1639 Feitian on iMoutai
+
+92
+00:03:50,610 --> 00:03:52,580
+you can only sell it to me for 1580
+
+93
+00:03:53,020 --> 00:03:53,860
+you'd lose 59
+
+94
+00:03:54,140 --> 00:03:55,800
+Another liquor dealer put it more bluntly
+
+95
+00:03:56,190 --> 00:03:57,880
+when everyone can get one
+
+96
+00:03:58,110 --> 00:04:00,270
+who's going to pay extra for them
+
+97
+00:04:00,530 --> 00:04:02,830
+This tube doesn't have to be a road for goods
+
+98
+00:04:03,290 --> 00:04:04,590
+a road for information counts too
+
+99
+00:04:04,940 --> 00:04:08,000
+Before the transatlantic telegraph opened in 1866
+
+100
+00:04:08,300 --> 00:04:10,270
+cotton prices between New York and Liverpool
+
+101
+00:04:10,480 --> 00:04:11,850
+had to travel by steamship
+
+102
+00:04:12,100 --> 00:04:13,780
+and each trip took over ten days
+
+103
+00:04:14,020 --> 00:04:14,840
+Once the cable was connected
+
+104
+00:04:15,100 --> 00:04:17,780
+both the average and the volatility of the price gap fell
+
+105
+00:04:18,210 --> 00:04:19,380
+That's from a study by an economist
+
+106
+00:04:19,540 --> 00:04:22,400
+published in the American Economic Review in 2018
+
+107
+00:04:22,670 --> 00:04:24,330
+I don't understand this part very deeply
+
+108
+00:04:24,660 --> 00:04:25,830
+If I got anything wrong
+
+109
+00:04:25,950 --> 00:04:28,040
+please point it out in the comments
+
+110
+00:04:29,250 --> 00:04:31,950
+Of course, the Moutai gap shrinking this much
+
+111
+00:04:32,340 --> 00:04:34,370
+isn't all because iMoutai opened a road
+
+112
+00:04:34,610 --> 00:04:37,850
+The official price itself went from 1499 to 1639
+
+113
+00:04:37,870 --> 00:04:41,490
+and baijiu demand has been weakening for two years
+
+114
+00:04:42,010 --> 00:04:43,010
+it's also the off-season
+
+115
+00:04:43,330 --> 00:04:45,020
+and Singles' Day released a big batch of stock
+
+116
+00:04:45,390 --> 00:04:46,970
+Several forces are pushing together
+
+117
+00:04:47,330 --> 00:04:48,650
+Back to that bowl of noodles
+
+118
+00:04:48,960 --> 00:04:52,050
+the gap is now down to 20 or 30 to 70 yuan
+
+119
+00:04:52,390 --> 00:04:54,460
+which is really just the cost of reselling
+
+120
+00:04:54,950 --> 00:04:56,280
+If the buyback dealer is in another city
+
+121
+00:04:56,540 --> 00:04:59,230
+the seller has to pay postage to ship the bottle
+
+122
+00:04:59,590 --> 00:05:02,370
+Do the math, and flipping a bottle of Feitian now loses money
+
+123
+00:05:02,730 --> 00:05:04,150
+That's what the law of one price says
+
+124
+00:05:04,500 --> 00:05:07,500
+the gap shrinks to about the cost of reselling
+
+125
+00:05:07,850 --> 00:05:08,760
+not to zero
+
+126
+00:05:08,980 --> 00:05:10,920
+So in everyday life
+
+127
+00:05:10,940 --> 00:05:12,350
+how do we use this law
+
+128
+00:05:12,820 --> 00:05:14,580
+Words like limited edition, flash sale
+
+129
+00:05:15,030 --> 00:05:16,320
+only available through one channel
+
+130
+00:05:16,640 --> 00:05:18,250
+only some people get the coupon
+
+131
+00:05:18,680 --> 00:05:19,630
+When you hear these words
+
+132
+00:05:19,770 --> 00:05:21,510
+the price gap already has an owner
+
+133
+00:05:21,750 --> 00:05:23,370
+My friend moved on to flipping computers
+
+134
+00:05:23,700 --> 00:05:26,000
+which means that road isn't open yet
+
+135
+00:05:26,280 --> 00:05:27,020
+there's still a gap
+
+136
+00:05:27,250 --> 00:05:29,270
+The day everyone can get that coupon
+
+137
+00:05:29,480 --> 00:05:31,330
+he'll probably have to move on again
+
+138
+00:05:31,590 --> 00:05:33,470
+So next time we see
+
+139
+00:05:33,710 --> 00:05:35,910
+the same thing at two different prices
+
+140
+00:05:36,250 --> 00:05:37,780
+don't rush to blame the scalpers
+
+141
+00:05:38,100 --> 00:05:40,700
+First ask about the reselling road in between
+
+142
+00:05:40,870 --> 00:05:42,650
+what exactly is blocking it
+
+143
+00:05:43,010 --> 00:05:45,670
+The gap ends up with whoever blocks the road
+
+144
+00:05:46,000 --> 00:05:47,220
+Here's a question for you
+
+145
+00:05:47,530 --> 00:05:49,630
+Moutai is turning from an investment product
+
+146
+00:05:49,910 --> 00:05:51,360
+back into a bottle you drink
+
+147
+00:05:51,620 --> 00:05:53,310
+When the statistics bureau calculates the Engel coefficient
+
+148
+00:05:53,770 --> 00:05:57,420
+liquor sits with rice and flour under food, tobacco and liquor
+
+149
+00:05:57,890 --> 00:05:59,610
+So of what you spend in a year
+
+150
+00:05:59,790 --> 00:06:01,440
+how much actually ends up in your stomach
+
+151
+00:06:01,910 --> 00:06:03,420
+Next time, we'll look at
+
+152
+00:06:03,440 --> 00:06:05,500
+number 13, Engel's law
