@@ -4,7 +4,8 @@
     --dest   交付到别的文件夹（试跑用，不动选题文件夹里已有的成片）；默认是本期的选题文件夹
     --fresh  全片从头渲。不加时：out/<期号>-full.mp4 比所有渲染输入（photo.json、时间轴、代码、图、音效）都新、帧数也对就沿用，
              不然重渲；中途崩了重跑同一条命令，接着渲
-    --changes 不渲染：列出上次交付（选题文件夹里成片的修改时间）以后改过的渲染输入和这期间的提交，重新交付前看会顺带变什么
+    --changes 不渲染：列出上次交付（选题文件夹里成片的修改时间）以后会让成片变样的改动——进 git 的代码、本期配置按内容和那时的提交比，
+             入库的图、音效、出镜代理按修改时间——和这期间的提交。重新交付前看会顺带变什么
 要先有：
   粗剪：photo.json 的 "roughcut"（相对选题文件夹），没写就是 粗剪/<选题名>-粗剪.mp4。人声从它来，出镜代理也从它转
   选题文件夹里的 <选题名>-中文字幕.srt、<选题名>-英文字幕.srt：中文按讲稿卡数字表和专有名词校对过，英文逐条同时间轴
@@ -15,7 +16,7 @@
 """
 import argparse, json, os, re, shutil, subprocess, sys, time
 
-from common import FPS, ROOT, comp_of, newer_inputs, package_dir, package_file
+from common import FPS, ROOT, comp_of, newer_inputs, package_dir, package_file, render_inputs
 import check_ep
 import mix
 from burn_subs import parse_srt
@@ -109,14 +110,64 @@ def put(src, dst):
         os.remove(src)
 
 
-def dirty_render_code():
-    """渲染用的代码里没提交的改动（别的期正在改的、还没定的）：会一起渲进成片"""
+# 会改成片的代码和配置（进 git 的，按内容比）
+RENDER_CODE = ("src", "assets/fonts", "remotion.config.ts", "package.json", "package-lock.json",
+               "scripts/mix.py", "scripts/burn_subs.py", "scripts/render_seq.py")
+
+
+def git(*args):
     try:
-        out = subprocess.run(["git", "-c", "core.quotepath=false", "status", "--porcelain", "--", "src", "remotion.config.ts", "package.json", "package-lock.json"],
-                             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+        return subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=ROOT, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace").stdout
     except OSError:
-        return []
-    return [ln[3:] for ln in out.splitlines() if ln.strip()]
+        return ""
+
+
+def code_changes(ep, base="HEAD"):
+    """和 base 比内容改过的渲染代码、配置（只改了换行符的不算，没进 git 的新文件算）→ (引擎和共用的, 本期 src/<期号>/ 的, 碰不到本期画面的)。
+    碰不到的：别的期的 src/<期号>/、各期合成的注册 src/Root.tsx、验证台 src/stylelab/"""
+    changed = git("diff", "--name-only", "-z", "--relative", "--ignore-cr-at-eol", base, "--", *RENDER_CODE).split("\0")
+    new = git("ls-files", "-z", "--others", "--exclude-standard", "--", *RENDER_CODE).split("\0")
+    engine, own, other = [], [], []
+    for f in sorted({f.replace("\\", "/") for f in changed + new if f}):
+        parts = f.split("/")
+        if f == "src/Root.tsx" or (len(parts) > 2 and parts[0] == "src" and parts[1] not in (ep, "photo")):
+            other.append(f)
+        else:
+            (own if f.startswith(f"src/{ep}/") else engine).append(f)
+    return engine, own, other
+
+
+def show_changes(ep, film):
+    """--changes：上次交付以后会让成片变样的改动"""
+    since = os.path.getmtime(film)
+    when = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(since))
+    base = git("rev-list", "-1", f"--before={when}", "HEAD").strip()
+    if not base: sys.exit("git 里找不到上次交付之前的提交")
+    print(f"上次交付 {when}（{os.path.basename(film)} 的修改时间）。代码、本期配置按内容和那时最近的提交比："
+          + git("log", "-1", "--format=%h %ad %s", "--date=format:%m-%d %H:%M", base).strip())
+    engine, own, other = code_changes(ep, base)
+    pending = set(sum(code_changes(ep)[:2], []))
+    mark = lambda f: f + ("（没提交）" if f in pending else "")
+    print(f"引擎、共用代码、混音、字幕版改过的 {len(engine)} 个" + ("：" if engine else "：无"))
+    for f in engine: print("  " + mark(f))
+    print(f"本期配置改过的 {len(own)} 个" + ("：" if own else "：无"))
+    for f in own: print("  " + mark(f))
+    if f"src/{ep}/timeline.json" in own:
+        print(f"  时间轴改过：用户报的成片时间按那时的时间轴换算（git show {base[:7]}:./src/{ep}/timeline.json）")
+    pub = {}
+    for p in render_inputs(ep):
+        r = os.path.relpath(p, ROOT).replace("\\", "/")
+        if r.startswith("public/") and os.path.getmtime(p) > since:
+            pub.setdefault(os.path.dirname(r), []).append(os.path.basename(r))
+    print(f"入库的图、音效、出镜代理之后换过的 {sum(map(len, pub.values()))} 个" + ("：" if pub else "：无"))
+    for d, fs in sorted(pub.items()):
+        print(f"  {d}/ {len(fs)} 个：" + "、".join(fs[:6]) + (" 等" if len(fs) > 6 else ""))
+    skip = [f":(exclude){f}" for f in ("src/Root.tsx", "src/stylelab")]
+    skip += [f":(exclude)src/{d}" for d in os.listdir(f"{ROOT}/src") if os.path.isdir(f"{ROOT}/src/{d}") and d not in (ep, "photo", "stylelab")]
+    log_ = git("log", "--date=format:%m-%d %H:%M", "--format=  %h %ad %s", f"{base}..HEAD", "--", *RENDER_CODE, *skip).rstrip()
+    print("这期间的提交：\n" + (log_ or "  无"))
+    if other: print(f"别的期、各期注册、验证台的改动碰不到本期画面，没列（{len(other)} 个）")
 
 
 def main():
@@ -143,15 +194,7 @@ def main():
     if a.changes:   # 重新交付之前：上次交付以后改过的都会进新成片，用户没要改的地方也会变
         film = os.path.join(folder, f"{name}-成片.mp4")
         if not os.path.exists(film): sys.exit(f"{os.path.basename(film)} 还没交付过")
-        since = os.path.getmtime(film)
-        when = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(since))
-        newer = newer_inputs(ep, since)
-        print(f"上次交付 {when}（{os.path.basename(film)} 的修改时间）以后改过的渲染输入 {len(newer)} 个" + ("：" if newer else "：无"))
-        for p in newer: print("  " + os.path.relpath(p, ROOT))
-        commits = subprocess.run(["git", "-c", "core.quotepath=false", "log", f"--since={when}", "--date=format:%m-%d %H:%M",
-                                  "--format=  %h %ad %s", "--", "src", "scripts/mix.py", "scripts/burn_subs.py", "remotion.config.ts",
-                                  "package-lock.json"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
-        print("这期间动到引擎、本期配置、混音、字幕版的提交：\n" + (commits.rstrip() or "  无"))
+        show_changes(ep, film)
         return
     dest = os.path.abspath(a.dest or folder)
     os.makedirs(dest, exist_ok=True)
@@ -170,8 +213,9 @@ def main():
         if os.path.exists(proxy) and abs(frames(proxy) - frames(voice)) > 1:
             sys.exit(f"出镜代理 {frames(proxy)} 帧、粗剪 {frames(voice)} 帧：粗剪换过，先重转代理再交付")
     if not check_ep.gate(ep, "final"): sys.exit("检查有「拦」，改完再交付（python scripts/check_ep.py %s）" % ep)
-    dirty = dirty_render_code()
-    if dirty: log("提醒 渲染代码有没提交的改动，会一起渲进成片：" + "、".join(dirty[:5]) + (" 等" if len(dirty) > 5 else "") + "（不是本期要的，先问清楚）")
+    engine, _, _ = code_changes(ep)
+    if engine: log("提醒 引擎、共用代码有没提交的改动，会一起渲进成片：" + "、".join(engine[:6]) + (" 等" if len(engine) > 6 else "")
+                   + "（不是这次改的：停下来问清楚再渲）")
 
     # ---- 1. 全片（只有音效）----
     comp = comp_of(ep) + ("Full" if spec.get("aroll") else "Photo")

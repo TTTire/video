@@ -507,7 +507,8 @@ def main() -> None:
         problem = pairing_problem(cands) if how == "自动" else None
         best = cands[0]
         scan = None if problem else scan_windows(cam_x, rec_x[best["rec"]], SR, best["offset0"], best["ppm"])
-        plan.append({"video": v, "duration": cam_dur, "lip_start": min(first_speech(cam_raw, SR), max(0.0, cam_dur - 10)),
+        lip = scan["step_at"][1] if scan and scan["flagged"] else first_speech(cam_raw, SR)   # 带着丢样放过的：取跳变之后那 10 秒
+        plan.append({"video": v, "duration": cam_dur, "lip_start": min(lip, max(0.0, cam_dur - 10)),
                      "how": how, "cands": cands, "problem": problem, "scan": scan})
     print(f"[sync] 配对（{mode}{'，部分 --pair' if manual else ''}；用时 {time.time() - t0:.1f}s）：")
     for p in plan:

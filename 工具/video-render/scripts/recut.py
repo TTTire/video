@@ -257,7 +257,7 @@ def main():
         print(f"  新留回来 粗剪 {fmt(x)}–{fmt(y)}：「{words_in(rough_words, x, y)[:40]}」——这段没有字幕、不在任何要点的起点上，要手补")
     if tpl: print("  模版片子要按新时长重出：" + "、".join(tpl))
     import check_ep
-    check_ep.gate(ep)
+    if not check_ep.gate(ep): sys.exit(f"重剪完了，检查有「拦」：按上面列的改完再跑 python scripts/check_ep.py {ep}")
 
 
 if __name__ == "__main__":
