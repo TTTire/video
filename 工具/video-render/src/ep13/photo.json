@@ -97,7 +97,7 @@
           "text": "钱翻倍了，占比降了",
           "stagger": 3,
           "em": [
-            6,
+            5,
             9
           ],
           "box": "hook",
@@ -137,7 +137,7 @@
           "type": "h",
           "text": "3.5 斤胡萝卜 5 元",
           "at": 0,
-          "delay": 423
+          "delay": 387
         },
         {
           "type": "h",
@@ -286,7 +286,8 @@
           "y": 556,
           "w": 860,
           "align": "right"
-        }
+        },
+        "ans": "BR"
       },
       "items": [
         {
@@ -294,7 +295,14 @@
           "text": "ENGEL'S LAW",
           "box": "en",
           "at": 0,
-          "delay": 150
+          "delay": 249
+        },
+        {
+          "type": "h",
+          "text": "全国平均：**29.3%**",
+          "box": "ans",
+          "at": 0,
+          "delay": 432
         }
       ]
     },
@@ -316,19 +324,25 @@
       "grad": "right",
       "box": {
         "card": "tab",
-        "label": "大连一位老人 · 1956 年起",
+        "label": "大连一位老人",
         "align": "left",
         "cardW": 860
       },
       "boxes": {
-        "say": "MR"
+        "say": "BR"
       },
       "items": [
         {
           "type": "h",
-          "text": "8 本账 · 近 5 万笔",
+          "text": "记了 60 多年账",
           "at": 0,
-          "delay": 540
+          "delay": 180
+        },
+        {
+          "type": "t",
+          "text": "1956 年起 · 8 本 · 近 5 万笔",
+          "at": 0,
+          "delay": 405
         },
         {
           "type": "h",
@@ -336,7 +350,7 @@
           "quote": true,
           "box": "say",
           "at": 0,
-          "delay": 693
+          "delay": 621
         }
       ]
     },
@@ -371,7 +385,7 @@
         },
         {
           "type": "t",
-          "text": "吃喝烟酒的钱 ÷ 一年全部消费支出",
+          "text": "吃喝烟酒的钱 ÷ 全部消费支出",
           "at": 0,
           "delay": 324
         },
@@ -677,14 +691,19 @@
           },
           {
             "at": 0,
-            "delay": 279,
+            "delay": 144,
             "page": 0,
             "focus": [
               0.0,
               0.86,
               1.0,
               0.13
-            ],
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 279,
+            "page": 0,
             "hl": [
               [
                 0.1555,
@@ -911,9 +930,15 @@
         },
         {
           "type": "t",
-          "text": "2025 年食品烟酒价格 −0.7%\n猪肉 −6.1%",
+          "text": "2025 年食品烟酒价格 −0.7%",
           "at": 0,
           "delay": 254
+        },
+        {
+          "type": "t",
+          "text": "猪肉 −6.1%",
+          "at": 0,
+          "delay": 369
         },
         {
           "type": "h",
@@ -926,11 +951,19 @@
     {
       "id": "flat",
       "name": "这几年没怎么降：2019 28.2%，2025 29.3%",
-      "photo": "S08",
+      "photo": "S06",
       "move": "out",
       "origin": "ML",
       "grad": "right",
       "dim": 0.15,
+      "swap": {
+        "at": 0,
+        "delay": 261,
+        "photo": "S08",
+        "move": "in",
+        "origin": "ML",
+        "dim": 0.15
+      },
       "box": {
         "card": "tab",
         "label": "吃喝烟酒占全部花销",
@@ -1007,6 +1040,14 @@
       "items": [
         {
           "type": "h",
+          "text": "先别急着说日子紧了",
+          "at": 0,
+          "delay": 117,
+          "until": 0,
+          "untilDelay": 296
+        },
+        {
+          "type": "h",
           "text": "吃的钱涨了，不一定是日子紧",
           "at": 0,
           "delay": 306,
@@ -1041,11 +1082,18 @@
     {
       "id": "next",
       "name": "留给大家：油价涨了先砍这顿馆子？下期收入效应",
-      "photo": "S13",
+      "photo": "S08",
       "move": "in",
       "origin": "ML",
       "grad": "right",
       "ambience": "街道夜晚",
+      "swap": {
+        "at": 0,
+        "delay": 279,
+        "photo": "S13",
+        "move": "in",
+        "origin": "ML"
+      },
       "items": [
         {
           "type": "t",
