@@ -9,6 +9,7 @@ import {MotionLab, MOTION_TL} from './stylelab/MotionLab';
 import {CustomMap, EpisodeSpec} from './photo/engine';
 import ai07 from './ai07/timeline.json';
 import ep12 from './ep12/timeline.json';
+import ai08 from './ai08/timeline.json';
 // ---- 通用照片引擎的期数（由 scripts/new_episode.py 追加，别删这几行标记） ----
 import ai07photo from './ai07/photo.json';
 import ai07names from './ai07/scene-names.json';
@@ -16,6 +17,9 @@ import {CUSTOMAI07} from './ai07/custom';
 import ep12photo from './ep12/photo.json';
 import ep12names from './ep12/scene-names.json';
 import {CUSTOMEP12} from './ep12/custom';
+import ai08photo from './ai08/photo.json';
+import ai08names from './ai08/scene-names.json';
+import {CUSTOMAI08} from './ai08/custom';
 // ---- /imports ----
 
 const comps: {id: string; total: number; C: React.FC; width?: number; height?: number}[] = [];
@@ -25,6 +29,7 @@ const photoEps: {id: string; tl: Timeline; spec: EpisodeSpec; custom?: CustomMap
   // ---- episodes ----
   {id: 'Ai07', tl: ai07, spec: ai07photo as EpisodeSpec, custom: CUSTOMAI07, names: ai07names},
   {id: 'Ep12', tl: ep12, spec: ep12photo as EpisodeSpec, custom: CUSTOMEP12, names: ep12names},
+  {id: 'Ai08', tl: ai08, spec: ai08photo as EpisodeSpec, custom: CUSTOMAI08, names: ai08names},
   // ---- /episodes ----
 ];
 photoEps.forEach((e) => comps.push(...photoComps(e.id, e.tl, e.spec, e.custom, e.names)));
