@@ -945,6 +945,12 @@
       "boxes": {
         "paper": {
           "x": 90,
+          "y": 600,
+          "w": 1740,
+          "align": "center"
+        },
+        "pap2": {
+          "x": 90,
           "y": 560,
           "w": 1740,
           "align": "center",
@@ -965,17 +971,26 @@
               "small": "吃饱花的钱少了"
             },
             {
-              "big": "米 ↓ 肉 ↑",
-              "small": "换口好吃的，米少盛一点"
+              "big": "好吃的 ↑",
+              "small": "省下的钱，换口好吃的"
             }
           ],
           "at": 0,
-          "delay": 125
+          "delay": 288
+        },
+        {
+          "type": "t",
+          "text": "肉多吃一口，米就少盛一点",
+          "box": "paper",
+          "at": 0,
+          "delay": 477,
+          "until": 0,
+          "untilDelay": 602
         },
         {
           "type": "t",
           "text": "吃得上点肉的人家，肉多了",
-          "box": "paper",
+          "box": "pap2",
           "at": 0,
           "delay": 612
         }

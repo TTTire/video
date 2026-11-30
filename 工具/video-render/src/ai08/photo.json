@@ -132,14 +132,16 @@
       "origin": "MC",
       "box": "TW",
       "grad": "top",
+      "card": "tab",
+      "cardLabel": "一家 AI 客服服务商 · 化名李华",
       "boxes": {
-        "deal": {"x": 90, "y": 120, "w": 1740, "align": "center", "card": "tab", "label": "一家 AI 客服服务商 · 化名李华"}
+        "pre": "TW"
       },
       "items": [
-        {"type": "h", "text": "第二种判断：商家想省人工钱", "at": 0, "delay": 205, "until": 0, "untilDelay": 440},
-        {"type": "h", "text": "几千块钱一年", "box": "deal", "at": 0, "delay": 531},
-        {"type": "h", "text": "每天能接 200 人次左右", "box": "deal", "at": 0, "delay": 585},
-        {"type": "h", "text": "**折下来每月几百块**", "box": "deal", "at": 0, "delay": 675}
+        {"type": "h", "text": "第二种判断：商家想省人工钱", "box": "pre", "at": 0, "delay": 205, "until": 0, "untilDelay": 440},
+        {"type": "h", "text": "几千块钱一年", "at": 0, "delay": 531},
+        {"type": "h", "text": "每天能接 200 人次左右", "at": 0, "delay": 585},
+        {"type": "h", "text": "**折下来每月几百块**", "at": 0, "delay": 675}
       ]
     },
     {
@@ -191,14 +193,16 @@
       "origin": "BC",
       "box": "TW",
       "grad": "top",
+      "card": "tab",
+      "cardLabel": "记者实测 20 家平台",
       "boxes": {
-        "cmp": {"x": 90, "y": 120, "w": 1740, "align": "center", "card": "tab", "label": "记者实测 20 家平台"},
+        "pre": "TW",
         "who": "TW"
       },
       "items": [
-        {"type": "h", "text": "转不转人工，**后台早就设好了**", "at": 0, "delay": 140, "until": 0, "untilDelay": 370},
-        {"type": "h", "text": "[[有的输 1 次就转]]", "box": "cmp", "at": 0, "delay": 390, "until": 0, "untilDelay": 660},
-        {"type": "h", "text": "((某短视频 App 要输 10 次))", "box": "cmp", "at": 0, "delay": 477, "until": 0, "untilDelay": 660},
+        {"type": "h", "text": "转不转人工，**后台早就设好了**", "box": "pre", "at": 0, "delay": 140, "until": 0, "untilDelay": 370},
+        {"type": "h", "text": "[[有的输 1 次就转]]", "at": 0, "delay": 390, "until": 0, "untilDelay": 660},
+        {"type": "h", "text": "((某短视频 App 要输 10 次))", "at": 0, "delay": 477, "until": 0, "untilDelay": 660},
         {"type": "t", "text": "在企业客诉团队干过的小李说：", "box": "who", "at": 0, "delay": 670},
         {"type": "h", "text": "投诉意向，就是触发条件之一", "box": "who", "at": 0, "delay": 792}
       ]
@@ -229,18 +233,21 @@
       "photo": "S08",
       "move": "out",
       "origin": "BR",
-      "box": "TW",
-      "grad": "top",
+      "box": "TC",
+      "grad": "all",
       "boxes": {
         "rule": "TW",
-        "chain": {"x": 90, "y": 400, "w": 1740, "align": "center", "card": "tab", "label": "账记在谁头上"}
+        "chain": "MW"
       },
       "items": [
-        {"type": "h", "text": "光为省钱，转人工该一律难", "color": "dim", "at": 0, "delay": 20, "strikeAt": 0, "strikeDelay": 150, "until": 0, "untilDelay": 300},
-        {"type": "h", "text": "可它是挑着难：一说投诉就不难", "at": 0, "delay": 200, "until": 0, "untilDelay": 300},
-        {"type": "h", "text": "开关拧到哪一档，看说错了谁买单", "color": "gold", "box": "rule", "at": 0, "delay": 315, "sfx": "impact", "vol": 0.35},
-        {"type": "h", "text": "平时：账记在你头上", "box": "chain", "at": 0, "delay": 470},
-        {"type": "h", "text": "说要投诉：账记回商家", "box": "chain", "at": 0, "delay": 680}
+        {"type": "h", "text": "转人工该一律难", "color": "dim", "at": 0, "delay": 20, "until": 0, "untilDelay": 144},
+        {"type": "flap", "from": "转人工该一律难", "to": "可它是挑着难", "at": 0, "delay": 144, "until": 0, "untilDelay": 300},
+        {"type": "h", "text": "开关拧到哪一档，看说错了谁买单", "color": "gold", "box": "rule", "at": 0, "delay": 315, "until": 0, "untilDelay": 730, "sfx": "impact", "vol": 0.35},
+        {"type": "stack", "box": "chain", "at": 0, "delay": 500, "items": [
+          {"big": "你", "small": "平时被挡在门外，账记在你头上"},
+          {"big": "商家", "small": "一说要找监管，账记回商家头上"},
+          {"big": "开关", "small": "马上拧开，转人工不难了"}
+        ]}
       ]
     },
     {
@@ -374,7 +381,7 @@
       "cardLabel": "第三方通用型 AI",
       "items": [
         {"type": "h", "text": "你自己去问的通用 AI", "at": 0, "delay": 60},
-        {"type": "h", "text": "它说的，不算商家的承诺", "at": 0, "delay": 255},
+        {"type": "h", "text": "它说的，不算商家承诺", "at": 0, "delay": 255},
         {"type": "t", "text": "一般不能代表平台或商家的官方承诺", "at": 0, "delay": 450}
       ]
     },
@@ -391,8 +398,7 @@
         "act": "TW"
       },
       "items": [
-        {"type": "t", "text": "将消费者情况升级 · 请专员优先处理 · 请保持电话畅通", "at": 0, "delay": 50, "until": 0, "untilDelay": 330},
-        {"type": "h", "text": "转不到人工的代价，全落在他这边", "at": 0, "delay": 210, "until": 0, "untilDelay": 330},
+        {"type": "h", "text": "转不到人工的代价，全落在他这边", "at": 0, "delay": 207, "until": 0, "untilDelay": 330},
         {"type": "t", "text": "截下来 · 走正规的投诉", "box": "act", "at": 0, "delay": 400},
         {"type": "h", "text": "**把账摆回商家的桌面上**", "box": "act", "at": 0, "delay": 621}
       ]
