@@ -191,8 +191,14 @@
           },
           {
             "at": 0,
-            "delay": 54,
+            "delay": 30,
             "page": 0,
+            "focus": [
+              0.28,
+              0.12,
+              0.44,
+              0.4
+            ],
             "hl": [
               [
                 0.3171,
@@ -204,12 +210,12 @@
           },
           {
             "at": 0,
-            "delay": 135,
+            "delay": 145,
             "page": 1
           },
           {
             "at": 0,
-            "delay": 175,
+            "delay": 185,
             "page": 1,
             "focus": [
               0.09,
@@ -228,7 +234,7 @@
           },
           {
             "at": 0,
-            "delay": 171,
+            "delay": 189,
             "page": 1,
             "hl": [
               [
@@ -299,7 +305,7 @@
         },
         {
           "type": "h",
-          "text": "全国平均：**29.3%**",
+          "text": "全国平均：29.3%",
           "box": "ans",
           "at": 0,
           "delay": 432
@@ -970,6 +976,9 @@
         "align": "left",
         "cardW": 860
       },
+      "boxes": {
+        "note": "BR"
+      },
       "items": [
         {
           "type": "nums",
@@ -986,6 +995,13 @@
           "size": 96,
           "at": 0,
           "delay": 90
+        },
+        {
+          "type": "t",
+          "text": "外卖、在家吃、烟酒各多少，统计局没拆",
+          "box": "note",
+          "at": 0,
+          "delay": 378
         }
       ]
     },
@@ -1002,30 +1018,48 @@
         "align": "left",
         "cardW": 860
       },
+      "boxes": {
+        "rent": "BR"
+      },
       "items": [
         {
           "type": "h",
           "text": "上面：吃喝烟酒",
           "at": 0,
-          "delay": 252
+          "delay": 252,
+          "until": 0,
+          "untilDelay": 524
         },
         {
           "type": "t",
           "text": "外卖、奶茶、咖啡都算上",
           "at": 0,
-          "delay": 282
+          "delay": 282,
+          "until": 0,
+          "untilDelay": 524
         },
         {
           "type": "h",
           "text": "下面：一年花出去的钱",
           "at": 0,
-          "delay": 378
+          "delay": 378,
+          "until": 0,
+          "untilDelay": 524
         },
         {
           "type": "t",
           "text": "不用工资 · 不算房贷、理财",
           "at": 0,
-          "delay": 468
+          "delay": 468,
+          "until": 0,
+          "untilDelay": 524
+        },
+        {
+          "type": "t",
+          "text": "有房：统计局分母里多算一笔折算房租",
+          "box": "rent",
+          "at": 0,
+          "delay": 534
         }
       ]
     },
