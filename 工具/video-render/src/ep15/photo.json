@@ -1,9 +1,588 @@
 {
   "ep": "ep15",
+  "folder": "15-100-替代效应-猪肉涨价鸡肉为什么也涨",
   "badge": "15",
   "series": "100 个经济学原理",
   "photos": "ep15/photos",
-  "chapterPhoto": "S01",
-  "style": {},
-  "scenes": []
+  "chapterPhoto": "S17",
+  "scenes": [
+    {
+      "id": "meatcase",
+      "name": "2019-08-27-清晨长沙超市肉",
+      "photo": "S01",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "纯腿肉 47.6 元/公斤",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "排骨 59.8 元/公斤",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "“猪肉价格又涨了！”",
+          "at": 0,
+          "delay": 180,
+          "quote": true
+        }
+      ],
+      "box": "TR",
+      "grad": "right",
+      "ambience": "商场"
+    },
+    {
+      "id": "stall",
+      "name": "火星农贸市场卖鸡鸭的老板：活鸡能多卖",
+      "photo": "S02",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "“活鸡以前平均每天卖十几只，现在可以多卖一倍”",
+          "at": 0,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "价格比月初有小幅上涨",
+          "at": 0,
+          "delay": 90
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "bars",
+      "name": "鸡不得猪瘟凭什么也涨：猪肉全年-+4",
+      "photo": "S03",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "没闹病的四样",
+          "at": 0
+        }
+      ],
+      "box": "MR",
+      "grad": "right"
+    },
+    {
+      "id": "onlypig",
+      "name": "只有猪闹病：非洲猪瘟只传染猪-猪肉产",
+      "photo": "S04",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "各涨各的",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "只传染猪",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "猪肉产量 −21.3%",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "**买猪肉的人走过去了**",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "series",
+      "name": "栏目卡：第-15-个-替代效应",
+      "photo": "S05",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "15 替代效应",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "SUBSTITUTION EFFECT",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "一样东西贵了，钱往哪儿走",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "tags",
+      "name": "平时看价一样一样看-哪样涨了找哪样的",
+      "photo": "S06",
+      "move": "in",
+      "items": [],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "reach",
+      "name": "★-钱没变-猪肉一贵-手伸向旁边的鸡",
+      "photo": "S07",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "同样的钱，猪肉买得少了",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "手伸向了旁边的鸡",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "餐桌上的猪肉，",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "换成了鸡肉、鱼肉",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "define",
+      "name": "这一下叫替代效应：价格一变-少买相对",
+      "photo": "S06",
+      "move": "in",
+      "doc": {
+        "pages": [
+          {
+            "src": "ep15/docs/D01.png",
+            "w": 3360,
+            "h": 1088
+          }
+        ],
+        "beats": []
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "替代效应",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "价格一变：少买相对变贵的，多买相对变便宜的",
+          "at": 0,
+          "delay": 90,
+          "quote": true
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "notyou",
+      "name": "这里的替代不是被换掉：AI-那期是你",
+      "photo": "S08",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "你被换掉",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "你自己换着买",
+          "at": 0,
+          "delay": 90
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "apps",
+      "name": "蹭课时记的一句：美团和饿了么-用户是",
+      "photo": "S09",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "“用户是谁便宜我用谁”",
+          "at": 0,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "两个平台，就像猪肉和鸡肉",
+          "at": 0,
+          "delay": 90
+        }
+      ],
+      "box": "TR",
+      "grad": "right",
+      "ambience": "街道夜晚"
+    },
+    {
+      "id": "relative",
+      "name": "\"相对\"两个字：鸡肉一分没涨也显得便",
+      "photo": "S10",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "鸡肉一分钱没涨，",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "**也显得便宜了**",
+          "at": 0,
+          "delay": 90
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "official",
+      "name": "★-统计局原话：猪肉全年-+42.5",
+      "photo": "S10",
+      "move": "in",
+      "doc": {
+        "pages": [
+          {
+            "src": "ep15/docs/D02.png",
+            "w": 3120,
+            "h": 1800
+          }
+        ],
+        "beats": []
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "猪肉全年 +42.5%",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "“受消费替代效应影响”",
+          "at": 0,
+          "delay": 90,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "牛 12.1% · 羊 11.9% · 鸡 11.7% · 鸭 8.1%",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "walkover",
+      "name": "翻译一下：买猪肉的人跑过来了；一个人",
+      "photo": "S11",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "买猪肉的人跑过来了",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "一个人换着买｜鸡价不动",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "成千上万人一起换｜鸡肉需求整体上来",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "鸡一时多养不出来｜价被抬上去",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "athome",
+      "name": "住户调查：一人一年在家吃的猪肉-22",
+      "photo": "S12",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "猪肉 22.8 → 20.3",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "禽类 9.0 → 10.8",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "外卖、食堂、饭馆不算在里面",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "survey",
+      "name": "监测团队据测算：鸡肉消费净增-220",
+      "photo": "S12",
+      "move": "in",
+      "doc": {
+        "pages": [
+          {
+            "src": "ep15/docs/D03.png",
+            "w": 3678,
+            "h": 786
+          },
+          {
+            "src": "ep15/docs/D04.png",
+            "w": 3678,
+            "h": 750
+          },
+          {
+            "src": "ep15/docs/D05.png",
+            "w": 2701,
+            "h": 1021
+          }
+        ],
+        "beats": []
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "鸡肉消费净增 220 万吨",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "**约 25%（测算）**",
+          "at": 1
+        },
+        {
+          "type": "h",
+          "text": "猪肉缺口里，鸡肉补上的那一块",
+          "at": 1,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "一家卖鸡苗的上市公司，2019 年报",
+          "at": 1,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "鸡肉替代性消费需求增加",
+          "at": 1,
+          "delay": 270
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "twoforces",
+      "name": "也变穷了一点（收入效应）-会少买所有",
+      "photo": "S13",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "((所有的肉都少买))",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "[[多买鸡肉]]",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "**换着买那股力更大**",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "这块我理解得不深 · 讲错欢迎指出",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "boundary",
+      "name": "边界：种鸡前几年引得少（年报排在猪瘟",
+      "photo": "S14",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "种鸡前几年引得少",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "禽肉产量 +12.3%",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "牛羊本来就在涨",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "gold",
+      "name": "★-放到今天：2025-年金价-+5",
+      "photo": "S15",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "金价 +58.78%",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "黄金首饰 ((−31.61%))",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "水贝一些铺位改卖铂金",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TR",
+      "grad": "right",
+      "ambience": "商场"
+    },
+    {
+      "id": "rule",
+      "name": "下次看到涨价-先看旁边那一样；开头那",
+      "photo": "S16",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "先看旁边那一样",
+          "at": 0
+        }
+      ],
+      "box": "TW",
+      "grad": "top",
+      "swap": {
+        "at": 0,
+        "delay": 180,
+        "photo": "S02"
+      }
+    },
+    {
+      "id": "poorer",
+      "name": "这期看的是钱流到旁边；跳过的那一步：",
+      "photo": "S13",
+      "move": "in",
+      "items": [],
+      "box": "TR",
+      "grad": "right"
+    },
+    {
+      "id": "next",
+      "name": "留给大家：有没有降价了反而买得更少的",
+      "photo": "S17",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "下期 · 第 16 个 · 吉芬悖论",
+          "at": 0
+        }
+      ],
+      "box": "TR",
+      "grad": "right"
+    }
+  ],
+  "style": {
+    "layout": "right",
+    "enter": "cut",
+    "letterbox": false,
+    "grain": true,
+    "theme": {
+      "gold": "#F4C95D",
+      "coral": "#C8553D",
+      "teal": "#6FAF8E",
+      "bg": "#0A0807",
+      "dim": "#D0C7BC"
+    }
+  }
 }

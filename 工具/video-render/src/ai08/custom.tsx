@@ -1,7 +1,9 @@
-// 第 08 期的特殊图表（柱状图、表格、对比图等）。photo.json 里用 {"type":"custom","name":"xxx"} 引用。
-// 组件拿到 P（steps/step/dur）：p.step 是当前到了场景内第几条要点，at(p, i) 是第 i 条要点开始的帧（同一条要点里的先后自己加帧数）。参考 src/ai07/custom.tsx。
-import React from 'react';
-import {P} from '../photo/kit';
+// 第 08 期的特殊画面。photo.json 里用 {"type":"custom","name":"xxx"} 引用（全屏覆盖层，盖在照片上、字的下面）。
+// 本期没有自画图表：对比、流程、因果都用引擎自带的卡片和翻牌。
+//   doc    11 fivesec（D01 → 翻到 D02）、17 verdict（D03 → D04 → D05 → D06）：文档页，组件是 src/photo/docpage.tsx 的 DocPage，
+//          配置写在场景的 doc 里；两场都是一开场就滑入，不用另包一层淡入。
+//          beats 的 delay 现在按讲稿卡字数估（200 字/分），录完对着粗剪的逐字时间改。
 import {CustomMap} from '../photo/engine';
+import {DocPage} from '../photo/docpage';
 
-export const CUSTOMAI08: CustomMap = {};
+export const CUSTOMAI08: CustomMap = {doc: DocPage};

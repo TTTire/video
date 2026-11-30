@@ -4,671 +4,7 @@
   "badge": "16",
   "series": "100 个经济学原理",
   "photos": "ep16/photos",
-  "chapterPhoto": "S16",
-  "scenes": [
-    {
-      "id": "hook",
-      "name": "斯蒂格勒-1966：谁能证明需求定律",
-      "photo": "S01",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "“要是哪个经济学家能证明需求定律失灵了，他在行内就不朽了”",
-          "at": 0,
-          "quote": true
-        },
-        {
-          "type": "h",
-          "text": "—— 经济学家斯蒂格勒，1966",
-          "at": 0,
-          "delay": 90
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "law",
-      "name": "需求定律：涨价少买-降价多买；人人想",
-      "photo": "S01",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "涨价少买，降价多买",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "人人都想找例外，一直没人找到",
-          "at": 0,
-          "delay": 90
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "voucher",
-      "name": "2006-年湖南县城：低保户领米票-",
-      "photo": "S02",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "每斤米便宜 1 到 3 毛",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "三个多月后上门，问每个人昨天吃了什么",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "**一部分人家，米反而吃少了**",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "odd",
-      "name": "按理说米便宜了穷人家该多吃；他们没算",
-      "photo": "S03",
-      "move": "in",
-      "items": [],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "series",
-      "name": "栏目卡：第-16-个-吉芬悖论",
-      "photo": "S04",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "16 吉芬悖论",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "GIFFEN PARADOX",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "降价了，反而买得更少",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "fruit",
-      "name": "降价多买人人有体感：傍晚水果打折顺手",
-      "photo": "S05",
-      "move": "in",
-      "items": [],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "giffen",
-      "name": "课本里的例外叫吉芬：马歇尔写过-面包",
-      "photo": "S06",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "面包一涨价，",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "穷工人家反而吃得更多",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "马歇尔：这种情况很少见",
-          "at": 0,
-          "delay": 180,
-          "quote": true
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "potato",
-      "name": "课本最常见的例子：1845-年爱尔兰",
-      "photo": "S07",
-      "move": "in",
-      "doc": {
-        "pages": [
-          {
-            "src": "ep16/docs/D01.png",
-            "w": 2692,
-            "h": 4118
-          },
-          {
-            "src": "ep16/docs/D02.png",
-            "w": 2639,
-            "h": 4089
-          }
-        ],
-        "beats": []
-      },
-      "items": [
-        {
-          "type": "custom",
-          "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "1845 年起 · 爱尔兰大饥荒",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "土豆涨价，穷人反而多吃",
-          "at": 1
-        },
-        {
-          "type": "h",
-          "text": "没有数据撑着",
-          "at": 1,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "涨价是病害毁了大部分收成",
-          "at": 1,
-          "delay": 180
-        }
-      ],
-      "box": "ML",
-      "grad": "left"
-    },
-    {
-      "id": "ledger",
-      "name": "还留着口子：可能一部分穷人是这样-市",
-      "photo": "S08",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "市场的总账，看不出来",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "**得一户一户看碗里吃了什么**",
-          "at": 0,
-          "delay": 90
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "paper",
-      "name": "我让-AI-先调研了一圈：刚才那页出",
-      "photo": "S08",
-      "move": "in",
-      "doc": {
-        "pages": [
-          {
-            "src": "ep16/docs/D01.png",
-            "w": 2692,
-            "h": 4118
-          }
-        ],
-        "beats": []
-      },
-      "items": [
-        {
-          "type": "custom",
-          "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "2008 · 《美国经济评论》",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "湖南的米 · 证据很强",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "甘肃的面 · 弱一些",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "design",
-      "name": "★-2006-年湖南-甘肃-11-个",
-      "photo": "S09",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "11 个县城 · 1300 户",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "从城市低保名单里随机抽",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "低保线一般每人每月一两百块",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "coupon",
-      "name": "一部分照常-一部分每月领米票：每斤减",
-      "photo": "S02",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "每斤便宜 1 · 2 · 3 毛",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "湖南米原价一斤 1.2 元",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "**便宜了将近一成到四分之一**",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "diary",
-      "name": "量的不是买了多少米-是每个人昨天吃进",
-      "photo": "S10",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "买了多少米",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "**每个人昨天吃进嘴里多少**",
-          "at": 0,
-          "delay": 90
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "result",
-      "name": "穷但没穷过头：米价涨-1%-多吃-0",
-      "photo": "S10",
-      "move": "in",
-      "doc": {
-        "pages": [
-          {
-            "src": "ep16/docs/D03.png",
-            "w": 2639,
-            "h": 4089
-          }
-        ],
-        "beats": []
-      },
-      "items": [
-        {
-          "type": "custom",
-          "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "穷、但没穷过头的人家",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "米价涨 1% → 多吃 0.45%",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "米便宜一成 → 约少吃 4%–5%",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "kcal",
-      "name": "一块钱：米-1399-大卡-猪肉-3",
-      "photo": "S04",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "1399 大卡",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "331 大卡",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "**一天六成多的热量，是米给的**",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "loose",
-      "name": "我的理解是：最先感觉到手头松了-省下",
-      "photo": "S11",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "米便宜了",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "手头松了",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "换口好吃的，米少盛一点",
-          "at": 0,
-          "delay": 180
-        },
-        {
-          "type": "h",
-          "text": "吃得上点肉的人家，肉多了",
-          "at": 0,
-          "delay": 270
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "forces",
-      "name": "第-14-15-期两股力放进一碗饭里",
-      "photo": "S04",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "米相对便宜，多吃米",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "手头松了，少吃米",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "**米占大头，收入效应赢了**",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "behavior",
-      "name": "论文说吉芬行为-不说吉芬商品：吉芬的",
-      "photo": "S12",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "吉芬商品",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "吉芬行为",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "**吉芬的不是米，是人的行为**",
-          "at": 0,
-          "delay": 180
-        },
-        {
-          "type": "h",
-          "text": "米便宜了，照常多吃",
-          "at": 0,
-          "delay": 270
-        },
-        {
-          "type": "h",
-          "text": "这块我理解得不深 · 讲错欢迎指出",
-          "at": 0,
-          "delay": 360
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "immortal",
-      "name": "回到\"不朽\"：作者说据他们所知是第一",
-      "photo": "S01",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "作者：据我们所知，这是真实世界里第一个严谨的证据",
-          "at": 0,
-          "quote": true
-        },
-        {
-          "type": "h",
-          "text": "在靠一样主粮吃饭的穷地方，可能并不少见",
-          "at": 0,
-          "delay": 90
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "window",
-      "name": "几样凑齐：主粮是大头-手头一松就想少",
-      "photo": "S03",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "大头靠一样最便宜的主粮",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "手头一松就想少吃它",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "没有现成的替代",
-          "at": 0,
-          "delay": 180
-        },
-        {
-          "type": "h",
-          "text": "又没穷到只吃得起它",
-          "at": 0,
-          "delay": 270
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    },
-    {
-      "id": "hoard",
-      "name": "★-2023-年-7-月印度禁止部分",
-      "photo": "S13",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "印度禁止一部分大米出口",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "门口排长队，一袋袋往回搬",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "**吉芬看吃进嘴的，不是搬回家的**",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top",
-      "ambience": "街道夜晚"
-    },
-    {
-      "id": "veblen",
-      "name": "越贵越想要是凡勃伦（第-22-期）；",
-      "photo": "S14",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "凡勃伦 · 越贵越想要",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "吉芬 · 越贵越离不开",
-          "at": 0,
-          "delay": 90
-        }
-      ],
-      "box": "TW",
-      "grad": "top",
-      "swap": {
-        "at": 0,
-        "delay": 180,
-        "photo": "S12"
-      }
-    },
-    {
-      "id": "rule",
-      "name": "下次先问：穷到吃饭得靠它-又没穷到只",
-      "photo": "S15",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "穷到吃饭得靠它，",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "又没穷到只吃得起它",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "先问穷到哪一步",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top",
-      "ambience": "街道夜晚"
-    },
-    {
-      "id": "next",
-      "name": "留给大家：补贴想让穷人吃得更饱-一部",
-      "photo": "S16",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "本来想让穷人吃得更饱",
-          "at": 0
-        },
-        {
-          "type": "h",
-          "text": "一部分人家，换了更好吃的",
-          "at": 0,
-          "delay": 90
-        },
-        {
-          "type": "h",
-          "text": "下期 · 第 17 个 · 显示性偏好理论",
-          "at": 0,
-          "delay": 180
-        }
-      ],
-      "box": "TW",
-      "grad": "top"
-    }
-  ],
+  "chapterPhoto": "S01",
   "style": {
     "layout": "center",
     "tint": "#2A2414",
@@ -683,5 +19,1410 @@
       "bg": "#0B0A06",
       "dim": "#CEC8B4"
     }
-  }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "name": "斯蒂格勒 1966：证明需求定律失灵就不朽",
+      "photo": "S01",
+      "zoom": [
+        1.04,
+        1.12
+      ],
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "enterSfx": null,
+      "hook": {
+        "text": "要是哪个经济学家能证明\n需求定律失灵了，他在行内就不朽了",
+        "at": 0,
+        "delay": 171,
+        "size": 84,
+        "top": 200
+      },
+      "boxes": {
+        "by": {
+          "x": 90,
+          "y": 480,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "hook",
+          "at": 0,
+          "delay": 171
+        },
+        {
+          "type": "t",
+          "text": "—— 经济学家斯蒂格勒，1966",
+          "box": "by",
+          "at": 0,
+          "delay": 288
+        }
+      ]
+    },
+    {
+      "id": "law",
+      "name": "需求定律：涨价少买降价多买，没人找到例外",
+      "photo": "S01",
+      "move": "out",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "notch",
+      "cardLabel": "需求定律 · 第 7 期",
+      "items": [
+        {
+          "type": "h",
+          "text": "涨价少买，降价多买",
+          "at": 0,
+          "delay": 126
+        },
+        {
+          "type": "t",
+          "text": "人人都想找例外，一直没人找到",
+          "at": 0,
+          "delay": 342
+        }
+      ]
+    },
+    {
+      "id": "voucher",
+      "name": "2006 湖南县城：米票便宜一到三毛",
+      "photo": "S02",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "tab",
+      "cardLabel": "低保户 · 买米的券",
+      "boxes": {
+        "res": {
+          "x": 90,
+          "y": 640,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "t",
+          "text": "2006 年 · 湖南几个县城",
+          "at": 0,
+          "delay": 126
+        },
+        {
+          "type": "h",
+          "text": "每斤米便宜 1 到 3 毛",
+          "at": 0,
+          "delay": 342
+        },
+        {
+          "type": "t",
+          "text": "三个多月后，上门问昨天吃了什么",
+          "at": 0,
+          "delay": 423
+        },
+        {
+          "type": "h",
+          "text": "**一部分人家，米反而吃少了**",
+          "box": "res",
+          "at": 0,
+          "delay": 660,
+          "sfx": "impact",
+          "vol": 0.3
+        }
+      ]
+    },
+    {
+      "id": "odd",
+      "name": "米便宜了该多吃？他们没算错账（出镜）",
+      "photo": "S03",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "items": []
+    },
+    {
+      "id": "series",
+      "name": "栏目卡：第 16 个，吉芬悖论",
+      "type": "series",
+      "num": 16,
+      "title": "吉芬悖论",
+      "tagline": "降价了，反而买得更少",
+      "photo": "S04",
+      "move": "out",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "boxes": {
+        "en": {
+          "x": 90,
+          "y": 600,
+          "w": 1740,
+          "align": "center"
+        },
+        "prev": {
+          "x": 90,
+          "y": 700,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "t",
+          "text": "GIFFEN PARADOX",
+          "box": "en",
+          "at": 0,
+          "delay": 150
+        },
+        {
+          "type": "t",
+          "text": "接上一期留的问题",
+          "box": "prev",
+          "at": 0,
+          "delay": 261,
+          "until": 0,
+          "untilDelay": 477
+        }
+      ]
+    },
+    {
+      "id": "fruit",
+      "name": "降价多买人人有体感（出镜）",
+      "photo": "S05",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "items": []
+    },
+    {
+      "id": "giffen",
+      "name": "课本里的例外叫吉芬：面包涨价反而多吃",
+      "photo": "S06",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "notch",
+      "cardLabel": "课本里的例外 · 吉芬",
+      "items": [
+        {
+          "type": "t",
+          "text": "马歇尔《经济学原理》",
+          "at": 0,
+          "delay": 198
+        },
+        {
+          "type": "h",
+          "text": "面包一涨价，",
+          "at": 0,
+          "delay": 387
+        },
+        {
+          "type": "h",
+          "text": "穷工人家反而吃得更多",
+          "at": 0,
+          "delay": 432
+        },
+        {
+          "type": "t",
+          "text": "马歇尔补了一句：这种情况很少见",
+          "color": "dim",
+          "at": 0,
+          "delay": 558
+        }
+      ]
+    },
+    {
+      "id": "potato",
+      "name": "课本里的爱尔兰土豆，经不起细看（文档页）",
+      "photo": "S07",
+      "move": "in",
+      "origin": "MR",
+      "grad": "left",
+      "arollSide": "right",
+      "boxes": {
+        "yr": {
+          "x": 90,
+          "y": 120,
+          "w": 860,
+          "align": "left"
+        },
+        "left": {
+          "x": 90,
+          "y": 290,
+          "w": 860,
+          "align": "left",
+          "card": "tab",
+          "label": "课本里最常见的例子"
+        },
+        "why": {
+          "x": 90,
+          "y": 590,
+          "w": 860,
+          "align": "left"
+        },
+        "tr": {
+          "x": 90,
+          "y": 590,
+          "w": 860,
+          "align": "left"
+        }
+      },
+      "doc": {
+        "maxZoom": 4,
+        "pages": [
+          {
+            "src": "ep16/docs/D01.png",
+            "w": 2692,
+            "h": 4118
+          },
+          {
+            "src": "ep16/docs/D02.png",
+            "w": 2639,
+            "h": 4089
+          }
+        ],
+        "beats": [
+          {
+            "at": 1,
+            "delay": 0,
+            "page": 0
+          },
+          {
+            "at": 1,
+            "delay": 63,
+            "page": 0,
+            "hl": [
+              [
+                0.4204,
+                0.6913,
+                0.4972,
+                0.0168
+              ]
+            ],
+            "focus": [
+              0.6044,
+              0.6913,
+              0.2575,
+              0.0168
+            ]
+          },
+          {
+            "at": 1,
+            "delay": 120,
+            "page": 0,
+            "hl": [
+              [
+                0.734,
+                0.7094,
+                0.2442,
+                0.0168
+              ],
+              [
+                0.0876,
+                0.7274,
+                0.1876,
+                0.0168
+              ]
+            ],
+            "focus": [
+              0.734,
+              0.7094,
+              0.2442,
+              0.0168
+            ]
+          },
+          {
+            "at": 1,
+            "delay": 180,
+            "page": 1
+          },
+          {
+            "at": 1,
+            "delay": 261,
+            "page": 1,
+            "hl": [
+              [
+                0.0246,
+                0.0684,
+                0.6943,
+                0.0177
+              ]
+            ],
+            "focus": [
+              0.3161,
+              0.0684,
+              0.4028,
+              0.0177
+            ]
+          },
+          {
+            "at": 1,
+            "delay": 477,
+            "page": 1,
+            "hl": [
+              [
+                0.0246,
+                0.0493,
+                0.9458,
+                0.0177
+              ]
+            ],
+            "focus": [
+              0.557,
+              0.0493,
+              0.2297,
+              0.0177
+            ]
+          },
+          {
+            "at": 1,
+            "delay": 587,
+            "page": 1,
+            "focus": null
+          }
+        ]
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "1845 年起 · 爱尔兰大饥荒",
+          "box": "yr",
+          "at": 0,
+          "delay": 171,
+          "until": 0,
+          "untilDelay": 648
+        },
+        {
+          "type": "h",
+          "text": "土豆涨价，穷人多吃",
+          "box": "left",
+          "at": 0,
+          "delay": 270,
+          "strikeAt": 1,
+          "strikeDelay": 63
+        },
+        {
+          "type": "t",
+          "text": "故事这么讲：土豆是主粮，再贵也得吃",
+          "box": "why",
+          "at": 0,
+          "delay": 468,
+          "until": 1
+        },
+        {
+          "type": "t",
+          "text": "没有数据撑着",
+          "box": "tr",
+          "at": 1,
+          "delay": 120
+        },
+        {
+          "type": "t",
+          "text": "涨价是病害毁了大部分收成",
+          "box": "tr",
+          "at": 1,
+          "delay": 271
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "name": "市场总账看不出来，得一户一户看碗里",
+      "photo": "S08",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "items": [
+        {
+          "type": "h",
+          "text": "可能有一部分穷人是这样",
+          "at": 0,
+          "delay": 198,
+          "until": 0,
+          "untilDelay": 760
+        },
+        {
+          "type": "h",
+          "text": "市场的总账，看不出来",
+          "at": 0,
+          "delay": 396,
+          "until": 0,
+          "untilDelay": 760
+        },
+        {
+          "type": "h",
+          "text": "**得一户一户看碗里吃了什么**",
+          "at": 0,
+          "delay": 621
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "name": "刚才那页出自 2008 年 AER 论文（文档页）",
+      "photo": "S08",
+      "move": "still",
+      "grad": "none",
+      "enterSfx": null,
+      "arollSide": "right",
+      "boxes": {
+        "left": {
+          "x": 90,
+          "y": 160,
+          "w": 860,
+          "align": "left"
+        }
+      },
+      "doc": {
+        "maxZoom": 4,
+        "pages": [
+          {
+            "src": "ep16/docs/D01.png",
+            "w": 2692,
+            "h": 4118
+          }
+        ],
+        "beats": [
+          {
+            "at": 0,
+            "delay": 0,
+            "page": 0
+          },
+          {
+            "at": 0,
+            "delay": 163,
+            "page": 0,
+            "hl": [
+              [
+                0.198,
+                0.1205,
+                0.6638,
+                0.0244
+              ]
+            ],
+            "focus": [
+              0.198,
+              0.1205,
+              0.6638,
+              0.0244
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 285,
+            "page": 0,
+            "hl": [
+              [
+                0.2894,
+                0.1674,
+                0.4812,
+                0.0185
+              ]
+            ],
+            "focus": [
+              0.2894,
+              0.1674,
+              0.4812,
+              0.0185
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 457,
+            "page": 0,
+            "clear": true,
+            "hl": [
+              [
+                0.584,
+                0.2473,
+                0.3181,
+                0.0166
+              ],
+              [
+                0.1636,
+                0.2639,
+                0.6383,
+                0.0166
+              ]
+            ],
+            "focus": [
+              0.2835,
+              0.2639,
+              0.5184,
+              0.0166
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 611,
+            "page": 0,
+            "focus": null
+          }
+        ]
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "2008 · 《美国经济评论》",
+          "box": "left",
+          "at": 0,
+          "delay": 173
+        },
+        {
+          "type": "h",
+          "text": "湖南的米 · 证据很强",
+          "box": "left",
+          "at": 0,
+          "delay": 481
+        },
+        {
+          "type": "h",
+          "text": "甘肃的面 · 弱一些",
+          "box": "left",
+          "at": 0,
+          "delay": 571
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "name": "11 个县城、低保名单里随机抽 1300 户",
+      "photo": "S09",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "tab",
+      "cardLabel": "2006 · 湖南 + 甘肃",
+      "items": [
+        {
+          "type": "h",
+          "text": "11 个县城 · 1300 户",
+          "at": 0,
+          "delay": 198
+        },
+        {
+          "type": "t",
+          "text": "从城市低保名单里随机抽",
+          "at": 0,
+          "delay": 261
+        },
+        {
+          "type": "t",
+          "text": "低保线一般每人每月一两百块",
+          "at": 0,
+          "delay": 477
+        },
+        {
+          "type": "t",
+          "text": "统计局省级机构的人上门调查",
+          "at": 0,
+          "delay": 684
+        }
+      ]
+    },
+    {
+      "id": "coupon",
+      "name": "米票：每斤减一二三毛，发五个月",
+      "photo": "S02",
+      "move": "out",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "tab",
+      "cardLabel": "米票 · 发五个月",
+      "boxes": {
+        "res": {
+          "x": 90,
+          "y": 668,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "t",
+          "text": "一部分照常，一部分每月领米票",
+          "at": 0,
+          "delay": 117,
+          "until": 0,
+          "untilDelay": 414
+        },
+        {
+          "type": "h",
+          "text": "每斤便宜 1 · 2 · 3 毛",
+          "at": 0,
+          "delay": 306
+        },
+        {
+          "type": "h",
+          "text": "湖南米原价一斤 1.2 元",
+          "at": 0,
+          "delay": 549
+        },
+        {
+          "type": "h",
+          "text": "**便宜了将近一成到四分之一**",
+          "box": "res",
+          "at": 0,
+          "delay": 702
+        }
+      ]
+    },
+    {
+      "id": "diary",
+      "name": "量的是吃进嘴的，不是买了多少",
+      "photo": "S10",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "items": [
+        {
+          "type": "h",
+          "text": "买了多少米",
+          "at": 0,
+          "delay": 54,
+          "strikeAt": 0,
+          "strikeDelay": 117
+        },
+        {
+          "type": "h",
+          "text": "**每个人昨天吃进嘴里多少**",
+          "at": 0,
+          "delay": 129
+        },
+        {
+          "type": "t",
+          "text": "米能存，买米是一阵一阵的",
+          "at": 0,
+          "delay": 243
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "name": "穷但没穷过头：米价涨 1% 多吃 0.45%（文档页）",
+      "photo": "S10",
+      "move": "still",
+      "grad": "none",
+      "enterSfx": null,
+      "arollSide": "right",
+      "boxes": {
+        "left": {
+          "x": 90,
+          "y": 160,
+          "w": 860,
+          "align": "left"
+        }
+      },
+      "doc": {
+        "maxZoom": 4,
+        "pages": [
+          {
+            "src": "ep16/docs/D03.png",
+            "w": 2639,
+            "h": 4089
+          }
+        ],
+        "beats": [
+          {
+            "at": 0,
+            "delay": 0,
+            "page": 0
+          },
+          {
+            "at": 0,
+            "delay": 189,
+            "page": 0,
+            "hl": [
+              [
+                0.1847,
+                0.3736,
+                0.2521,
+                0.0177
+              ]
+            ],
+            "focus": [
+              0.1847,
+              0.3736,
+              0.2521,
+              0.0177
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 279,
+            "page": 0,
+            "hl": [
+              [
+                0.9338,
+                0.3736,
+                0.0426,
+                0.0177
+              ],
+              [
+                0.0246,
+                0.3927,
+                0.6901,
+                0.0177
+              ]
+            ],
+            "focus": [
+              0.2513,
+              0.3927,
+              0.4634,
+              0.0177
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 387,
+            "page": 0,
+            "hl": [
+              [
+                0.3862,
+                0.45,
+                0.325,
+                0.0177
+              ]
+            ],
+            "focus": [
+              0.3862,
+              0.45,
+              0.325,
+              0.0177
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 576,
+            "page": 0,
+            "focus": null
+          }
+        ]
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "穷、但没穷过头的人家",
+          "box": "left",
+          "at": 0,
+          "delay": 199
+        },
+        {
+          "type": "h",
+          "text": "米价涨 1% → 多吃 0.45%",
+          "box": "left",
+          "at": 0,
+          "delay": 289
+        },
+        {
+          "type": "t",
+          "text": "米便宜一成 → 约少吃 4%–5%",
+          "box": "left",
+          "at": 0,
+          "delay": 450
+        }
+      ]
+    },
+    {
+      "id": "kcal",
+      "name": "一块钱：米 1399 大卡，猪肉 331 大卡",
+      "photo": "S04",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "cardW": 640,
+      "kcal": {
+        "at": 0,
+        "delay": 584
+      },
+      "boxes": {
+        "rice": {
+          "x": 300,
+          "y": 160,
+          "w": 640,
+          "card": "tab",
+          "label": "一块钱的米 · 大卡"
+        },
+        "pork": {
+          "x": 980,
+          "y": 160,
+          "w": 640,
+          "card": "tab",
+          "label": "一块钱的猪肉 · 大卡"
+        },
+        "mid": {
+          "x": 90,
+          "y": 540,
+          "w": 1740,
+          "align": "center"
+        },
+        "end": {
+          "x": 90,
+          "y": 480,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "big",
+          "text": "1399",
+          "color": "white",
+          "box": "rice",
+          "at": 0,
+          "delay": 272,
+          "until": 0,
+          "untilDelay": 576
+        },
+        {
+          "type": "big",
+          "text": "331",
+          "color": "dim",
+          "box": "pork",
+          "at": 0,
+          "delay": 371,
+          "until": 0,
+          "untilDelay": 576
+        },
+        {
+          "type": "h",
+          "text": "米顶饱的本事，是猪肉的四倍多",
+          "box": "mid",
+          "at": 0,
+          "delay": 459,
+          "until": 0,
+          "untilDelay": 576
+        },
+        {
+          "type": "custom",
+          "name": "kcal",
+          "at": 0,
+          "delay": 584
+        },
+        {
+          "type": "h",
+          "text": "**一天六成多的热量，是米给的**",
+          "box": "end",
+          "at": 0,
+          "delay": 626
+        }
+      ]
+    },
+    {
+      "id": "loose",
+      "name": "我的理解：手头松了，换口好吃的",
+      "photo": "S11",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "boxes": {
+        "paper": {
+          "x": 90,
+          "y": 560,
+          "w": 1740,
+          "align": "center",
+          "card": "tab",
+          "label": "论文里"
+        }
+      },
+      "items": [
+        {
+          "type": "stack",
+          "items": [
+            {
+              "big": "米价 ↓",
+              "small": "米便宜了"
+            },
+            {
+              "big": "手头 ↑",
+              "small": "吃饱花的钱少了"
+            },
+            {
+              "big": "米 ↓ 肉 ↑",
+              "small": "换口好吃的，米少盛一点"
+            }
+          ],
+          "at": 0,
+          "delay": 125
+        },
+        {
+          "type": "t",
+          "text": "吃得上点肉的人家，肉多了",
+          "box": "paper",
+          "at": 0,
+          "delay": 612
+        }
+      ]
+    },
+    {
+      "id": "forces",
+      "name": "两股力放进一碗饭里比大小",
+      "photo": "S04",
+      "move": "out",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "tab",
+      "cardLabel": "第 15 期 · 替代效应",
+      "boxes": {
+        "inc": {
+          "x": 90,
+          "y": 445,
+          "w": 1740,
+          "align": "center",
+          "card": "tab",
+          "label": "第 14 期 · 收入效应"
+        },
+        "end": {
+          "x": 90,
+          "y": 400,
+          "w": 1740,
+          "align": "center"
+        },
+        "end2": {
+          "x": 90,
+          "y": 300,
+          "w": 1740,
+          "align": "center"
+        },
+        "intro": {
+          "x": 90,
+          "y": 730,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "t",
+          "text": "两股力，放进同一碗饭里比大小",
+          "box": "intro",
+          "at": 0,
+          "delay": 144,
+          "until": 0,
+          "untilDelay": 549
+        },
+        {
+          "type": "h",
+          "text": "米相对便宜，多吃米",
+          "at": 0,
+          "delay": 261,
+          "until": 0,
+          "untilDelay": 549
+        },
+        {
+          "type": "h",
+          "text": "手头松了，少吃米",
+          "box": "inc",
+          "at": 0,
+          "delay": 396,
+          "until": 0,
+          "untilDelay": 549
+        },
+        {
+          "type": "t",
+          "text": "米价一动，就等于口袋里的钱跟着动",
+          "box": "end2",
+          "at": 0,
+          "delay": 621
+        },
+        {
+          "type": "h",
+          "text": "**米占大头，收入效应赢了**",
+          "box": "end",
+          "at": 0,
+          "delay": 756
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "name": "吉芬的不是米，是人的行为",
+      "photo": "S12",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "notch",
+      "cardLabel": "论文的说法",
+      "boxes": {
+        "res": {
+          "x": 90,
+          "y": 610,
+          "w": 1740,
+          "align": "center"
+        },
+        "poor": {
+          "x": 90,
+          "y": 120,
+          "w": 1740,
+          "align": "center",
+          "card": "tab",
+          "label": "最穷的那批"
+        },
+        "aside": "BL"
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "吉芬商品",
+          "at": 0,
+          "delay": 54,
+          "strikeAt": 0,
+          "strikeDelay": 108,
+          "until": 0,
+          "untilDelay": 351
+        },
+        {
+          "type": "h",
+          "text": "吉芬行为",
+          "font": "song",
+          "textfx": "gradient",
+          "size": 112,
+          "at": 0,
+          "delay": 116,
+          "sfx": "impact",
+          "vol": 0.35,
+          "until": 0,
+          "untilDelay": 351
+        },
+        {
+          "type": "h",
+          "text": "吉芬的不是米，是人的行为",
+          "box": "res",
+          "at": 0,
+          "delay": 161,
+          "until": 0,
+          "untilDelay": 351
+        },
+        {
+          "type": "t",
+          "text": "八成以上热量都靠米",
+          "box": "poor",
+          "at": 0,
+          "delay": 371
+        },
+        {
+          "type": "h",
+          "text": "米便宜了，照常多吃",
+          "box": "poor",
+          "at": 0,
+          "delay": 585
+        },
+        {
+          "type": "t",
+          "text": "本来就只吃得起米，没别的可换",
+          "box": "poor",
+          "at": 0,
+          "delay": 660
+        },
+        {
+          "type": "t",
+          "text": "这块我理解得不深 · 讲错欢迎指出",
+          "box": "aside",
+          "at": 0,
+          "delay": 740
+        }
+      ]
+    },
+    {
+      "id": "immortal",
+      "name": "回到不朽：作者说据他们所知是第一个",
+      "photo": "S01",
+      "move": "out",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "boxes": {
+        "by": {
+          "x": 90,
+          "y": 260,
+          "w": 1740,
+          "align": "center"
+        },
+        "more": {
+          "x": 90,
+          "y": 400,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "据我们所知，这是真实世界里第一个严谨的证据",
+          "quote": true,
+          "size": 60,
+          "at": 0,
+          "delay": 125
+        },
+        {
+          "type": "t",
+          "text": "—— 论文作者，2008",
+          "box": "by",
+          "at": 0,
+          "delay": 185
+        },
+        {
+          "type": "t",
+          "text": "在靠一样主粮吃饭的穷地方，可能并不少见",
+          "box": "more",
+          "at": 0,
+          "delay": 320
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "name": "几样要凑齐，缺一样就照常",
+      "photo": "S03",
+      "move": "out",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "card": "notch",
+      "cardLabel": "几样要凑齐",
+      "items": [
+        {
+          "type": "h",
+          "text": "大头靠最便宜的主粮",
+          "at": 0,
+          "delay": 135
+        },
+        {
+          "type": "h",
+          "text": "手头一松就想少吃它",
+          "at": 0,
+          "delay": 261
+        },
+        {
+          "type": "h",
+          "text": "没有现成的替代",
+          "at": 0,
+          "delay": 342
+        },
+        {
+          "type": "h",
+          "text": "又没穷到只吃得起它",
+          "at": 0,
+          "delay": 423
+        }
+      ]
+    },
+    {
+      "id": "hoard",
+      "name": "2023 美国的印度超市抢米：是囤货",
+      "photo": "S13",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "ambience": "街道夜晚",
+      "card": "tab",
+      "cardLabel": "2023 年 7 月 · 美国的印度超市",
+      "boxes": {
+        "res": {
+          "x": 90,
+          "y": 660,
+          "w": 1740,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "印度禁止部分大米出口",
+          "at": 0,
+          "delay": 171
+        },
+        {
+          "type": "h",
+          "text": "排长队，一袋袋往回搬",
+          "at": 0,
+          "delay": 380
+        },
+        {
+          "type": "t",
+          "text": "怕买不到，先囤着",
+          "at": 0,
+          "delay": 558
+        },
+        {
+          "type": "h",
+          "text": "**吉芬看吃进嘴的，不是搬回家的**",
+          "box": "res",
+          "at": 0,
+          "delay": 729
+        }
+      ]
+    },
+    {
+      "id": "veblen",
+      "name": "凡勃伦越贵越想要，吉芬越贵越离不开",
+      "photo": "S14",
+      "move": "still",
+      "grad": "none",
+      "split": {
+        "at": [
+          0,
+          0
+        ],
+        "photos": [
+          "S14",
+          "S12"
+        ],
+        "pos": [
+          "center center",
+          "center center"
+        ]
+      },
+      "boxes": {
+        "L": {
+          "x": 90,
+          "y": 120,
+          "w": 780,
+          "align": "center"
+        },
+        "R": {
+          "x": 1010,
+          "y": 120,
+          "w": 580,
+          "align": "center"
+        }
+      },
+      "items": [
+        {
+          "type": "h",
+          "text": "凡勃伦",
+          "box": "L",
+          "at": 0,
+          "delay": 117
+        },
+        {
+          "type": "h",
+          "text": "越贵越想要",
+          "box": "L",
+          "at": 0,
+          "delay": 344
+        },
+        {
+          "type": "h",
+          "text": "吉芬",
+          "box": "R",
+          "at": 0,
+          "delay": 405
+        },
+        {
+          "type": "h",
+          "text": "越贵越离不开",
+          "color": "gold",
+          "box": "R",
+          "at": 0,
+          "delay": 425
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "name": "先问穷到哪一步",
+      "photo": "S15",
+      "move": "in",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "ambience": "街道夜晚",
+      "items": [
+        {
+          "type": "h",
+          "text": "穷到吃饭得靠它，",
+          "at": 0,
+          "delay": 225,
+          "until": 0,
+          "untilDelay": 414
+        },
+        {
+          "type": "h",
+          "text": "又没穷到只吃得起它",
+          "at": 0,
+          "delay": 333,
+          "until": 0,
+          "untilDelay": 414
+        },
+        {
+          "type": "h",
+          "text": "先问穷到哪一步",
+          "size": 140,
+          "stagger": 3,
+          "em": [
+            2,
+            7
+          ],
+          "at": 0,
+          "delay": 426,
+          "sfx": "impact",
+          "vol": 0.3
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "name": "留给大家：谁更懂他们要什么",
+      "photo": "S16",
+      "move": "out",
+      "origin": "BC",
+      "box": "TW",
+      "grad": "top",
+      "items": [
+        {
+          "type": "h",
+          "text": "本来想让穷人吃得更饱",
+          "at": 0,
+          "delay": 77,
+          "until": 0,
+          "untilDelay": 349
+        },
+        {
+          "type": "h",
+          "text": "一部分人家，换了更好吃的",
+          "at": 0,
+          "delay": 184,
+          "until": 0,
+          "untilDelay": 349
+        },
+        {
+          "type": "h",
+          "text": "下期 · 第 17 个 · 显示性偏好理论",
+          "at": 0,
+          "delay": 716
+        }
+      ]
+    }
+  ]
 }

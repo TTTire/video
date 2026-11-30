@@ -41,6 +41,14 @@
       },
       {
         "at": [
+          "1.4",
+          "1.5"
+        ],
+        "mode": "full",
+        "max": 5.0
+      },
+      {
+        "at": [
           "1.5",
           "2.0"
         ],
@@ -64,10 +72,26 @@
       },
       {
         "at": [
+          "3.2",
+          "3.3"
+        ],
+        "mode": "full",
+        "max": 4.0
+      },
+      {
+        "at": [
           "3.3",
           "3.4"
         ],
         "mode": "full"
+      },
+      {
+        "at": [
+          "3.4",
+          "end"
+        ],
+        "mode": "full",
+        "max": 8.0
       }
     ]
   },
@@ -134,7 +158,7 @@
         "beats": [
           {
             "at": 0,
-            "delay": 10,
+            "delay": 0,
             "page": 0
           },
           {
@@ -153,6 +177,25 @@
               0.2038,
               0.2545,
               0.5078,
+              0.0893
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 315,
+            "page": 0,
+            "hl": [
+              [
+                0.2915,
+                0.1205,
+                0.4317,
+                0.0893
+              ]
+            ],
+            "focus": [
+              0.2915,
+              0.1205,
+              0.4317,
               0.0893
             ]
           },
@@ -222,9 +265,15 @@
       "items": [
         {
           "type": "h",
+          "text": "北京一家加油站外",
+          "at": 0,
+          "delay": 135
+        },
+        {
+          "type": "h",
           "text": "排队加油：一百多米",
           "at": 0,
-          "delay": 216
+          "delay": 315
         }
       ]
     },
@@ -253,6 +302,16 @@
           "to": "先省的是饭钱",
           "at": 0,
           "delay": 459
+        },
+        {
+          "type": "t",
+          "text": "工资没少，能买到的东西少了",
+          "at": 0,
+          "delay": 45,
+          "box": "note",
+          "color": "white",
+          "until": 0,
+          "untilDelay": 171
         },
         {
           "type": "t",
@@ -335,18 +394,27 @@
         },
         {
           "type": "t",
+          "text": "网上一个百科词条",
+          "at": 0,
+          "delay": 288,
+          "box": "q"
+        },
+        {
+          "type": "t",
+          "text": "讲到「消费不足」那一节：",
+          "at": 0,
+          "delay": 441,
+          "box": "q",
+          "until": 0,
+          "untilDelay": 585
+        },
+        {
+          "type": "t",
           "text": "关键是提高消费者的收入",
           "at": 0,
           "delay": 585,
           "box": "q",
           "quote": true
-        },
-        {
-          "type": "t",
-          "text": "—— 网上一个百科词条的写法",
-          "at": 0,
-          "delay": 645,
-          "box": "q"
         }
       ]
     },
@@ -358,7 +426,7 @@
       "origin": "BR",
       "swap": {
         "at": 0,
-        "delay": 549,
+        "delay": 648,
         "photo": "S06",
         "move": "in",
         "origin": "BR"
@@ -445,6 +513,13 @@
       "photo": "S09",
       "move": "in",
       "origin": "BR",
+      "swap": {
+        "at": 0,
+        "delay": 747,
+        "photo": "S10",
+        "move": "in",
+        "origin": "BR"
+      },
       "card": "tab",
       "cardLabel": "美国 · 2000 年代",
       "items": [
@@ -500,7 +575,7 @@
         "beats": [
           {
             "at": 0,
-            "delay": 10,
+            "delay": 0,
             "page": 0
           },
           {
@@ -527,6 +602,12 @@
               0.8348,
               0.0714
             ]
+          },
+          {
+            "at": 0,
+            "delay": 558,
+            "page": 0,
+            "focus": null
           },
           {
             "at": 1,
@@ -560,9 +641,20 @@
           },
           {
             "at": 1,
-            "delay": 729,
+            "delay": 576,
             "page": 1,
             "focus": null
+          },
+          {
+            "at": 1,
+            "delay": 711,
+            "page": 1,
+            "focus": [
+              0.0198,
+              0.5211,
+              0.4761,
+              0.1158
+            ]
           }
         ]
       },
@@ -606,7 +698,7 @@
           "type": "h",
           "text": "鸡肉：将近一半",
           "at": 1,
-          "delay": 486,
+          "delay": 540,
           "box": "left"
         }
       ]
@@ -642,7 +734,7 @@
           "box": "stat"
         },
         {
-          "type": "h",
+          "type": "t",
           "text": "差不多是平均的两倍",
           "at": 0,
           "delay": 738,
@@ -671,6 +763,14 @@
           "text": "汽油不是麦片的替代品",
           "at": 0,
           "delay": 180,
+          "until": 0,
+          "untilDelay": 540
+        },
+        {
+          "type": "t",
+          "text": "谁也不会拿麦片去顶汽油",
+          "at": 0,
+          "delay": 279,
           "until": 0,
           "untilDelay": 540
         },
@@ -726,7 +826,7 @@
         "beats": [
           {
             "at": 0,
-            "delay": 10,
+            "delay": 0,
             "page": 0
           },
           {
@@ -781,7 +881,32 @@
           },
           {
             "at": 0,
-            "delay": 576,
+            "delay": 765,
+            "page": 0,
+            "hl": [
+              [
+                0.8287,
+                0.8624,
+                0.143,
+                0.0459
+              ],
+              [
+                0.0225,
+                0.9127,
+                0.3247,
+                0.0459
+              ]
+            ],
+            "focus": [
+              0.0225,
+              0.9127,
+              0.3247,
+              0.0459
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 795,
             "page": 0,
             "focus": null
           }
@@ -826,6 +951,13 @@
       "boxes": {
         "map": "BL"
       },
+      "swap": {
+        "at": 0,
+        "delay": 450,
+        "photo": "S16",
+        "move": "in",
+        "origin": "BR"
+      },
       "items": [
         {
           "type": "h",
@@ -844,7 +976,16 @@
           "text": "工资是箱子 · 油钱是羽绒服",
           "at": 0,
           "delay": 603,
-          "box": "map"
+          "box": "map",
+          "color": "white"
+        },
+        {
+          "type": "t",
+          "text": "下馆子：最好拿出来的那一件",
+          "at": 0,
+          "delay": 756,
+          "box": "map",
+          "color": "white"
         }
       ]
     },
@@ -860,14 +1001,22 @@
         "cn": {
           "bottom": 270,
           "card": "tab",
-          "label": "2026-11-12 · 国内调价"
+          "label": "2026 年 11 月 · 国内油价"
         },
         "aside": "BL"
       },
       "items": [
         {
-          "type": "h",
-          "text": "省下的油钱",
+          "type": "t",
+          "text": "另一项研究：一大批人的逐笔消费",
+          "at": 0,
+          "delay": 153,
+          "until": 0,
+          "untilDelay": 513
+        },
+        {
+          "type": "t",
+          "text": "省下来的油钱",
           "at": 0,
           "delay": 297
         },
@@ -879,7 +1028,16 @@
         },
         {
           "type": "h",
-          "text": "加满一箱少花 26 块左右",
+          "text": "连着降了两次",
+          "at": 0,
+          "delay": 513,
+          "box": "cn",
+          "until": 0,
+          "untilDelay": 751
+        },
+        {
+          "type": "t",
+          "text": "11-12 那次：一箱少花 26 块左右",
           "at": 0,
           "delay": 639,
           "box": "cn",
@@ -908,7 +1066,8 @@
           "bottom": 270,
           "card": "tab",
           "label": "今年国内汽油"
-        }
+        },
+        "pp": "BL"
       },
       "items": [
         {
@@ -918,24 +1077,37 @@
           "delay": 18
         },
         {
+          "type": "t",
+          "text": "油价翻倍；中国没找到同类研究",
+          "at": 0,
+          "delay": 207
+        },
+        {
           "type": "h",
           "text": "北京 3 月：约 +21%",
           "at": 0,
           "delay": 333,
-          "box": "cn"
+          "box": "cn",
+          "until": 0,
+          "untilDelay": 652
         },
         {
-          "type": "h",
-          "text": "前三季度同比 +7.3%",
+          "type": "t",
+          "text": "前三季度汽油同比 +7.3%",
           "at": 0,
           "delay": 531,
-          "box": "cn"
+          "box": "cn",
+          "color": "white",
+          "until": 0,
+          "untilDelay": 652
         },
         {
           "type": "t",
           "text": "19% 是相对涨幅，不是 19 个百分点",
           "at": 0,
-          "delay": 652
+          "delay": 652,
+          "box": "pp",
+          "color": "white"
         }
       ]
     },
@@ -962,13 +1134,13 @@
           "delay": 243,
           "box": "tab",
           "until": 0,
-          "untilDelay": 351
+          "untilDelay": 459
         },
         {
           "type": "h",
           "text": "涨价，就是变相降薪",
           "at": 0,
-          "delay": 359,
+          "delay": 467,
           "size": 140,
           "stagger": 3,
           "em": [
@@ -1012,20 +1184,26 @@
           "type": "h",
           "text": "猪肉全年 +42.5%",
           "at": 0,
-          "delay": 333
+          "delay": 333,
+          "until": 0,
+          "untilDelay": 621
         },
         {
           "type": "h",
           "text": "牛羊鸡鸭也跟着涨",
           "at": 0,
-          "delay": 405
+          "delay": 405,
+          "until": 0,
+          "untilDelay": 621
         },
         {
           "type": "t",
           "text": "受消费替代效应影响",
           "at": 0,
           "delay": 477,
-          "quote": true
+          "quote": true,
+          "until": 0,
+          "untilDelay": 621
         },
         {
           "type": "h",
