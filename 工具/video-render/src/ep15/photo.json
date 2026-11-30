@@ -212,26 +212,26 @@
           "strikeAt": 0,
           "strikeDelay": 209,
           "until": 0,
-          "untilDelay": 316
+          "untilDelay": 352
         },
         {
           "type": "h",
           "text": "只传染猪",
           "at": 0,
-          "delay": 324
+          "delay": 360
         },
         {
           "type": "h",
           "text": "猪肉产量 −21.3%",
           "at": 0,
-          "delay": 396
+          "delay": 432
         },
         {
           "type": "h",
           "text": "**买猪肉的人走过去了**",
           "box": "end",
           "at": 0,
-          "delay": 522,
+          "delay": 558,
           "sfx": "impact",
           "vol": 0.3
         }
@@ -514,25 +514,25 @@
           "type": "h",
           "text": "鸡肉一分钱没涨，",
           "at": 0,
-          "delay": 135,
+          "delay": 18,
           "until": 0,
-          "untilDelay": 532
+          "untilDelay": 541
         },
         {
           "type": "h",
           "text": "**也显得便宜了**",
           "at": 0,
-          "delay": 252,
+          "delay": 135,
           "until": 0,
-          "untilDelay": 532
+          "untilDelay": 541
         },
         {
           "type": "t",
           "text": "伸手那一刻，鸡肉的价签还没动",
           "at": 0,
-          "delay": 324,
+          "delay": 333,
           "until": 0,
-          "untilDelay": 532
+          "untilDelay": 541
         }
       ]
     },
@@ -1008,35 +1008,39 @@
           "type": "h",
           "text": "种鸡前几年引得少",
           "at": 0,
-          "delay": 139
+          "delay": 138
         },
         {
           "type": "t",
           "text": "年报里，这条排在猪瘟前面",
+          "box": "aside",
           "at": 0,
-          "delay": 284,
+          "delay": 275,
           "until": 0,
-          "untilDelay": 451
+          "untilDelay": 442
         },
         {
           "type": "h",
           "text": "禽肉产量 +12.3%",
           "at": 0,
-          "delay": 479
+          "delay": 470
         },
         {
           "type": "t",
           "text": "量多了，价还涨",
           "at": 0,
-          "delay": 568
+          "delay": 559
         },
         {
           "type": "h",
           "text": "牛羊本来就在涨",
           "at": 0,
-          "delay": 701
+          "delay": 692
         }
-      ]
+      ],
+      "boxes": {
+        "aside": "BR"
+      }
     },
     {
       "id": "gold",
