@@ -1,9 +1,649 @@
 {
   "ep": "ai08",
+  "folder": "AI时事08-AI客服说的话算不算数",
   "badge": "",
   "series": "AI经济学",
   "photos": "ai08/photos",
-  "chapterPhoto": "S01",
-  "style": {},
-  "scenes": []
+  "chapterPhoto": "S15",
+  "scenes": [
+    {
+      "id": "order",
+      "name": "今年双-11-前后-孙先生的国补手机",
+      "photo": "S01",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "“将消费者情况升级”",
+          "at": 0,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "“请专员优先处理”",
+          "at": 0,
+          "delay": 90,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "“请保持电话畅通”",
+          "at": 0,
+          "delay": 180,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "始终没转人工",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top",
+      "ambience": "街道夜晚"
+    },
+    {
+      "id": "guess",
+      "name": "第一个念头：AI-太笨；可换一句话-",
+      "photo": "S02",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "AI 太笨了",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "换一句话，它马上转了真人",
+          "at": 1
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "title",
+      "name": "这期聊：AI-客服说的话算不算数-看",
+      "photo": "S01",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "AI 客服说的话，算不算数",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "卡住你的，可能是一笔账",
+          "at": 0,
+          "delay": 90
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "crab",
+      "name": "螃蟹-2-斤到手-1-斤-AI-给\"",
+      "photo": "S03",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "2 斤螃蟹，到手 1 斤",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "59.9 元一斤",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "((AI 方案：退款 10 元))",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "转人工，接进来的还是 AI",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "xiaogua",
+      "name": "★-中消协案例：小瓜说-28700-",
+      "photo": "S04",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "官方 AI 客服\"小瓜\"明确告知",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "28700 元车款",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "已包含过户费和上牌费",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "((销售又要另交 1000 元))",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "excuse",
+      "name": "商家的说法：AI回答不代表公司立场-",
+      "photo": "S05",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "“AI回答不代表公司立场”",
+          "at": 0,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "“算法生成内容不具备法律效力”",
+          "at": 0,
+          "delay": 90,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "“AI回复不算官方承诺”",
+          "at": 0,
+          "delay": 180,
+          "quote": true
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "cost",
+      "name": "第二种判断：省人工钱；服务商：几千块",
+      "photo": "S06",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "几千块钱一年",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "每天接 200 人次左右",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "折下来每月几百块",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "doubt",
+      "name": "两种说法都解释不了换一句话就转：听不",
+      "photo": "S02",
+      "move": "in",
+      "items": [],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "fivesec",
+      "name": "★-经济日报：连女士说要向监管部门投",
+      "photo": "S02",
+      "move": "in",
+      "doc": {
+        "pages": [
+          {
+            "src": "ai08/docs/D01.png",
+            "w": 2583,
+            "h": 1414
+          },
+          {
+            "src": "ai08/docs/D02.png",
+            "w": 2583,
+            "h": 767
+          }
+        ],
+        "beats": []
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "说要向监管部门投诉",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "5 秒",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "就转到了人工",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "test",
+      "name": "解放日报实测-20-家：有的-1-次",
+      "photo": "S07",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "[[有的输 1 次就转]]",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "((某短视频 App 要输 10 次))",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "投诉意向，就是触发条件之一",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "—— 在企业客诉团队干过的小李",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "switch",
+      "name": "央广网：服务商后台能设-AI-不参与",
+      "photo": "S08",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "买家情绪异常",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "处于退货退款流程",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "“这些开关是否被真正打开”",
+          "at": 0,
+          "delay": 180,
+          "quote": true
+        },
+        {
+          "type": "h",
+          "text": "“打开的标准由谁设定”",
+          "at": 0,
+          "delay": 270,
+          "quote": true
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "ledger",
+      "name": "我的理解：挑着难；开关拧到哪一档-看",
+      "photo": "S08",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "转人工一律难",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "转人工挑着难",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "账记在你头上｜平时被挡在门外",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "账记回商家头上｜一说要找监管",
+          "at": 0,
+          "delay": 270
+        },
+        {
+          "type": "h",
+          "text": "开关马上拧开｜转人工不难了",
+          "at": 0,
+          "delay": 360
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "define",
+      "name": "道德风险：CORE-定义；不用为后果",
+      "photo": "S09",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "道德风险",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "不用为后果买单的一方，",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "做事就没那么小心",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "这里的\"道德\"跟人品没关系",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "mechanic",
+      "name": "修车：修得用不用心你看不见；AI-调",
+      "photo": "S10",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "修车师傅修得用不用心",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "商家把 AI 调得多准",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "给你留了几个真人",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "verdict",
+      "name": "中消协意见：AI-客服的输出属于经营",
+      "photo": "S04",
+      "move": "in",
+      "doc": {
+        "pages": [
+          {
+            "src": "ai08/docs/D03.png",
+            "w": 2640,
+            "h": 519
+          },
+          {
+            "src": "ai08/docs/D04.png",
+            "w": 2614,
+            "h": 1617
+          },
+          {
+            "src": "ai08/docs/D05.png",
+            "w": 2663,
+            "h": 2215
+          },
+          {
+            "src": "ai08/docs/D06.png",
+            "w": 2663,
+            "h": 1686
+          }
+        ],
+        "beats": []
+      },
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        },
+        {
+          "type": "h",
+          "text": "经营者部署的 AI 客服",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "说的话，属于它提供的服务",
+          "at": 1
+        },
+        {
+          "type": "h",
+          "text": "812.02 加元",
+          "at": 1,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "没尽到合理注意，确保机器人说得准",
+          "at": 1,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "这块我理解得不深 · 讲错欢迎指出",
+          "at": 1,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "limits",
+      "name": "边界：5-秒是一位消费者-次数是某个",
+      "photo": "S11",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "那 5 秒，是一位消费者的经历",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "要输几次，是记者某个时点测的",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "AI 的能力也确实有限",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "转不转人工，不全是智商问题",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "steps",
+      "name": "今天能用：先截图-说清是官方客服说的",
+      "photo": "S12",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "① 先截图留下来",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "② 说清是官方客服说的",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "③ 平台投诉 · 12315",
+          "at": 0,
+          "delay": 180
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "general",
+      "name": "反过来：自己问的通用-AI-说的-一",
+      "photo": "S13",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "商家部署的 AI 客服",
+          "at": 0
+        },
+        {
+          "type": "h",
+          "text": "说的话，属于它提供的服务",
+          "at": 0,
+          "delay": 90
+        },
+        {
+          "type": "h",
+          "text": "你自己问的通用 AI",
+          "at": 0,
+          "delay": 180
+        },
+        {
+          "type": "h",
+          "text": "一般不能代表商家的官方承诺",
+          "at": 0,
+          "delay": 270
+        }
+      ],
+      "box": "TW",
+      "grad": "top"
+    },
+    {
+      "id": "callback",
+      "name": "★-回到孙先生：那几句没答应他什么；",
+      "photo": "S01",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "**把账摆回商家的桌面上**",
+          "at": 0
+        }
+      ],
+      "box": "TW",
+      "grad": "top",
+      "ambience": "街道夜晚"
+    },
+    {
+      "id": "rule",
+      "name": "算不算数-不看它多聪明-看说错了谁来",
+      "photo": "S14",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "说错了，**谁来买单**",
+          "at": 0
+        }
+      ],
+      "box": "TW",
+      "grad": "top",
+      "ambience": "街道夜晚"
+    },
+    {
+      "id": "ask",
+      "name": "留给大家：你的-AI-跟商家的-AI",
+      "photo": "S15",
+      "move": "in",
+      "items": [],
+      "box": "TW",
+      "grad": "top"
+    }
+  ],
+  "style": {
+    "layout": "center",
+    "tint": "#1A2230",
+    "tintOpacity": 0.25,
+    "enter": "cut",
+    "letterbox": true,
+    "grain": false,
+    "theme": {
+      "gold": "#F2A541",
+      "coral": "#E5534B",
+      "teal": "#4FB6D6",
+      "bg": "#07090D",
+      "dim": "#B9C1CC"
+    }
+  }
 }
