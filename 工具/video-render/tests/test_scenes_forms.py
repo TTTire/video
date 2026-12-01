@@ -38,8 +38,8 @@ CHECKLIST = """## 画面与素材清单
 | 01 | hook | 0.1 | 开场 | S01 | 「门口排了十几个人」「老板：再叫一个人」 | 街道夜晚 |
 | 02 | chart | 0.2 | 柱状图 | S02 | 柱状图（代码）[[青]] | — |
 | 03 | chapter | 1.0 | 第 1 章 章节卡 | — | — | — |
-| 04 | paper | 1.1 | 论文原文 | D01 D02（底图 S03） | [document#5] 左列「给你多少钱，」「你肯一整年[[不用]]它？」 | — |
-| 05 | two | 1.3 | 两篇报道 | D04 D03（底图 S03） | [document#2][document#6] | — |
+| 04 | paper | 1.1 | 论文原文 | D01 D02（底图 S03） | [document#5] 先出照片「给你多少钱，」「你肯一整年[[不用]]它？」 | — |
+| 05 | two | 1.3 | 两篇报道 | D04 D03（底图 S03） | [document#2][document#6] 先亮标题，翻页再亮"那一句"；短译：一句话 | — |
 | 06 | wall | 1.4 | 罗列四样 | S04 | [tagwall]「配给」[徽章:Kimi] | — |
 | 07 | ghost | 1.5 | 没截到的 | S04 | [document#9]「“原话”」 | — |
 | 08 | story | 1.6 | 讲述 | S04 | —（讲述性，不上字） | — |
@@ -93,10 +93,12 @@ def test_document_maps_fact_to_doc_pages(built):
     assert paper["doc"] == {"pages": [{"src": f"{EP}/docs/D01.png", "w": 300, "h": 400}, {"src": f"{EP}/docs/D02.png", "w": 320, "h": 420}], "beats": []}
     # 方括号换成文档页的 custom，「」里的字照常挂到要点上
     assert paper["items"] == [{"type": "custom", "name": "doc"}, {"type": "h", "text": "给你多少钱，", "at": 0}, {"type": "h", "text": "你肯一整年[[不用]]它？", "at": 1}]
-    assert (paper["photo"], paper["box"], paper["grad"]) == ("S03", "TR", "right")
+    assert (paper["photo"], paper["box"], paper["grad"], paper["arollSide"]) == ("S03", "TR", "right", "right")
+    # 文档页场景里「」的字只能出在文档页滑入之前：骨架照挂，打印提醒
+    assert "⚠ 场景 paper 是文档页：「给你多少钱，」「你肯一整年[[不用]]它？」只能出在文档页滑入之前" in out
     # 一格两个：按写的顺序接上（#2 → D04，#6 → 「1、6」那行的 D03）；没截的 D04 先写 0，并报出来
     assert two["doc"]["pages"] == [{"src": f"{EP}/docs/D04.png", "w": 0, "h": 0}, {"src": f"{EP}/docs/D03.png", "w": 500, "h": 200}]
-    assert two["items"] == [{"type": "custom", "name": "doc"}]     # 只有方括号的一格不出字
+    assert two["items"] == [{"type": "custom", "name": "doc"}] and two["arollSide"] == "right"   # 方括号外面的高亮说明、短译不出字
     assert "⚠ 场景 two：图片素材/ 里没有 D04" in out
     assert "文档页：paper（D01 D02）、two（D04 D03）" in out
     assert "custom.tsx 还没注册文档页" in out

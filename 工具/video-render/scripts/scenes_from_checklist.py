@@ -5,7 +5,8 @@
 - src/<epN>/scenemap.json      {起始要点 id: 场景 id}，按讲稿卡顺序
 - src/<epN>/scene-names.json   {场景 id: 中文名}（给拼图用）
 - src/<epN>/photo.json         场景骨架（已存在时不覆盖，加 --force 才重写）：照片、叠字按顺序挂到场景内的要点上，之后手工调
-  叠字列「」外面的方括号是展示形式名：[document#N] → 文档页（页取「文档页截图」表里对应事实核对 N 的 D）；别的引擎还没有，报警告、不出字
+  叠字列「」外面的方括号是展示形式名：[document#N] → 文档页（页取「文档页截图」表里对应事实核对 N 的 D，场景写 arollSide right）；别的引擎还没有，报警告、不出字。
+  有展示形式的一格只认「」里的字，「」外面的高亮说明、短译是写给填 photo.json 的人看的
 并打印需要出的图和每个场景的要点范围。要点 id = 章.序（开头 0.1 起，第 N 章 N.1 起，章节卡 N.0），解析规则见 card.py。
 格式说明：工具/video-broll-maker/references/checklist-format.md
 """
@@ -177,15 +178,16 @@ def main():
         codes = re.findall(r"S\d{1,2}[A-Za-z]?", pic)
         codes = [f"S{int(re.sub(r'\D', '', c)):02d}{c[-1].upper() if c[-1].isalpha() else ''}" for c in codes]
         photos += [c for c in codes if c not in photos]
-        # 「」外面的方括号是展示形式名，不当字；一格里没有「」时，去掉方括号形式剩下的整格当一条字
+        # 「」外面的方括号是展示形式名，不当字。有展示形式的一格只认「」里的字（外面写的高亮说明、短译是给填 photo.json 的人看的）；
+        # 一格里既没有展示形式、也没有「」时，整格当一条字
         forms = FORM_RE.findall(re.sub(r"「[^」]*」", "", overlay))
-        rest = FORM_RE.sub("", overlay).strip() if forms else overlay
-        no_text = not rest or rest in ("-", "无") or rest.startswith("—") or re.match(r"^(无|-)\s*[（(]", rest)   # 「—（讲述性，不上字）」这类写法 = 这场不上字
-        texts = re.findall(r"「([^」]+)」", overlay) or ([] if no_text else [rest])
+        no_text = forms or not overlay or overlay in ("-", "无") or overlay.startswith("—") or re.match(r"^(无|-)\s*[（(]", overlay)   # 「—（讲述性，不上字）」这类写法 = 这场不上字
+        texts = re.findall(r"「([^」]+)」", overlay) or ([] if no_text else [overlay])
         # 第 i 条叠字挂到场景内第 i 条要点（at 是场景内第几条要点，0 起）
         items = [{"type": "h", "text": t, "at": min(i, span - 1), **({"delay": (i - span + 1) * STAGGER} if i >= span else {})} for i, t in enumerate(texts)]
         doc = doc_spec(sid, forms, doc_table, pics, ep) if forms else None
-        sc = {"id": sid, "name": names[sid], "photo": codes[0] if codes else "S00", "move": "in", **({"doc": doc} if doc else {}), "items": items}
+        # 文档页窗口占满左边和中间，出镜小圆只能在右上
+        sc = {"id": sid, "name": names[sid], "photo": codes[0] if codes else "S00", "move": "in", **({"doc": doc, "arollSide": "right"} if doc else {}), "items": items}
         # 文字框和压暗：按出图清单里这张图的「文字放哪侧」写区域名和同一侧的 grad；没写就都不给，走本期 style.layout 的母版
         reg = regions.get(sc["photo"])
         if reg: sc.update(box=reg, grad=REGION_GRAD[reg])
@@ -193,6 +195,7 @@ def main():
         for it in sc["items"]:
             if re.match(r'^[“"「].+[”"」]$', it["text"]) or re.match(r"^[^：:]{1,4}[：:]", it["text"]): it["quote"] = True
         if doc: items.insert(0, {"type": "custom", "name": "doc"})   # 文档页铺满画面、在字下面（docpage.tsx 的 DocPage）
+        if doc and texts: print(f"⚠ 场景 {sid} 是文档页：「{'」「'.join(texts)}」只能出在文档页滑入之前（填 beats 后用 until 收掉）；文档页出来以后不叠字，英文短译写进那一拍的 gloss")
         # 第二张图：从第 2 条要点换；场景只有一条要点时，讲到 6 秒换
         if len(codes) > 1: sc["swap"] = {"at": 1, "photo": codes[1]} if span > 1 else {"at": 0, "delay": 180, "photo": codes[1]}
         if amb and amb not in ("—", "-", "无"): sc["ambience"] = amb

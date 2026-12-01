@@ -178,10 +178,10 @@ photo.json 顶层写 `aroll`（`src`、`idle`、`cues`）；粗剪不在 `粗剪
 - 场景不写 `box` / `grad` 就走本期 `style.layout` 的母版；只在照片主体和母版冲突时单独给 `box`（写区域名，像素框换母版不生效）。
 - 字压在照片干净的一侧（和出图清单的留白一致），`grad` 同一侧。
 - 字对着粗剪的逐字时间出：`delay`（帧）= 那句话开口的帧 − 这条要点起点的帧。一个区域上一条没收、下一条就来，前一条加 `until`。
-- 同屏 ≤ 4 条字、8 秒内要有变化、每章 1–2 处呼吸段：边填边想，`check_ep.py` 会报。
+- 同屏 ≤ 2 条字、每条 ≤ 8 字（数字不算）、整期每分钟 ≤ 4 条，8 秒内要有变化、每章 1–2 处呼吸段：边填边想，`check_ep.py` 会报。能画成图（图表、实体卡、关系图）的不写成字。
 - 划掉旧判断用 `strikeAt`（要点中途划加 `strikeDelay`）；两个对立项 `compare` 或 `split`；盖章式关键词 `stamp`。
 - 按口播逐步出现的柱状图、表格、折线写进 `src/<ep>/custom.tsx`，photo.json 里 `{"type": "custom", "name": "xxx"}` 引用；动效按 [references/motion.md](references/motion.md)（12 原则视频版），时长和缓动从 `src/photo/motion.ts` 取。
-- **文档页**（论文、报告、规定原文）：黑底网格 + 原文页滑入 + 荧光黄 `#F2F10A` 高亮 + 聚焦 + 翻页，用 `src/photo/docpage.tsx` 的 `DocPage`；本期 `custom.tsx` 里注册成 `doc`，场景写 `doc` 配置 + `{"type": "custom", "name": "doc"}`（分场景表写了 `[document#N]` 的，骨架里已经生成了页，`beats` 自己填：高亮哪句、聚焦哪块、什么时候翻页，对着逐字时间排）。摘句、短译用普通 `h` / `t` 放左列。字段见 [references/document-highlight.md](references/document-highlight.md)。一期 1–3 处，和照片段交替。
+- **文档页**（论文、报告、规定原文）：黑底网格 + 原文页滑入铺满画面 + 镜头推到要读的那句 + 荧光黄 `#F2F10A` 高亮 + 翻页，用 `src/photo/docpage.tsx` 的 `DocPage`；本期 `custom.tsx` 里注册成 `doc`，场景写 `doc` 配置 + `{"type": "custom", "name": "doc"}`（分场景表写了 `[document#N]` 的，骨架里已经生成了页，`beats` 自己填：高亮哪句、什么时候翻页，对着逐字时间排；有高亮的拍镜头自动对准）。页出来以后这一场不叠字：英文原文的中文短译写进那一拍的 `gloss`，数字、结论挪到下一场。字段见 [references/document-highlight.md](references/document-highlight.md)。一期 1–3 处，和照片段交替。
 - **模版片段**（`工具/remotion模版`）：片头、AI 输入框、数据表这类整屏动画。参数写 `src/<ep>/tpl/<名>.json`（铺底图先拷到模版库 `public/<ep>/`），在模版库下 `python3 scripts/render.py <编号> --out ../video-render/public/<ep>/tpl/<名>.mp4 ../video-render/src/<ep>/tpl/<名>.json`；`custom.tsx` 里用 `@remotion/media` 的 `<Video muted>` 包在 `<Sequence from={at(p, 0)}>` 里播，片尾淡出交还照片和字。片子里的动作（打字、点发送、表格滑入）按逐字时间写进参数；声音用 photo.json 的 `sfx` 元素补；出镜层这几秒 `hide`（场景 id 加进 `aroll.hideOn`，或 cue 写 hide 带 `max`）。样例 `src/ai07/custom.tsx` + `src/ai07/tpl/`。
 - **音效**：字出现不响，只有变化响（换场景 pop、章节卡 flip、盖章、砸入、翻牌、里程表、数字 ding、划掉、换图 whoosh、出镜切换 whoosh）。揭晓点（答案、反转、结论出现那一刻）手动加 `impact` / `error` / `cash`；普通字别加 `sfx`。音量见 [references/audio-mix.md](references/audio-mix.md)。
 
@@ -204,8 +204,8 @@ node scripts/stills.mjs <合成 id> out/<ep>-keys 名字=帧号 …   # 指定�
 `stills.mjs` 的合成 id 按期号：`ai08` → `Ai08FullCheck`（带出镜层和字幕），还没有出镜层用 `Ai08PhotoCheck`；`ep12` → `Ep12FullCheck`。
 
 `check_ep.py` 查禁用清单和 v2 规则里能用代码判断的：
-- **拦**：缺图、占位图、原图宽 < 2560；环境声不在库里；要点 id（讲稿卡、分场景表、scenemap、时间轴、出镜 cue）对不上；起点表缺项、写法、范围、往回走；字会折行、出画、进字幕区、压抖音图标列；两组字叠在一起（该收没收）；出镜小圆或半屏卡压字；小圆在右下；8 秒无变化。
-- **提醒**：同屏超 4 条、某章没有呼吸段、一场两处金色大字、slam / solid / paper / gradient / stagger 超次数、一场两种数值动效、连续三场同图同推拉、teal / coral 当分类签色、`custom.tsx` 里的匀速运动。
+- **拦**：缺图、占位图、原图宽 < 2560；环境声不在库里；要点 id（讲稿卡、分场景表、scenemap、时间轴、出镜 cue）对不上；起点表缺项、写法、范围、往回走；字会折行、出画、进字幕区、压抖音图标列；两组字叠在一起（该收没收）；出镜小圆或半屏卡压字；小圆在右下；8 秒无变化；文档页：高亮在画面上不到 58 px 高、高亮被窗口裁掉、页出来以后还有字、小圆或半屏卡压到窗口、页的 `w` / `h` 没填、短译超出窗口。
+- **提醒**：同屏超 2 条、叠字超 8 字、整期叠字超量（每分钟 4 条）、某章没有呼吸段、一场两处金色大字、slam / solid / paper / gradient / stagger 超次数、一场两种数值动效、连续三场同图同推拉、teal / coral 当分类签色、`custom.tsx` 里的匀速运动；文档页整页停超过 4 秒、短译超 16 字或露不到 2 秒。
 - 每条报「场景 id 时间（要点 id）」和修法。录前（时间轴按字数估）只查版式，占位图和 8 秒无变化降成提醒；`--stage draft|final` 可以强制。字宽是估的，和真实排版差几个像素，拼图照样要看。`render.py … --skip-check` 跳过检查，只在排查问题时用。
 
 **拼图检查单**（拼图上叠着区域网格和红色字幕线；按「场景 → 问题 → 用区域名写的修法」逐条列，改完重渲；一闪而过的遮挡也算）。前四条脚本查不了：
@@ -284,7 +284,7 @@ python3 scripts/deliver.py <ep>     # 检查 → 全片（含出镜层）→ 坏
 | `h` 112 大字 | `TW` 或卡内 | 9–10 字 |
 | `h` 88 默认 | L 列 / 卡内（900 宽） | 12 字 |
 
-超字数是拆句（一句变两句、砍掉修饰语），不是缩字号。
+超字数是拆句（一句变两句、砍掉修饰语），不是缩字号。上表是排版宽度的上限；内容上限更紧：每条 ≤ 8 字（数字、标点不算，英文一个词算一个），`check_ep.py` 提醒。
 
 ### 字体
 
@@ -331,7 +331,7 @@ python3 scripts/deliver.py <ep>     # 检查 → 全片（含出镜层）→ 坏
 - `photocard` 用真 logo、国旗
 - 出镜小圆放右下（x > 1500 且 y > 600）：抖音右侧图标列和「全屏观看」按钮压在那里（[references/douyin-safe-zone.md](references/douyin-safe-zone.md)）
 
-正向要求（`check_ep.py` 报提醒，有理由可以不做）：同屏文字 ≤ 4（怎么数见 checklist-format.md；超了先删讲述性的字，或者用 `until` 收掉前面的）；每章 1–2 处呼吸段（无字 + 底图缓推 + 出镜，每处 3–5 秒）。
+正向要求（`check_ep.py` 报提醒，有理由可以不做）：同屏文字 ≤ 2、每条 ≤ 8 字、整期每分钟 ≤ 4 条（怎么数见 checklist-format.md；超了先删讲述性的字，再用 `until` 收掉前面的，能画成图的画成图）；每章 1–2 处呼吸段（无字 + 底图缓推 + 出镜，每处 3–5 秒）。
 
 ---
 

@@ -29,7 +29,14 @@ CARD_W, GAP = 900, 22
 SIZE = {"h": 88, "t": 44, "big": 180, "quote": 48}
 CROSS, EXIT = 8, 8                        # motion.ts 的 DUR.cross / DUR.exit
 NO_CHANGE, BREATH = 8 * FPS, 3 * FPS      # 8 秒无变化；呼吸段至少 3 秒
-DOC_WIN = (1020, 60, 1620, 820)
+DOC_WIN = (90, 60, 1620, 820)             # 文档页窗口：字幕线以上、抖音图标列以左
+DOC_READ, DOC_MAX_SCALE, DOC_FIT, DOC_FOCUS = 80, 1.5, 0.96, (0.92, 0.55)   # docpage.tsx 的 READ / MAX_SCALE / FIT / FOCUS_W、FOCUS_H
+DOC_READ_MIN = 58                         # 高亮框在画面上至少这么高：中文字高约 50 px，抖音竖屏信息流里约 10 pt
+DOC_WHOLE = 4 * FPS                       # 整页（没对准哪一块）停超过 4 秒提醒
+MOVE, FLIP, WIPE = 24, 16, 14             # motion.ts 的 DUR.move / flip / wipe
+GLOSS_SIZE, GLOSS_PAD, GLOSS_MAX, GLOSS_HOLD = 50, 2 * 26 + 6, 16, 2 * FPS   # docpage.tsx 的短译字号、左右内边距加左边那道黄；短译字数上限、至少露几帧
+TEXT_MAX, SCREEN_MAX, PER_MIN = 8, 2, 4   # 叠字每条 ≤ 8 字（数字不算）、同屏 ≤ 2 条、整期每分钟 ≤ 4 条
+PLAIN_TEXT = {"h", "t", "tag", "big", "stamp", "stagger"}   # 按字数、条数管的纯字元素
 BUBBLE_AT = {"left": (220, 650), "right": (1770, 290)}
 BUBBLE_SIZE = {"m": 1.3, "l": 1.6}
 HALF = (60, 90, 700, 810)                 # 半屏出镜卡
@@ -226,6 +233,45 @@ def bubble_rect(spec, sc, layout):
     return (cx - d / 2, cy - d / 2, cx + d / 2, cy + d / 2)
 
 
+def text_len(s):
+    """叠字算几个字：汉字一个算一个、英文一个词算一个；数字、标点、符号不算"""
+    s = MARK.sub("", s)
+    return len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff]", s)) + len(re.findall(r"[A-Za-z]+", s))
+
+
+def doc_views(doc):
+    """文档页每一拍的镜头 → [(缩放, 窗口中心对准页面上的 x, y（归一化）, 对准的框；None = 整页)]，页的 w / h 没填的那拍是 None。
+    和 docpage.tsx 的 viewOf 同一套：有高亮的拍对准这一拍的高亮整句、按行高推到 DOC_READ，放不下按宽放满；中心夹在页内"""
+    beats, pages = doc.get("beats") or [], doc.get("pages") or []
+    ww, wh = DOC_WIN[2] - DOC_WIN[0], DOC_WIN[3] - DOC_WIN[1]
+    keep = lambda c, size, win: 0.5 if size <= win else min(max(c, win / size / 2), 1 - win / size / 2)
+
+    def union(bs):
+        x0, y0 = min(b[0] for b in bs), min(b[1] for b in bs)
+        return [x0, y0, max(b[0] + b[2] for b in bs) - x0, max(b[1] + b[3] for b in bs) - y0]
+
+    focus, line, out = [], [], []
+    for i, b in enumerate(beats):
+        same = i > 0 and beats[i - 1]["page"] == b["page"]
+        hl = b.get("hl") or []
+        focus.append(b["focus"] if "focus" in b else union(hl) if hl else focus[i - 1] if same else None)
+        line.append(max(h[3] for h in hl) if hl else line[i - 1] if same and "focus" not in b else None)
+        pg = pages[b["page"]] if b["page"] < len(pages) else {}
+        pw, ph = pg.get("w") or 0, pg.get("h") or 0
+        if not pw or not ph:
+            out.append(None)
+            continue
+        fit, fb = min(ww / pw, wh / ph) * DOC_FIT, focus[i]
+        if not fb:
+            out.append((fit, 0.5, 0.5, None))
+            continue
+        s = min(DOC_MAX_SCALE, DOC_FOCUS[0] * ww / max(fb[2] * pw, 1e-6), DOC_FOCUS[1] * wh / max(fb[3] * ph, 1e-6))
+        if line[i]: s = min(s, DOC_READ / (line[i] * ph))
+        s = max(s, fit)
+        out.append((s, keep(fb[0] + fb[2] / 2, pw * s, ww), keep(fb[1] + fb[3] / 2, ph * s, wh), fb))
+    return out
+
+
 def check(b, stage=None):
     """→ (Report, stage)"""
     R = Report()
@@ -332,7 +378,9 @@ def check(b, stage=None):
     frames_mode = aroll_frames(spec, tl)
     active = bytearray(total)          # 这一帧画面有变化（或者是出镜全屏 / 模版片子：一直在动）
     text_on = [0] * total              # 这一帧屏上有几条字（按 v2 的数法）
+    cards_on = bytearray(total)        # 这一帧屏上有实体卡（photocard / photorow）：不算字，但也不算呼吸段
     gold_scene, prev_shot, counts = {}, [], {"slam": 0, "solid": 0, "paper": 0, "gradient": 0, "stagger": 0}
+    n_text, n_long = 0, 0              # 整期纯字元素（加短译）的条数、其中超过 TEXT_MAX 字的
     for sc_t in tl["scenes"]:
         f0, dur, steps = sc_t["from"], sc_t["dur"], sc_t["steps"]
         sid = sc_t["scene"]
@@ -366,11 +414,41 @@ def check(b, stage=None):
             tm = item_times(it, steps, hold)
             if tm and tm[1] < dur:
                 for q in range(f0 + tm[1], min(end, f0 + min(dur, tm[2]))): text_on[q] += 1
-        for beat in (sc.get("doc") or {}).get("beats") or []:
-            at = beat.get("at") or 0
-            if at <= n - 1: active[min(total - 1, f0 + steps[at] + (beat.get("delay") or 0))] = 1
-        if any(it.get("name") == "doc" for it in customs):
-            for k in range(f0, min(total, f0 + dur)): text_on[k] += 1   # 文档页整页算 1 条字
+        # 文档页：每一拍算一次变化；从滑入起整页算 1 条字、短译另算 1 条；查高亮在画面上够不够大、有没有被窗口裁掉
+        doc = sc.get("doc") or {}
+        beats = (doc.get("beats") or []) if any(it.get("name") == "doc" for it in customs) else []
+        bt = [steps[min(bb.get("at") or 0, n - 1)] + (bb.get("delay") or 0) for bb in beats]   # 和 DocPage 一样，at 超出这场的要点数按最后一条算
+        doc_t0 = bt[0] if bt and bt[0] < dur else None
+        for t in bt:
+            if t < dur: active[min(total - 1, f0 + t)] = 1
+        if doc_t0 is not None:
+            for k in range(f0 + doc_t0, min(total, f0 + dur)): text_on[k] += 1
+            pages = doc.get("pages") or []
+            for k, pg in enumerate(pages):
+                if not pg.get("w") or not pg.get("h"): R.add("拦", "文档页尺寸", where(), f"doc.pages 第 {k + 1} 页的 w / h 还是 0：截好以后跑 import_docs.py，照它打印的尺寸填")
+            ww = DOC_WIN[2] - DOC_WIN[0]
+            for i, (bb, v) in enumerate(zip(beats, doc_views(doc))):
+                if v is None or bt[i] >= dur: continue
+                s, cx, cy, fb = v
+                pw, ph = pages[bb["page"]]["w"] * s, pages[bb["page"]]["h"] * s
+                ox, oy = DOC_WIN[0] + ww / 2 - cx * pw, DOC_WIN[1] + (DOC_WIN[3] - DOC_WIN[1]) / 2 - cy * ph
+                for h in bb.get("hl") or []:
+                    if h[3] * ph < DOC_READ_MIN:
+                        R.add("拦", "文档字太小", where(bt[i]), f"第 {i + 1} 拍的高亮框在画面上只有约 {h[3] * ph:.0f} px 高（要 ≥ {DOC_READ_MIN}，中文字高约 50 px）：这一拍亮得太长，镜头只能缩着放——拆成两拍各亮半句，或者只亮关键那几个字")
+                    if ox + h[0] * pw < DOC_WIN[0] - 2 or oy + h[1] * ph < DOC_WIN[1] - 2 or ox + (h[0] + h[2]) * pw > DOC_WIN[2] + 2 or oy + (h[1] + h[3]) * ph > DOC_WIN[3] + 2:
+                        R.add("拦", "高亮被裁", where(bt[i]), f"第 {i + 1} 拍的高亮有一截在窗口外：删掉 focus（有高亮的拍自动对准整句），或者让 focus 把整句框进去")
+                end = min(dur, bt[i + 1] if i + 1 < len(beats) else dur)
+                if fb is None and end - bt[i] > DOC_WHOLE:
+                    R.add("提醒", "整页太久", where(bt[i]), f"整页停了 {(end - bt[i]) / FPS:.1f} 秒，整页时正文看不清：整页只用来交代出处（2–3 秒），接着推到要读的那句")
+                g = bb.get("gloss")
+                if g:
+                    n_text += 1
+                    gw = sum(em(c, "sans") for c in MARK.sub("", g)) * GLOSS_SIZE + GLOSS_PAD
+                    if gw > ww - 32: R.add("拦", "短译太长", where(bt[i]), f"第 {i + 1} 拍的短译约 {gw:.0f} px 宽，窗口只有 {ww} px：砍字")
+                    elif text_len(g) > GLOSS_MAX: R.add("提醒", "短译太长", where(bt[i]), f"第 {i + 1} 拍的短译 {text_len(g)} 字：一行、≤ {GLOSS_MAX} 字，只译高亮那句的意思")
+                    tg = max(bt[i] + (FLIP if i and beats[i - 1]["page"] != bb["page"] else 0) + WIPE, bt[i] + MOVE)
+                    if end - tg < GLOSS_HOLD: R.add("提醒", "短译太短", where(bt[i]), f"第 {i + 1} 拍的短译只露 {max(0, end - tg) / FPS:.1f} 秒（要 ≥ {GLOSS_HOLD / FPS:.0f} 秒才读得完）：下一拍往后挪，或者把短译写到前一拍")
+                    for q in range(f0 + tg, min(total, f0 + end)): text_on[q] += 1
         # 分组：框、卡、元素的时间
         boxes, groups = scene_layout(sc, style)
         states, bubble = [], bubble_rect(spec, sc, layout) if spec.get("aroll") else None
@@ -392,14 +470,21 @@ def check(b, stage=None):
                 for ln, w in over:
                     R.add(lvl, "会折行", where(tm[1]), f"「{ln[:16]}」约 {w} px，{'卡里' if kind else '这一栏'}只有 {avail} px 宽，会自动折行：拆成两句或砍字（别缩字号）")
                 timed.append((tm, hgt, wid, it))
-                # v2 数法：stack 每张卡、photorow 每张卡各算 1；graph 每个节点算 1，从节点自己出来算起
+                if it["type"] in PLAIN_TEXT:
+                    n_text += 1
+                    if text_len(it.get("text") or "") > TEXT_MAX:
+                        n_long += 1
+                        R.add("提醒", "字太多", where(tm[1]), f"「{MARK.sub('', it['text'])[:16]}」{text_len(it['text'])} 字：叠字每条 ≤ {TEXT_MAX} 字（数字不算），整句交给口播和字幕，能画成图的画成图")
+                # 同屏数法：stack 每张卡各算 1；graph 每个节点算 1，从节点自己出来算起；实体卡（photocard / photorow）是图，不算字
                 if it["type"] == "graph":
                     spans = [(max(tm[1], steps[min(n - 1, s)] + d), tm[2]) for s, d in graph_node_beats(it)]
                 else:
-                    weight = len(it["items"]) if it["type"] == "stack" else len(it["cards"]) if it["type"] == "photorow" else 1 if it["type"] in TEXT_TYPES | {"photocard"} else 0
+                    weight = len(it["items"]) if it["type"] == "stack" else 1 if it["type"] in TEXT_TYPES else 0
                     spans = [(tm[1], tm[2])] * weight
                 for a, e in spans:
                     for q in range(f0 + int(a), min(total, f0 + min(dur, e))): text_on[q] += 1
+                if it["type"] in ("photocard", "photorow"):
+                    for q in range(f0 + int(tm[1]), min(total, f0 + min(dur, tm[2]))): cards_on[q] = 1
                 if tm[1] < dur: active[min(total - 1, f0 + tm[1])] = 1
                 if tm[2] < dur: active[min(total - 1, f0 + int(tm[2]))] = 1
                 for s, d in sub_beats(it):
@@ -416,7 +501,7 @@ def check(b, stage=None):
             states.append((k, box, kind, card_w, label, timed))
         # 每个变化时刻各组字的框：一组还没收、另一组就来，要在同一时刻比
         rects_by_time = {}
-        for t in sorted({int(x) for *_, timed in states for tm, *_ in timed for x in tm if x < dur}):
+        for t in sorted({int(x) for *_, timed in states for tm, *_ in timed for x in tm if x < dur} | ({doc_t0} if doc_t0 is not None else set())):
             for k, box, kind, card_w, label, timed in states:
                 occ = [(h, w) for (o, a, e), h, w, _ in timed if o <= t < e]
                 if occ and any(a <= t < e for (o, a, e), *_ in timed):
@@ -432,8 +517,8 @@ def check(b, stage=None):
                     seen.add(("right", k)); R.add("拦", "压图标列", where(t), f"{k} 那组字右边到 x≈{r[2]:.0f}，压到抖音右侧图标列（x > {SAFE_RIGHT_X}）")
                 if r[1] < 0 and ("top", k) not in seen:
                     seen.add(("top", k)); R.add("拦", "出画", where(t), f"{k} 那组字顶到 y≈{r[1]:.0f}，出画了")
-                if any(it.get("name") == "doc" for it in customs) and overlap(r, DOC_WIN) and ("doc", k) not in seen:
-                    seen.add(("doc", k)); R.add("拦", "压文档页", where(t), f"{k} 那组字压到右边的文档页窗口：字放 box \"left\"（x 90–990）")
+                if doc_t0 is not None and t >= doc_t0 and overlap(r, DOC_WIN) and ("doc", k) not in seen:
+                    seen.add(("doc", k)); R.add("拦", "压文档页", where(t), f"{k} 那组字在文档页出来以后还在：文档页出来以后这一场不叠字——在文档页滑入前收掉（until），英文短译写进那一拍的 gloss，数字、结论挪到下一场")
                 fm = frames_mode[min(total - 1, f0 + t)] if frames_mode else None
                 if bubble and fm == "bubble" and overlap(r, bubble) and ("bub", k) not in seen:
                     seen.add(("bub", k)); R.add("拦", "小圆压字", where(t), f"出镜小圆（{bubble[0]:.0f}–{bubble[2]:.0f}, {bubble[1]:.0f}–{bubble[3]:.0f}）压到 {k} 那组字：换 arollSide 或给场景 arollPos")
@@ -444,16 +529,23 @@ def check(b, stage=None):
                     if overlap(live[i][1], live[j][1]) and ("pair", live[i][0], live[j][0]) not in seen:
                         seen.add(("pair", live[i][0], live[j][0]))
                         R.add("拦", "字叠字", where(t), f"{live[i][0]} 和 {live[j][0]} 两组字叠在一起：前一组加 until 收掉，或者换个区域")
-        # 同屏超 4
+        # 同屏超 2
         on = [text_on[q] for q in range(f0, min(total, f0 + dur))]
         peak = max(on, default=0)
-        if peak > 4: R.add("提醒", "同屏超4", where(on.index(peak)), f"同屏最多 {peak} 条字（v2 上限 4）：讲述性的字删掉让口播说、前面的字用 until 收掉，或者拆成两场")
+        if peak > SCREEN_MAX: R.add("提醒", f"同屏超{SCREEN_MAX}", where(on.index(peak)), f"同屏最多 {peak} 条字（上限 {SCREEN_MAX}）：讲述性的字删掉让口播说、前面的字用 until 收掉，或者拆成两场；能画成图的画成图")
         numfx = sorted({it["type"] for it in sc.get("items") or [] if it["type"] in ("odometer", "flap", "slam")})
         if len(numfx) >= 2: R.add("提醒", "数值动效", where(), f"一场里同时用了 {'、'.join(numfx)}：数值动效一场一种")
         # 小圆放右下（这场出镜是小圆时）
         if bubble and "bubble" in frames_mode[f0:f0 + dur]:
             cx, cy = (bubble[0] + bubble[2]) / 2, (bubble[1] + bubble[3]) / 2
             if cx > 1500 and cy > 600: R.add("拦", "小圆位置", where(), f"出镜小圆中心在右下（{cx:.0f}, {cy:.0f}）：抖音的点赞列和「全屏观看」按钮压在那里，改右上或左下")
+        # 文档页窗口占满左边和中间：出镜只能是右上的小圆
+        if doc_t0 is not None and frames_mode:
+            modes = set(frames_mode[f0 + doc_t0:f0 + dur])
+            if bubble and "bubble" in modes and overlap(bubble, DOC_WIN):
+                R.add("拦", "小圆压文档页", where(doc_t0), f"出镜小圆（{bubble[0]:.0f}–{bubble[2]:.0f}, {bubble[1]:.0f}–{bubble[3]:.0f}）压到文档页窗口：这一场写 \"arollSide\": \"right\"（右上 x 1640–1900），不放大小圆")
+            if "half" in modes:
+                R.add("拦", "小圆压文档页", where(doc_t0), "文档页出来时出镜是半屏卡，会盖住左半页：这几拍的出镜 cue 改 bubble")
         # 连续三场同图同推拉
         shot = (sc.get("photo"), sc.get("move", "in"))
         prev_shot = (prev_shot + [shot])[-3:]
@@ -464,6 +556,9 @@ def check(b, stage=None):
         if len(its) >= 2: R.add("提醒", "金色大字", sid, f"一场里 {len(its)} 处金色大字（强调色只给一处）")
     for kind, cap in (("slam", 2), ("solid", 2), ("paper", 1), ("gradient", 1), ("stagger", 2)):
         if counts[kind] > cap: R.add("提醒", "次数", ep, f"{kind} 用了 {counts[kind]} 次，一期最多 {cap} 次")
+    minutes = total / FPS / 60
+    if n_text > PER_MIN * minutes:
+        R.add("提醒", "叠字总量", ep, f"整期叠字 {n_text} 条（其中超过 {TEXT_MAX} 字的 {n_long} 条），{minutes:.1f} 分钟最多 {math.floor(PER_MIN * minutes)} 条（每分钟 {PER_MIN} 条）：讲述性的删，整句交给口播和字幕，能画成图的画成图")
 
     # ---- 8 秒无变化（出镜全屏 / 半屏时人在说话，算有变化；出镜切换那一帧算变化）----
     if frames_mode:
@@ -486,7 +581,7 @@ def check(b, stage=None):
         z = chapters[i + 1]["from"] if i + 1 < len(chapters) else total
         best, run = 0, 0
         for f in range(a, z):
-            ok = text_on[f] == 0 and (frames_mode is None or frames_mode[f] in ("bubble", "full", "half"))
+            ok = text_on[f] == 0 and not cards_on[f] and (frames_mode is None or frames_mode[f] in ("bubble", "full", "half"))
             run = run + 1 if ok else 0
             best = max(best, run)
         if best < BREATH: R.add("提醒", "呼吸段", f"第 {ch.get('chapter', i + 1)} 章", f"没有 3 秒以上没字的呼吸段（最长 {best / FPS:.1f} 秒）：挑一处讲述性的要点不上字，留给出镜和底图")

@@ -277,7 +277,6 @@
         }
       },
       "doc": {
-        "maxZoom": 4,
         "pages": [
           {
             "src": "ep16/docs/D01.png",
@@ -488,7 +487,6 @@
         }
       },
       "doc": {
-        "maxZoom": 4,
         "pages": [
           {
             "src": "ep16/docs/D01.png",
@@ -735,7 +733,6 @@
         }
       },
       "doc": {
-        "maxZoom": 4,
         "pages": [
           {
             "src": "ep16/docs/D03.png",

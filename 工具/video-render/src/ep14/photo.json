@@ -559,7 +559,6 @@
         }
       },
       "doc": {
-        "maxZoom": 4.5,
         "pages": [
           {
             "src": "ep14/docs/D02.png",
