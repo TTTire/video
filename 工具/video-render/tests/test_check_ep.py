@@ -152,3 +152,14 @@ def test_text_length_ignores_digits(ai07):
                                    {"type": "h", "text": "以前靠轮船带消息：十来天", "at": 0, "delay": 220}]
     long = [f for f in reminders(b) if f["kind"] == "字太多" and f["where"].startswith("switch")]
     assert len(long) == 1 and "十来天" in long[0]["msg"]
+
+
+def test_diagram_counts_as_one(ai07):
+    """因果链 stack 三张整组算 1 条字：再加一条 h 也只有 2 条，不报同屏超 2；卡上的词超 8 字照样报"""
+    b = copy.deepcopy(ai07)
+    scene(b, "switch")["items"] = [{"type": "h", "text": "油价一涨", "at": 0, "delay": 0},
+                                   {"type": "stack", "at": 0, "delay": 60, "items": [{"big": "油价涨"}, {"big": "运费涨"}, {"big": "菜价涨", "small": "最后摊到每一顿饭的菜钱上"}]}]
+    found = [f for f in reminders(b) if f["where"].startswith("switch")]
+    assert not any(f["kind"] == "同屏超2" for f in found)
+    long = [f for f in found if f["kind"] == "字太多"]
+    assert len(long) == 1 and "最后摊到" in long[0]["msg"]

@@ -37,6 +37,7 @@ MOVE, FLIP, WIPE = 24, 16, 14             # motion.ts 的 DUR.move / flip / wipe
 GLOSS_SIZE, GLOSS_PAD, GLOSS_MAX, GLOSS_HOLD = 50, 2 * 26 + 6, 16, 2 * FPS   # docpage.tsx 的短译字号、左右内边距加左边那道黄；短译字数上限、至少露几帧
 TEXT_MAX, SCREEN_MAX, PER_MIN = 8, 2, 4   # 叠字每条 ≤ 8 字（数字不算）、同屏 ≤ 2 条、整期每分钟 ≤ 4 条
 PLAIN_TEXT = {"h", "t", "tag", "big", "stamp", "stagger"}   # 按字数、条数管的纯字元素
+LABELS = {"stack": ("items", ("big", "small")), "graph": ("nodes", ("text", "title")), "photorow": ("cards", ("title",)), "photocard": (None, ("title",))}   # 图里的字（每张卡、每个节点上的词）也按 TEXT_MAX 管
 BUBBLE_AT = {"left": (220, 650), "right": (1770, 290)}
 BUBBLE_SIZE = {"m": 1.3, "l": 1.6}
 HALF = (60, 90, 700, 810)                 # 半屏出镜卡
@@ -475,12 +476,16 @@ def check(b, stage=None):
                     if text_len(it.get("text") or "") > TEXT_MAX:
                         n_long += 1
                         R.add("提醒", "字太多", where(tm[1]), f"「{MARK.sub('', it['text'])[:16]}」{text_len(it['text'])} 字：叠字每条 ≤ {TEXT_MAX} 字（数字不算），整句交给口播和字幕，能画成图的画成图")
-                # 同屏数法：stack 每张卡各算 1；graph 每个节点算 1，从节点自己出来算起；实体卡（photocard / photorow）是图，不算字
+                key, fields = LABELS.get(it["type"], (None, ()))
+                for part in ((it.get(key) or []) if key else [it]):
+                    for lab in (part.get(k) for k in fields):
+                        if lab and text_len(lab) > TEXT_MAX:
+                            R.add("提醒", "字太多", where(tm[1]), f"{it['type']} 里的「{MARK.sub('', lab)[:16]}」{text_len(lab)} 字：图里每个词 ≤ {TEXT_MAX} 字，解释交给口播")
+                # 同屏数法：stack、graph 是图，整张算 1（graph 从第一个节点出来算起）；实体卡（photocard / photorow）是图，不算字
                 if it["type"] == "graph":
-                    spans = [(max(tm[1], steps[min(n - 1, s)] + d), tm[2]) for s, d in graph_node_beats(it)]
+                    spans = [(min((max(tm[1], steps[min(n - 1, s)] + d) for s, d in graph_node_beats(it)), default=tm[1]), tm[2])]
                 else:
-                    weight = len(it["items"]) if it["type"] == "stack" else 1 if it["type"] in TEXT_TYPES else 0
-                    spans = [(tm[1], tm[2])] * weight
+                    spans = [(tm[1], tm[2])] if it["type"] in TEXT_TYPES | {"stack"} else []
                 for a, e in spans:
                     for q in range(f0 + int(a), min(total, f0 + min(dur, e))): text_on[q] += 1
                 if it["type"] in ("photocard", "photorow"):
