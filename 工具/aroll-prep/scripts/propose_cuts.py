@@ -3,7 +3,7 @@
 用法: python scripts/propose_cuts.py <words.json> [--audio 媒体 | --no-audio] [--seams 01:34.8,05:05.5 | --no-seams]
       [--pause 0.70] [--clause-pause 0.55] [--window 20] [--similarity 0.67] [--out 剪切清单.md] [--merge]
 
-规则（按 ep9–ep11、AI04–AI07 七期定稿清单校准，见 剪辑skill优化计划 阶段 5）：
+规则（按 ep9–ep11、AI04–AI07 七期定稿清单校准，参数说明见 README §3）：
 - 停顿按音频能量量（16kHz、20ms RMS、10ms 步长，低于 -45 dBFS 算静音）：句末停顿 > 0.70s 压到 0.35s，逗号 / 句内停顿 > 0.55s 压到 0.25s；
   两段静音中间夹的一下短响（≤ 0.25s、没有字）并进停顿一起量。音频默认取 words.json 里的 media（相对 words.json 所在文件夹），
   找不到就用同文件夹同名的 mp4；都没有就退回逐字空隙，表头注明「未用音频」。
