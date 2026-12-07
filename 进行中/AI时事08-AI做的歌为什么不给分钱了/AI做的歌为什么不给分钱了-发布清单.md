@@ -1,0 +1,158 @@
+# AI做的歌为什么不给分钱了 — 发布清单
+
+## 推荐标题
+
+1. **AI做的歌为什么不给分钱了** - 主推：直接落到 YouTube 12 月 4 日「不下架但断分成」的新规本身，人人听歌都会好奇原因，标题、开头、结尾兑现同一个承诺。
+2. **YouTube为什么断AI歌的钱** - 备选：带平台名、冲突更冲，适合 B 站和关注 AI 新闻的观众。
+3. **不删AI歌只断钱，有多狠** - 备选：第 3 章「换激励比删歌狠」的判断，适合抖音刷信息流；好奇心略弱于问句版。
+
+> 这期是四周实验 W8 的实验组（替换暂缓的 AI 客服）：发布时标题照上面现象先行写，别改成「公地悲剧」这类概念名。
+
+## 封面图片 Prompt
+
+> 使用方法：在 Image2 或 Image2.5 中同时上传一张清晰本人照片，并完整粘贴下方 Prompt。本人照片只用于人物身份和面部细节参考。
+
+封面标题：
+`AI歌为什么不给分钱了`
+
+备选标题：
+- 不删AI歌只断钱
+- AI造歌为什么不分钱了
+
+一句视觉方案：
+微俯近景偏右机位，本人站在深夜独立录音室的物理调音台前，平静思索（5/10），右手拇指果断按在一枚推到底的实体静音推子上，推子上方一排电平灯柱正从暖琥珀色跌灭成暗红，主色暗琥珀金 + 黑胶碳黑 + 警示朱红。
+
+Image2 / Image2.5 一段式 Prompt：
+```text
+Use the uploaded portrait as the sole identity reference for the same adult host. Preserve the host's recognizable facial geometry, face shape, eye spacing, eyes, nose and mouth, natural skin tone, visible age range and realistic facial texture; retain recognizable hairstyle and eyewear. Do not copy the portrait's clothing, pose, background, composition or lighting. Create a high-impact 3:4 vertical Chinese knowledge-video thumbnail about “YouTube not deleting AI songs, only cutting off their subscription payout channel to stop zero-cost flooding of a fixed royalty pool”; make clear that it is not about “AI music sounding bad or platforms banning AI tools”. Show the host in a slightly high-angle close-medium shot positioned in the lower-right foreground, with a natural calm analytical expression (5/10 intensity), leaning slightly forward with one right hand firmly pulling down a physical channel fader to the off stop, visibly interacting with one dominant visual anchor: a professional analog studio mixing console fader channel whose vertical LED level meter drops from warm amber to muted dark red while neighboring channels stay warmly lit. Use desktop hands-on composition so the conflict “the track still plays, only the payout switch is shut off” is clear at a glance, inside a coherent late-night independent recording studio with only out-of-focus studio monitors, acoustic foam panels and warm amber console bokeh. Establish three non-overlapping focal levels: headline first, recognizable face second, visual anchor third. Reserve the upper 20–28 percent for the exact Simplified Chinese headline arranged in exactly two lines: top line “AI歌为什么”, bottom line “不给分钱了”, in extra-bold condensed sans-serif typography; “不给分钱了” in bright yellow and the rest in pure white, with an ultra-thick black outline, strong offset shadow and subtle 3D extrusion, readable at small mobile-thumbnail size. No English subtitle. Keep the face, eyes, headline, hands and anchor unobstructed. Use dark amber gold, vinyl carbon black and muted crimson warning accents, crisp cinematic commercial lighting, clean facial key light, coherent warm amber rim light, strong depth, saturated but controlled color, sharp subject separation and premium photo-realistic compositing. Show only one host, one dominant anchor and one coherent scene. Explicitly exclude musical notes floating in air, robot DJs, glowing neon soundwaves, broken guitars, dollar bills flying, padlocks or red X bans. No real brand logos, watermark, social-media interface, QR code, sticker, banner strip, extra text, gibberish Chinese, split screen, duplicated person, duplicated object, face distortion, plastic skin, malformed hands, extra fingers or clutter. Cinematic lighting, hyper-realistic, 8k resolution.
+```
+
+<!-- COVER_DNA v2 | archetype=桌面实测 | shot=微俯近景偏右机位 | position=画面中下偏右 | expression=平静思索5/10 | anchor_type=object | anchor=录音室调音台上一枚被拉到底的静音推子与转暗电平灯柱 | interaction=右手单手按住推子拉到底 | scene=深夜独立录音室调音台前 | outfit=黑色圆领卫衣 | palette=暗琥珀金+黑胶碳黑+警示朱红 | light=调音台暖琥珀反光+面部干净主光 -->
+
+## 标签
+
+AI, 人工智能, AI音乐, YouTube, 版权分成, 公地悲剧, 经济学, 商业认知, 像素呼吸, AI经济学
+
+## 发布文案
+
+B 站：
+
+> 12 月 4 号，YouTube 宣布了一条新规：完全由 AI 生成的歌，以后不再参与音乐订阅分成。怪的是，它既不封号，也不下架，这些歌照样搜得到、照样能听——只关掉分钱的口子。
+>
+> 是因为 AI 歌难听吗？法国流媒体 Deezer 找调研机构做过 9000 人盲测，97% 的人根本听不出 AI 歌和真人歌的区别。真正把平台逼急的，是另一组数：Deezer 每天收到约 9 万首纯 AI 歌、峰值超过当日新上传的一半，可高达 85% 的播放是刷量作弊；Tidal 过去 90 天上传的歌里 43% 是 AI，其中 96% 三个月零播放。
+>
+> 没人听的歌，靠刷播放怎么赚钱？因为音乐流媒体的订阅分成是一个固定大小的池子——蛋糕总共这么大，谁占的播放份额高，谁就切走更大一块。今年 10 月美国司法部刚判了一个案子：北卡一位音乐人用 AI 造几十万首歌、拿 1 万个机器人号循环刷播，单月在 YouTube Music 家庭套餐刷出 8090 万次，是同期泰勒·斯威夫特的近 9 倍，从版税池抽走 809 万美元。
+>
+> 经济学管这个叫公地悲剧：AI 把造歌成本打到接近零，刷量等于免费往公用草场上赶几十万只羊，草场被啃秃的代价摊给了所有真人音乐人。不删歌、只断钱，比一刀切封禁省事得多。
+>
+> 假如以后视频、播客平台也把「纯 AI 内容」踢出分成池，「AI 帮了忙」和「全是 AI 做的」，你觉得这条线该划在哪儿？评论区聊聊。
+
+抖音：
+
+> 97% 的人听不出 AI 歌和真人歌的区别，YouTube 却突然不给纯 AI 歌分订阅钱了——还不下架、不封号。
+> 因为流媒体订阅分成是一个固定大小的池子，有人用 AI 造几十万首歌加机器人刷量，一个月刷赢泰勒近 9 倍，抽走 809 万美元。
+> 不删歌，只关掉分钱水龙头，比封号狠多了。
+> 以后视频平台要是也这么划，「AI 辅助」和「纯 AI」线该划在哪？
+> #AI音乐 #YouTube #公地悲剧 #经济学 #商业认知
+
+## 发布时间
+
+- 首选：12-08（周二）12:00，B 站 + 抖音同步
+- 次选：12-09（周三）12:00（正好赶上 Tidal 12-09 封禁生效当天）
+- 保底：12-10（周四）20:30
+
+## 背景音乐（Suno）
+
+**音乐定位：** 深夜独立录音室的克制律动——暖琥珀调音台光、干净的拨弦贝斯与闷拍敲击；核心张力是「歌还在播，分钱的闸拉下来了」，旁白绝对优先，不要电子夜店感，也不要悲情弦乐。
+
+**情绪弧线：** 开场用一记克制的低频脉冲带出反常 → 中段用干燥稳定的木质敲击推数字与司法部案情 → 讲「公地悲剧」和切蛋糕时留一拍透明电钢琴和弦 → 结尾落回暖而未完的毛毡钢琴余味，把问题留给观众
+
+**Suno Prompt（直接粘贴，打开 Instrumental 开关，歌词栏留空）：**
+
+> Late-night independent recording studio underscore, warm amber desk-lamp glow and dry analog console texture, built on a restrained muted upright-bass pulse, crisp brushed snare, subtle wooden rim-clicks, and sparse warm Rhodes and felt-piano voicings. Keep the mid-range open and uncluttered so a single speaking voice sits clearly on top; no bright lead melody. The arc opens with a calm, inquisitive pulse hinting at an anomaly, tightens slightly into a steady investigative groove as upload numbers and streaming fraud math unfold, opens briefly on a clear warm piano chord at the tragedy-of-the-commons realization, then resolves into an understated, lingering studio-room fade without melodrama. Around 86 BPM feel, strictly instrumental only, no vocals, no vocal chops, no humming, no choir, no spoken word, no whispers, no ad-libs, no vocal samples, no intrusive lead melody, no abrupt EDM drop, no corporate inspirational climax.
+
+## 画面与素材清单
+
+### 全局风格
+- 本期视觉方案：深夜独立录音室的琥珀暖暗调——焦糖琥珀金、暗黑胶红棕底、暖褐罩色、左上大字、柔切、无黑边、无颗粒。和上一期（AI07：冷蓝黑 + 香槟金 + 右侧右对齐 + 硬切）换了布局、配色、罩色、入场 4 项；和 12 期（墨绿 + 滑入 + 颗粒）换了配色、罩色、入场、颗粒 4 项。
+<!-- STYLE_DNA layout=topleft gold=#E5A952 coral=#D95B50 teal=#5EB2A0 bg=#0D0807 dim=#C2B8B2 tint=#2B1510 tintOpacity=0.26 enter=blur letterbox=0 grain=0 -->
+- 风格：写实电影感摄影，独立录音室 / 深夜书房 / 机房暖暗光、浅景深、35mm；**画面里不要有任何文字**（屏幕波形可以虚化，招牌、界面按钮、数字都不要，字由代码加）
+- 一致性：先出 1 张主场景（S01 深夜录音室调音台）定调，之后所有录音室场景用它垫图；暖琥珀台灯 + 暗红电平光作为全片视觉锚
+- 规格：16:9，宽 ≥ 2560（即梦 2752×1536 直接可用），JPG/PNG，文件名带编号如 `S01.jpg`
+- 提示词前缀（每张都拼在前面）：`写实摄影，电影感，深夜独立录音室与生活场景，暗琥珀暖光配黑胶深色阴影，浅景深，35mm 镜头，画面无文字，16:9`
+- 留白：每张图注明文字放哪一侧，那一侧构图留 35–45% 相对干净的区域（代码会压暗，不必纯色）
+
+### 分场景
+
+| # | 场景 id | 起始要点 | 这段在讲什么 | 图 | 叠字 | 环境声 |
+|---|---|---|---|---|---|---|
+| 01 | hook | 0.1 | 12 月 4 号 YouTube 新规：纯 AI 歌退出音乐订阅分成，不封不删 | D01 D02（底图 S01） | [document#1] 先亮 D01 标题，翻到 D02 高亮 "exclude tracks that are fully AI from subscription payouts"；短译：将完全由 AI 生成的曲目排除出订阅分成 | — |
+| 02 | blind | 0.3 | 误判以为难听，9000 人盲测 97% 听不出区别 | S02 | 「**97%** 听不出真假」 | — |
+| 03 | intro | 0.5 | 栏目句：AI 做的歌为什么不给分钱了（出镜） | S01 | — | — |
+| 04 | chapter | 1.0 | 第 1 章 章节卡 | — | — | — |
+| 05 | taste | 1.1 | 平时刷到口水歌顺手划走，以为嫌难听（呼吸段，出镜） | S03 | — | — |
+| 06 | deezer | 1.2 | ★ Deezer 每天收 9 万首纯 AI 歌，峰值超一半 | D03（底图 S04） | [document#2] 高亮 "AI music has surpassed 50% of new music uploads"；短译：AI 音乐首次超过每日新上传总数的一半 | — |
+| 07 | tidal_stat | 1.3 | Tidal 43% 到 60% 是 AI，但 96% 零播放 | S05 | 对比卡 tab（签：Tidal 上传）「43%–60% 是 AI」、tab（签：近三月播放）「((96% 零播放))」 | — |
+| 08 | fraud | 1.4 | Deezer 纯 AI 歌只占 1%–3% 播放，85% 是刷量作弊（全站 8%） | S06 | 柱状图（代码）对比 85% vs 8%「((85%)) 刷量作弊」 | — |
+| 09 | bridge1 | 1.5 | 压根不是给你听的，没人听怎么赚钱？（呼吸段，出镜） | S04 | — | — |
+| 10 | chapter | 2.0 | 第 2 章 章节卡 | — | — | — |
+| 11 | pool | 2.1 | 固定大小的订阅分成池，像切固定大小的蛋糕 | S07 | 「**固定池子** 按占比分」 | — |
+| 12 | doj | 2.3 | ★ 美国司法部宣判 Michael Smith：8090 万次 vs 泰勒 930 万次，抽走 809 万美元 | D04 D05（底图 S08） | [document#4] 先亮 D04 标题，翻到 D05 高亮 "9.3 million…80.9 million…$8,091,843.64"；短译：同期泰勒 930 万次，机器人刷出 8090 万次，没收 809 万美元 | — |
+| 13 | commons | 2.4 | 公地悲剧定义：非排他 + 竞争性，加勒比海海螺 | D06（底图 S09） | [document#5] 高亮 "nonexcludable and rivalrous common resources" 与 "tragedy of the commons"；短译：谁都能进、你拿走别人就少一份的资源，容易被用秃 | — |
+| 14 | pasture | 2.5 | 音乐池变公用草场：AI 零成本放羊，真人音乐人扛稀释 | S10 | 因果链 stack「零成本放羊」「((真人被稀释))」 | — |
+| 15 | split | 2.6 | 平台分叉：Tidal 一刀切封禁 vs YouTube 不删只断分成 | S11 | 对比卡 tab（签：Tidal · 12-09）「一刀切封禁」、tab（签：YouTube · 12-04）「**不删歌只断钱**」 | — |
+| 16 | humble | 2.7 | 关掉分钱水龙头 + 坦白请大家指正（呼吸段，出镜） | S01 | — | — |
+| 17 | chapter | 3.0 | 第 3 章 章节卡 | — | — | — |
+| 18 | boundary | 3.1 | 边界：完全 AI 与部分 AI 界线未写死、广告分成未提（呼吸段，出镜） | S12 | — | — |
+| 19 | rule | 3.2 | 冲垮的不是耳朵，是按旧成本定下来的分钱规矩 | S13 | 「冲垮**旧分钱规矩**」 | — |
+| 20 | class_q | 3.3 | 课上记过的问题：内容变便宜后稀缺的是什么 | S14 | 「内容便宜 稀缺什么」 | — |
+| 21 | ending | 3.4 | ★ 回到 YouTube 新规：改激励比删歌省事 + 结尾金句 | S01 | 结尾金句（h140 全宽 stagger）「**不让灌水赚到钱**」「比删歌更省事」 | — |
+| 22 | outro | 3.5 | 留给大家的问题：视频播客跟进时，AI 辅助与纯 AI 界线划在哪（呼吸段，出镜） | S02 | — | — |
+
+### 出图清单（共 14 张）
+
+先出 **S01**，确认风格后用它垫图出其余。
+
+| 编号 | 画面 | 文字放哪侧 | 用在 |
+|---|---|---|---|
+| S01 | 深夜独立录音室近景，木质控制台上一排暖琥珀背光实体推子，其中一枚推子被拉到最底端、上方电平灯转暗红，右侧窗外黑夜虚化，主体偏右 | TL | 01, 03, 16, 21 |
+| S02 | 深夜安静房间里，一位年轻人戴着头戴式监听耳机闭眼听歌，侧面特写，暖色台灯勾勒轮廓，主体靠右 | TL | 02, 22 |
+| S03 | 昏暗客厅沙发边，一只手拿着亮屏手机正往上滑走，手机屏幕只见柔和虚化的光、无文字，近景偏右 | TL | 05 |
+| S04 | 深夜机房或暗调桌面上，成排闪烁微弱琥珀指示灯的音频存储硬盘阵列，浅景深绵延向后，主体靠右 | TL | 06, 09 |
+| S05 | 空荡无人的一间黑胶唱片试听室，书架塞满无字纯色唱片封套，只有一盏孤灯打在右侧空椅上 | TW | 07 |
+| S06 | 暗光桌面上摆着七八台亮着微弱虚化冷光屏幕的旧手机，排列整齐无人触碰，斜拍浅景深，主体靠右 | TL | 08 |
+| S07 | 暖暗木桌上，一块刚切过几刀的圆形原味蛋糕放在瓷盘里，旁边放着一把金属蛋糕刀，微俯特写偏右 | TL | 11 |
+| S08 | 深夜安静的空演播厅舞台，一只立式复古电容麦克风孤零零站在右侧暖光追光里，周围暗黑 | TL | 12 |
+| S09 | 清晨微凉海边浅滩，几只天然海螺散在浅水沙地上，远处一艘模糊的小渔船剪影，主体靠右 | TL | 13 |
+| S10 | 傍晚低斜金色阳光下的开阔草场，远处大片羊群密集涌向同一块发黄的草坡，前景空旷留暗部，主体靠右 | TL | 14 |
+| S11 | 两条并排但方向不同的暗色调岔路或双声道音频跳线面板，一侧插头被拔出悬空、另一侧仍插着亮暖灯，居中对称 | TW | 15 |
+| S12 | 录音室玻璃隔断特写，一边是木吉他与麦克风，另一边是发光的虚化电子设备轮廓，两半交界模糊，主体靠右 | TL | 18 |
+| S13 | 一张旧式机械节拍器摆在深色木桌上，摆针偏向一侧停住，旁边是一副折叠的监听耳机，暖侧光偏右 | TL | 19 |
+| S14 | 大学阶梯教室靠后视角，暖黄灯光下木桌上一本摊开的空白纸质笔记本（纸面仅有极淡的灰色等距横线，无字）和一支钢笔，主体靠右 | TL | 20 |
+
+补音效：ambience-录音室（极低频空调底噪与安静房间的微弱电流声，可选）
+
+### 卡内小图
+
+本期不用卡内小图。
+
+### 文档页截图（写稿侧截，不用出图）
+
+| 编号 | 截的是什么 | 高亮哪一句 | 对应事实核对 | 用在 |
+|---|---|---|---|---|
+| D01 | YouTube 官方博客 2026-12-04 首页标题与环球音乐引语 | 标题 "How we're protecting and rewarding artists as AI changes music" | 1 | 01 |
+| D02 | 同一博客中段 "Subscription payouts favor human artists" 与嗓音检测段 | "exclude tracks that are fully AI from subscription payouts, which keeps more of what fans pay going to human artists" | 1 | 01 |
+| D03 | Deezer Newsroom 2026-07-21 官方公告顶部配图与大标题 | "Deezer: AI music has surpassed 50% of new music uploads for the first time" | 2 | 06 |
+| D04 | 美国司法部纽约南区 2026-10-06 宣判通稿顶部标题与判刑首段 | "Sentenced To 18 Months In Prison" | 4 | 12 |
+| D05 | 同一司法部通稿正文：固定版税池原理 + Taylor Swift 9.3M vs 80.9M + 没收额 | "Royalty payments are made proportionately…from a pool of funds"；"9.3 million…80.9 million times"；"$8,091,843.64 in forfeiture" | 4 | 12 |
+| D06 | OpenStax《微观经济学原理》第 3 版 13.3 节 "Common Resources and the Tragedy of the Commons" | "goods that are nonexcludable and rivalrous common resources"；"tragedy of the commons" | 5 | 13 |
+
+## 事实核对
+
+1. YouTube 官方博客 2026-12-04《How we're protecting and rewarding artists as AI changes music》，Waleed Diab（Global Head of Recorded Music Business Development）署名（[链接](https://blog.youtube/news-and-events/youtube-ai-music-artist-protections/)）：三项措施——推出歌手嗓音模仿检测工具（likeness detection for singing voices）、将完全由 AI 生成的曲目排除出音乐订阅分成（"exclude tracks that are fully AI from subscription payouts, which keeps more of what fans pay going to human artists"）、推荐优先真人创作并减少低质量 AI 曲目传播。TechCrunch 2026-12-05（[链接](https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/)）与 Variety 2026-12-04（[链接](https://variety.com/2026/music/news/youtube-demonetize-ai-music-1236966009/)）交叉核对：歌曲不下架、不封禁，部分 AI 辅助曲目不受影响，公告未说明广告分成处理方式。用在 0.1、0.2、2.6、3.1、3.4。
+2. Deezer Newsroom 2026-07-21《AI Music Tops 50% of Daily Uploads on Deezer》（[链接](https://newsroom-deezer.com/2026/07/ai-music-exceeds-50-percent-daily-uploads-deezer/)）：每日收到约 90,000 首纯 AI 生成歌曲，2026 年 6 月峰值超过每日新上传总数的 50%；纯 AI 曲目仅占全站播放量 1%–3%，但 2025 年高达 85% 的纯 AI 播放被识别为刷量作弊（全站整体作弊率为 8%）；2025 年 11 月委托 Ipsos 在 8 国（美/加/巴/英/法/荷/德/日）对 9,000 人做盲测（2 首 AI + 1 首真人），97% 听不出区别。用在 0.4、1.2、1.4、3.4。
+3. CBC News 2026-11-24《Tidal is banning fully AI-generated music from its platform》（[链接](https://www.cbc.ca/news/entertainment/tidal-bans-ai-generated-music-9.7434370)），转引 Tidal 官方声明（tidal.com 原文受 DataDome 拦截，用 CBC 与 Irish Times 交叉核对）：自 2026 年 12 月 9 日起拒收并删除所有 100% AI 生成曲目（AI 辅助仍允许）；过去 90 天上传曲目中 43% 为 AI 生成，11 月 6 日峰值达 60%，但其中 96% 在过去三个月零播放。删歌总数不同媒体报 2700 万或 2900 万，卡上不报总数。用在 1.3、2.6。
+4. 美国司法部纽约南区检察官办公室 2026-10-06 宣判通稿（PR 26-284）《North Carolina Man Sentenced To 18 Months In Prison For Super Intelligence-Assisted Music Streaming Fraud》（[链接](https://www.justice.gov/usao-sdny/pr/north-carolina-man-sentenced-18-months-prison-super-intelligence-assisted-music)）：原文阐明流媒体分成机制为 "Royalty payments are made proportionately to musicians and songwriters from a pool of funds"；北卡罗来纳州 54 岁男子 Michael Smith（2017–2024 作案，2026-03-19 认罪，2026-10-06 宣判）用 AI 生成数十万首歌，高峰期同时运行 10,000 个机器人账号刷播；2023 年 4 月 Taylor Swift 全曲库在 YouTube Music 家庭套餐获 930 万次播放，同期 Smith 机器人账号在家庭套餐刷出 8090 万次（80.9 ÷ 9.3 ≈ 8.7 倍，推算说「将近 9 倍」）；非法获利超 800 万美元，判处 18 个月监禁并没收 $8,091,843.64。用在 2.1、2.3。
+5. OpenStax《Principles of Microeconomics 3e》第 13.3 节 "Common Resources and the 'Tragedy of the Commons'"（[链接](https://openstax.org/books/principles-microeconomics-3e/pages/13-3-public-goods)）：定义公用资源（common resources）兼具非排他性（nonexcludable）与竞争性（rivalrous），举加勒比海女王海螺（queen conch）被过度捕捞至 1986 年起美国实质禁捕为例，并注明 Garrett Hardin 1968 年在 *Science* 提出 "tragedy of the commons"。用在 2.4。
+6. 随记与推断/示意：3.3 课上问题「当内容更便宜之后，稀缺的是生成能力，还是创意与分发？」出自本人随记 2026-11-04；2.2「切固定大小的蛋糕」、2.5「公用草场放羊」为本期的机制类比；3.4「一千万首歌」为口语比喻，不是官方删歌数；3.5 视频/播客平台跟进为假设问题；全部 S01–S14 为示意摄影，非当事人现场。
+7. 选题库分工与没用的材料：本期占了 `26/100` 公地悲剧「共享固定分账池被零成本 AI 灌水稀释」的切口，以后做 `26/100` 时改讲经典渔业 / 牧场 / 公共道路拥堵，不再用流媒体音乐和 Michael Smith 案；原暂缓的 `AI时事08-AI客服` 释放了 `35/100` 道德风险切口。没用的材料：CISAC & PMP Strategy「2028 年创作者近 25% 收入（40 亿欧元）面临风险」（预测数，不用）；Spotify 2026-10 删除 5000 万+7500 万首垃圾曲目（已有 Deezer 与 Tidal 一手数据，再加会堆砌）；起诉阶段媒体口径「1000 万美元」（已被 2026-10-06 宣判没收额 809 万美元替代）。
