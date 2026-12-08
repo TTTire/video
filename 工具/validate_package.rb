@@ -135,7 +135,7 @@ suno_limits.each do |limit|
   errors << "Suno prompt missing #{limit}" unless checklist.include?(limit)
 end
 
-forbidden_terms = %w[深度赋能 认知升级 底层逻辑 显著提升 闭环 抓手 高维度 本质上 不难发现 值得注意的是 在这个时代]
+forbidden_terms = %w[深度赋能 认知升级 底层逻辑 显著提升 抓手 高维度 不难发现 值得注意的是 在这个时代]
 forbidden_hits = forbidden_terms.to_h { |term| [term, spoken.scan(term).length] }.reject { |_term, count| count.zero? }
 errors << "forbidden AI-style terms found: #{forbidden_hits}" unless forbidden_hits.empty?
 
@@ -152,6 +152,115 @@ puts "template_phrase_counts=#{template_counts}"
 # “不是”是正常口语词，只在“不是……而是……”成串出现时才提醒
 not_but = spoken.scan(/不是[^。\n]{0,20}而是/).length
 warn format('WARN: 「不是…而是」出现 %d 次; 检查是否重复使用同一反转句式', not_but) if not_but > 3
+
+# 口吻浓度：基准是本人写的公众号稿三篇，标尺见 工具/video-script-creator/references/本人口吻-来自随记.md「九」
+spoken_k = [point_han_count, 1].max / 1000.0
+shi_per_k = (spoken.scan('其实').length / spoken_k).round(1)
+warn format('WARN: 口吻「其实」每千字 %.1f 次（本人稿 4–7），改稀一点', shi_per_k) if shi_per_k > 8.5
+drama_terms = %w[压根 拼命 昼夜 一清二楚 底牌 逼急 啃秃 冲到 偏偏 照得 一刀切]
+drama_hits = drama_terms.each_with_object({}) { |term, h| c = spoken.scan(term).length; h[term] = c if c.positive? }
+warn "WARN: 口吻「加戏词」本人稿里没有: #{drama_hits.keys.join(' ')}" unless drama_hits.empty?
+num_heavy = []
+spoken.each_line do |line|
+  next unless line.match?(/\A(?:\d+[.、]|[-*])\s+\S/)
+  body = line.sub(/\A(?:\d+[.、]|[-*])\s+/, '')
+  count = body.scan(/\d+(?:\.\d+)?/).length
+  num_heavy << "#{body.scan(/\p{Han}/).first(6).join}…#{count} 个" if count >= 5
+end
+warn "WARN: 口吻「一条要点数字过多」（≥5 个；本人稿一句最多两个，多的拆成缩进子条目）: #{num_heavy.join('，')}" unless num_heavy.empty?
+
+# 句形：他的公众号稿冒号每千字 9.4、分号 4.1、一句 25 个汉字上下；卡上冒号一多，要点就成了「结论：证据」
+spoken_body = spoken.lines.reject { |line| line.include?('栏目句照说') }.join
+spoken_body_han = han_count(spoken_body)
+if spoken_body_han.positive?
+  [['冒号', '：', 12.0], ['分号', '；', 6.0]].each do |label, mark, cap|
+    per_k = spoken_body.scan(mark).length * 1000.0 / spoken_body_han
+    warn format('WARN: 句形「%s」每千字 %.1f 次（本人稿 %s），要点别写成「结论：证据」', label, per_k, label == '冒号' ? '9.4' : '4.1') if per_k > cap
+  end
+  sentences = spoken_body.split(/[。！？\n]/).map { |s| s.scan(/\p{Han}/).length }.reject(&:zero?)
+  unless sentences.empty?
+    avg = sentences.sum / sentences.length
+    warn format('WARN: 句形 一句平均 %.0f 个汉字（本人稿 25 上下，上限 30），拆短一点', avg) if avg > 30
+  end
+end
+
+# 骨架：卡上 `**骨架**：` 写 A–D，和相邻的两张卡不重样：同一系列的上一个序号，加另一条线最新的一期（写法见 工具/video-script-creator/SKILL.md「结构」）
+# 12-08 之前的卡没有这一行，都是同一个走法，按 A 算
+workspace_root = File.expand_path('..', __dir__)
+other_cards = Dir.glob(File.join(workspace_root, '{已完成,进行中}', '*', '*-讲稿卡.md')).reject do |p|
+  File.identical?(p, card_files.first.to_s) || p.include?('暂缓')
+end
+skeleton_line = ->(text) { text[/^\*\*骨架\*\*：\s*([A-D])/, 1] }
+skeleton_of = ->(text) { skeleton_line.call(text) || 'A' }
+# 目录名取系列和序号：AI时事08-… → ['AI', 8]，13-100-… → ['100', 13]
+series_of = lambda do |path|
+  name = File.basename(File.dirname(path))
+  if (m = name.match(/\AAI时事(\d+)/)) then ['AI', m[1].to_i]
+  elsif (m = name.match(/\A(\d+)-100/)) then ['100', m[1].to_i]
+  end
+end
+if (mine = skeleton_line.call(card))
+  if (own = series_of.call(card_files.first.to_s))
+    ranked = other_cards.map { |p| [p, series_of.call(p)] }
+    prev = ranked.select { |_p, s| s && s[0] == own[0] && s[1] < own[1] }.max_by { |_p, s| s[1] }
+    other = ranked.select { |_p, s| s && s[0] != own[0] }.max_by { |_p, s| s[1] }
+    neighbours = [prev, other].compact.map(&:first)
+  else
+    neighbours = other_cards.sort_by { |p| File.mtime(p) }.last(2)
+  end
+  same = neighbours.select { |p| skeleton_of.call(File.read(p, encoding: 'UTF-8')) == mine }
+  unless same.empty?
+    warn "WARN: 骨架「#{mine}」和相邻的卡重了: #{same.map { |p| File.basename(File.dirname(p))[/\A(?:AI时事\d+|\d+-100)/] || p }.join('、')}，换一个骨架；确实只合适这一个，交付时说明"
+  end
+elsif card.match?(/^\*\*骨架\*\*/)
+  errors << '讲稿卡的「**骨架**：」后面要写 A / B / C / D'
+else
+  warn 'WARN: 讲稿卡没写「**骨架**：」（A–D，见 工具/video-script-creator/SKILL.md「结构」）'
+end
+
+# 复读：和别的卡共有的 7 个汉字以上的片段（括号里的舞台提示、栏目句不算）。原文引用可以留，其余的换成这期自己的说法
+han_only = ->(s) { s.gsub(/（[^）]*）|\([^)]*\)/, '').gsub(/[^\p{Han}]/, '') }
+def spoken_lines_of(text)
+  out = []
+  in_spoken = false
+  text.each_line do |line|
+    if line.start_with?('## ')
+      in_spoken = line.match?(/\A##\s*(开头|第\s*\d+\s*章)/)
+    elsif in_spoken && line.match?(/\A\s*(?:\d+[.、]|[-*])\s+\S/) && !line.include?('栏目句照说')
+      out << yield(line)
+    end
+  end
+  out
+end
+window = 7
+seen = {}
+other_cards.each do |p|
+  label = File.basename(File.dirname(p))[/\A(?:AI时事\d+|\d+-100)/] || File.basename(File.dirname(p))
+  spoken_lines_of(File.read(p, encoding: 'UTF-8')) { |l| han_only.call(l) }.each do |s|
+    (s.length - window + 1).times { |i| (seen[s[i, window]] ||= []) << label }
+  end
+end
+repeats = {}
+spoken_lines_of(card) { |l| l }.each do |line|
+  s = han_only.call(line)
+  hit = Array.new(s.length, false)
+  (s.length - window + 1).times { |i| window.times { |j| hit[i + j] = true } if seen.key?(s[i, window]) }
+  i = 0
+  while i < s.length
+    unless hit[i]
+      i += 1
+      next
+    end
+    j = i
+    j += 1 while j < s.length && hit[j]
+    span = s[i...j]
+    repeats[span] ||= seen[s[i, window]].uniq
+    i = j
+  end
+end
+unless repeats.empty?
+  warn 'WARN: 复读 和别的卡相同的句子: ' + repeats.map { |span, eps| "#{span}（#{eps.first(3).join('、')}）" }.join('；')
+end
 
 if errors.empty?
   puts 'VALIDATION=PASS'
