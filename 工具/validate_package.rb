@@ -153,6 +153,22 @@ puts "template_phrase_counts=#{template_counts}"
 not_but = spoken.scan(/不是[^。\n]{0,20}而是/).length
 warn format('WARN: 「不是…而是」出现 %d 次; 检查是否重复使用同一反转句式', not_but) if not_but > 3
 
+# 口吻浓度：基准是本人写的公众号稿三篇，标尺见 工具/video-script-creator/references/本人口吻-来自随记.md「九」
+spoken_k = [point_han_count, 1].max / 1000.0
+shi_per_k = (spoken.scan('其实').length / spoken_k).round(1)
+warn format('WARN: 口吻「其实」每千字 %.1f 次（本人稿 4–7），改稀一点', shi_per_k) if shi_per_k > 8.5
+drama_terms = %w[压根 拼命 昼夜 一清二楚 底牌 逼急 啃秃 冲到 偏偏 照得 一刀切]
+drama_hits = drama_terms.each_with_object({}) { |term, h| c = spoken.scan(term).length; h[term] = c if c.positive? }
+warn "WARN: 口吻「加戏词」本人稿里没有: #{drama_hits.keys.join(' ')}" unless drama_hits.empty?
+num_heavy = []
+spoken.each_line do |line|
+  next unless line.match?(/\A(?:\d+[.、]|[-*])\s+\S/)
+  body = line.sub(/\A(?:\d+[.、]|[-*])\s+/, '')
+  count = body.scan(/\d+(?:\.\d+)?/).length
+  num_heavy << "#{body.scan(/\p{Han}/).first(6).join}…#{count} 个" if count >= 5
+end
+warn "WARN: 口吻「一条要点数字过多」（≥5 个；本人稿一句最多两个，多的拆成缩进子条目）: #{num_heavy.join('，')}" unless num_heavy.empty?
+
 if errors.empty?
   puts 'VALIDATION=PASS'
   exit 0

@@ -4,7 +4,7 @@
 
 1. **AI做的歌为什么不给分钱了** - 主推：直接落到 YouTube 12 月 4 日「不下架但断分成」的新规本身，人人听歌都会好奇原因，标题、开头、结尾兑现同一个承诺。
 2. **YouTube为什么断AI歌的钱** - 备选：带平台名、冲突更冲，适合 B 站和关注 AI 新闻的观众。
-3. **不删AI歌只断钱，有多狠** - 备选：第 3 章「换激励比删歌狠」的判断，适合抖音刷信息流；好奇心略弱于问句版。
+3. **不删AI歌只断钱** - 备选：第 3 章「改分钱规则比删歌省事」的判断，适合抖音刷信息流；好奇心略弱于问句版。
 
 > 这期是四周实验 W8 的实验组（替换暂缓的 AI 客服）：发布时标题照上面现象先行写，别改成「公地悲剧」这类概念名。
 
@@ -37,21 +37,21 @@ AI, 人工智能, AI音乐, YouTube, 版权分成, 公地悲剧, 经济学, 商�
 
 B 站：
 
-> 12 月 4 号，YouTube 宣布了一条新规：完全由 AI 生成的歌，以后不再参与音乐订阅分成。怪的是，它既不封号，也不下架，这些歌照样搜得到、照样能听——只关掉分钱的口子。
+> 12 月 4 号，YouTube 发了一条新规：完全由 AI 生成的歌，以后不再参与音乐订阅分成。怪的是，它既不封号，也不下架，这些歌照样搜得到、照样能听，只是把分钱的口子关了。
 >
-> 是因为 AI 歌难听吗？法国流媒体 Deezer 找调研机构做过 9000 人盲测，97% 的人根本听不出 AI 歌和真人歌的区别。真正把平台逼急的，是另一组数：Deezer 每天收到约 9 万首纯 AI 歌、峰值超过当日新上传的一半，可高达 85% 的播放是刷量作弊；Tidal 过去 90 天上传的歌里 43% 是 AI，其中 96% 三个月零播放。
+> 是因为 AI 歌难听吗？法国流媒体 Deezer 找调研机构做过 9000 人盲测，97% 的人听不出 AI 歌和真人歌的区别。理由是另一组数：Deezer 每天收到大约 9 万首纯 AI 歌，Tidal 过去三个月上传的歌里 43% 是 AI，其中 96% 零播放；这些歌的播放里，高达 85% 是刷量作弊。
 >
-> 没人听的歌，靠刷播放怎么赚钱？因为音乐流媒体的订阅分成是一个固定大小的池子——蛋糕总共这么大，谁占的播放份额高，谁就切走更大一块。今年 10 月美国司法部刚判了一个案子：北卡一位音乐人用 AI 造几十万首歌、拿 1 万个机器人号循环刷播，单月在 YouTube Music 家庭套餐刷出 8090 万次，是同期泰勒·斯威夫特的近 9 倍，从版税池抽走 809 万美元。
+> 没人听的歌，靠刷播放怎么赚钱？因为音乐流媒体的订阅分成是一个固定大小的池子：会员费装进同一个池子，按播放占比分。今年 10 月美国司法部宣判了一个案子：一位音乐人用 AI 造几十万首歌、拿机器人账号循环刷播，2023 年 4 月在 YouTube Music 家庭套餐刷出 8090 万次，差不多是同期泰勒·斯威夫特的 9 倍，拿走 809 万美元。
 >
-> 经济学管这个叫公地悲剧：AI 把造歌成本打到接近零，刷量等于免费往公用草场上赶几十万只羊，草场被啃秃的代价摊给了所有真人音乐人。不删歌、只断钱，比一刀切封禁省事得多。
+> 经济学管这个叫公地悲剧：AI 把造歌成本压到接近零，刷量等于免费往公用草场上赶羊，草场变薄的代价摊给了所有真人音乐人。YouTube 不删歌、只把纯 AI 歌移出分成池，比全部删掉省事。
 >
-> 假如以后视频、播客平台也把「纯 AI 内容」踢出分成池，「AI 帮了忙」和「全是 AI 做的」，你觉得这条线该划在哪儿？评论区聊聊。
+> 假如以后视频、播客平台也把「纯 AI 内容」移出分成池，「AI 帮了忙」和「全是 AI 做的」，你觉得这条线该划在哪儿？评论区聊聊。
 
 抖音：
 
-> 97% 的人听不出 AI 歌和真人歌的区别，YouTube 却突然不给纯 AI 歌分订阅钱了——还不下架、不封号。
-> 因为流媒体订阅分成是一个固定大小的池子，有人用 AI 造几十万首歌加机器人刷量，一个月刷赢泰勒近 9 倍，抽走 809 万美元。
-> 不删歌，只关掉分钱水龙头，比封号狠多了。
+> 97% 的人听不出 AI 歌和真人歌的区别，YouTube 却不再给纯 AI 歌分订阅钱了——还不下架、不封号。
+> 因为流媒体订阅分成是一个固定大小的池子，有人用 AI 造几十万首歌加机器人刷量，一个月刷出泰勒的近 9 倍，拿走 809 万美元。
+> 不删歌，只把分钱的口子关掉，比全部删掉省事。
 > 以后视频平台要是也这么划，「AI 辅助」和「纯 AI」线该划在哪？
 > #AI音乐 #YouTube #公地悲剧 #经济学 #商业认知
 
@@ -92,21 +92,21 @@ B 站：
 | 04 | chapter | 1.0 | 第 1 章 章节卡 | — | — | — |
 | 05 | taste | 1.1 | 平时刷到口水歌顺手划走，以为嫌难听（呼吸段，出镜） | S03 | — | — |
 | 06 | deezer | 1.2 | ★ Deezer 每天收 9 万首纯 AI 歌，峰值超一半 | D03（底图 S04） | [document#2] 高亮 "AI music has surpassed 50% of new music uploads"；短译：AI 音乐首次超过每日新上传总数的一半 | — |
-| 07 | tidal_stat | 1.3 | Tidal 43% 到 60% 是 AI，但 96% 零播放 | S05 | 对比卡 tab（签：Tidal 上传）「43%–60% 是 AI」、tab（签：近三月播放）「((96% 零播放))」 | — |
-| 08 | fraud | 1.4 | Deezer 纯 AI 歌只占 1%–3% 播放，85% 是刷量作弊（全站 8%） | S06 | 柱状图（代码）对比 85% vs 8%「((85%)) 刷量作弊」 | — |
-| 09 | bridge1 | 1.5 | 压根不是给你听的，没人听怎么赚钱？（呼吸段，出镜） | S04 | — | — |
+| 07 | tidal_stat | 1.3 | Tidal 过去三个月上传的歌 43% 是 AI，其中 96% 零播放 | S05 | 对比卡 tab（签：Tidal 上传）「43% 是 AI」、tab（签：近三月播放）「((96% 零播放))」 | — |
+| 08 | fraud | 1.4 | 纯 AI 歌的播放里 85% 是刷量作弊，全站平均 8% | S06 | 柱状图（代码）对比 85% vs 8%「((85%)) 刷量作弊」 | — |
+| 09 | bridge1 | 1.5 | 一开始就不是给人听的，没人听怎么赚钱？（呼吸段，出镜） | S04 | — | — |
 | 10 | chapter | 2.0 | 第 2 章 章节卡 | — | — | — |
 | 11 | pool | 2.1 | 固定大小的订阅分成池，像切固定大小的蛋糕 | S07 | 「**固定池子** 按占比分」 | — |
-| 12 | doj | 2.3 | ★ 美国司法部宣判 Michael Smith：8090 万次 vs 泰勒 930 万次，抽走 809 万美元 | D04 D05（底图 S08） | [document#4] 先亮 D04 标题，翻到 D05 高亮 "9.3 million…80.9 million…$8,091,843.64"；短译：同期泰勒 930 万次，机器人刷出 8090 万次，没收 809 万美元 | — |
-| 13 | commons | 2.4 | 公地悲剧定义：非排他 + 竞争性，加勒比海海螺 | D06（底图 S09） | [document#5] 高亮 "nonexcludable and rivalrous common resources" 与 "tragedy of the commons"；短译：谁都能进、你拿走别人就少一份的资源，容易被用秃 | — |
+| 12 | doj | 2.3 | ★ 美国司法部宣判 Michael Smith：8090 万次 vs 泰勒 930 万次，拿走 809 万美元 | D04 D05（底图 S08） | [document#4] 先亮 D04 标题，翻到 D05 高亮 "9.3 million…80.9 million…$8,091,843.64"；短译：同期泰勒 930 万次，机器人刷出 8090 万次，没收 809 万美元 | — |
+| 13 | commons | 2.4 | 公地悲剧定义：谁都能用、拿走一份别人就少一份，加勒比海海螺 | D06（底图 S09） | [document#5] 高亮 "nonexcludable and rivalrous common resources" 与 "tragedy of the commons"；短译：谁都能用，拿走一份别人就少一份 | — |
 | 14 | pasture | 2.5 | 音乐池变公用草场：AI 零成本放羊，真人音乐人扛稀释 | S10 | 因果链 stack「零成本放羊」「((真人被稀释))」 | — |
-| 15 | split | 2.6 | 平台分叉：Tidal 一刀切封禁 vs YouTube 不删只断分成 | S11 | 对比卡 tab（签：Tidal · 12-09）「一刀切封禁」、tab（签：YouTube · 12-04）「**不删歌只断钱**」 | — |
-| 16 | humble | 2.7 | 关掉分钱水龙头 + 坦白请大家指正（呼吸段，出镜） | S01 | — | — |
+| 15 | split | 2.6 | 平台分叉：Tidal 全部删掉 vs YouTube 不删只断分成 | S11 | 对比卡 tab（签：Tidal · 12-09）「全部删掉」、tab（签：YouTube · 12-04）「**不删歌只断钱**」 | — |
+| 16 | humble | 2.7 | 关掉分钱的口子 + 坦白请大家指正（呼吸段，出镜） | S01 | — | — |
 | 17 | chapter | 3.0 | 第 3 章 章节卡 | — | — | — |
 | 18 | boundary | 3.1 | 边界：完全 AI 与部分 AI 界线未写死、广告分成未提（呼吸段，出镜） | S12 | — | — |
-| 19 | rule | 3.2 | 冲垮的不是耳朵，是按旧成本定下来的分钱规矩 | S13 | 「冲垮**旧分钱规矩**」 | — |
+| 19 | rule | 3.2 | 先变的不是耳朵，是按旧成本定下来的分钱规矩 | S13 | 「先变的是分钱规矩」 | — |
 | 20 | class_q | 3.3 | 课上记过的问题：内容变便宜后稀缺的是什么 | S14 | 「内容便宜 稀缺什么」 | — |
-| 21 | ending | 3.4 | ★ 回到 YouTube 新规：改激励比删歌省事 + 结尾金句 | S01 | 结尾金句（h140 全宽 stagger）「**不让灌水赚到钱**」「比删歌更省事」 | — |
+| 21 | ending | 3.4 | ★ 回到 YouTube 新规：不靠删歌，改分钱规则 + 结尾金句 | S01 | 结尾金句（h140 全宽 stagger）「**不让灌水赚到钱**」「比删歌更省事」 | — |
 | 22 | outro | 3.5 | 留给大家的问题：视频播客跟进时，AI 辅助与纯 AI 界线划在哪（呼吸段，出镜） | S02 | — | — |
 
 ### 出图清单（共 14 张）
@@ -150,9 +150,9 @@ B 站：
 ## 事实核对
 
 1. YouTube 官方博客 2026-12-04《How we're protecting and rewarding artists as AI changes music》，Waleed Diab（Global Head of Recorded Music Business Development）署名（[链接](https://blog.youtube/news-and-events/youtube-ai-music-artist-protections/)）：三项措施——推出歌手嗓音模仿检测工具（likeness detection for singing voices）、将完全由 AI 生成的曲目排除出音乐订阅分成（"exclude tracks that are fully AI from subscription payouts, which keeps more of what fans pay going to human artists"）、推荐优先真人创作并减少低质量 AI 曲目传播。TechCrunch 2026-12-05（[链接](https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/)）与 Variety 2026-12-04（[链接](https://variety.com/2026/music/news/youtube-demonetize-ai-music-1236966009/)）交叉核对：歌曲不下架、不封禁，部分 AI 辅助曲目不受影响，公告未说明广告分成处理方式。用在 0.1、0.2、2.6、3.1、3.4。
-2. Deezer Newsroom 2026-07-21《AI Music Tops 50% of Daily Uploads on Deezer》（[链接](https://newsroom-deezer.com/2026/07/ai-music-exceeds-50-percent-daily-uploads-deezer/)）：每日收到约 90,000 首纯 AI 生成歌曲，2026 年 6 月峰值超过每日新上传总数的 50%；纯 AI 曲目仅占全站播放量 1%–3%，但 2025 年高达 85% 的纯 AI 播放被识别为刷量作弊（全站整体作弊率为 8%）；2025 年 11 月委托 Ipsos 在 8 国（美/加/巴/英/法/荷/德/日）对 9,000 人做盲测（2 首 AI + 1 首真人），97% 听不出区别。用在 0.4、1.2、1.4、3.4。
-3. CBC News 2026-11-24《Tidal is banning fully AI-generated music from its platform》（[链接](https://www.cbc.ca/news/entertainment/tidal-bans-ai-generated-music-9.7434370)），转引 Tidal 官方声明（tidal.com 原文受 DataDome 拦截，用 CBC 与 Irish Times 交叉核对）：自 2026 年 12 月 9 日起拒收并删除所有 100% AI 生成曲目（AI 辅助仍允许）；过去 90 天上传曲目中 43% 为 AI 生成，11 月 6 日峰值达 60%，但其中 96% 在过去三个月零播放。删歌总数不同媒体报 2700 万或 2900 万，卡上不报总数。用在 1.3、2.6。
-4. 美国司法部纽约南区检察官办公室 2026-10-06 宣判通稿（PR 26-284）《North Carolina Man Sentenced To 18 Months In Prison For Super Intelligence-Assisted Music Streaming Fraud》（[链接](https://www.justice.gov/usao-sdny/pr/north-carolina-man-sentenced-18-months-prison-super-intelligence-assisted-music)）：原文阐明流媒体分成机制为 "Royalty payments are made proportionately to musicians and songwriters from a pool of funds"；北卡罗来纳州 54 岁男子 Michael Smith（2017–2024 作案，2026-03-19 认罪，2026-10-06 宣判）用 AI 生成数十万首歌，高峰期同时运行 10,000 个机器人账号刷播；2023 年 4 月 Taylor Swift 全曲库在 YouTube Music 家庭套餐获 930 万次播放，同期 Smith 机器人账号在家庭套餐刷出 8090 万次（80.9 ÷ 9.3 ≈ 8.7 倍，推算说「将近 9 倍」）；非法获利超 800 万美元，判处 18 个月监禁并没收 $8,091,843.64。用在 2.1、2.3。
+2. Deezer Newsroom 2026-07-21《AI Music Tops 50% of Daily Uploads on Deezer》（[链接](https://newsroom-deezer.com/2026/07/ai-music-exceeds-50-percent-daily-uploads-deezer/)）：每日收到约 90,000 首纯 AI 生成歌曲，2026 年 6 月峰值超过每日新上传总数的 50%；纯 AI 曲目仅占全站播放量 1%–3%，但 2025 年高达 85% 的纯 AI 播放被识别为刷量作弊（全站整体作弊率为 8%）；2025 年 11 月委托 Ipsos 在 8 国（美/加/巴/英/法/荷/德/日）对 9,000 人做盲测（2 首 AI + 1 首真人），97% 听不出区别。用在 0.4、1.2、1.4。
+3. CBC News 2026-11-24《Tidal is banning fully AI-generated music from its platform》（[链接](https://www.cbc.ca/news/entertainment/tidal-bans-ai-generated-music-9.7434370)），转引 Tidal 官方声明（tidal.com 原文受 DataDome 拦截，用 CBC 与 Irish Times 交叉核对）：自 2026 年 12 月 9 日起拒收并删除所有 100% AI 生成曲目（AI 辅助仍允许）；过去 90 天上传曲目中 43% 为 AI 生成，11 月 6 日峰值达 60%，但其中 96% 在过去三个月零播放。删歌总数不同媒体报 2700 万或 2900 万，卡上不报总数；峰值 60% 不进口播，90 天说成「过去三个月」。用在 1.3、2.6。
+4. 美国司法部纽约南区检察官办公室 2026-10-06 宣判通稿（PR 26-284）《North Carolina Man Sentenced To 18 Months In Prison For Super Intelligence-Assisted Music Streaming Fraud》（[链接](https://www.justice.gov/usao-sdny/pr/north-carolina-man-sentenced-18-months-prison-super-intelligence-assisted-music)）：原文阐明流媒体分成机制为 "Royalty payments are made proportionately to musicians and songwriters from a pool of funds"；北卡罗来纳州 54 岁男子 Michael Smith（2017–2024 作案，2026-03-19 认罪，2026-10-06 宣判）用 AI 生成数十万首歌，高峰期同时运行 10,000 个机器人账号刷播；2023 年 4 月 Taylor Swift 全曲库在 YouTube Music 家庭套餐获 930 万次播放，同期 Smith 机器人账号在家庭套餐刷出 8090 万次（80.9 ÷ 9.3 ≈ 8.7 倍，推算说「差不多 9 倍」）；非法获利超 800 万美元，判处 18 个月监禁并没收 $8,091,843.64。用在 2.1、2.3。
 5. OpenStax《Principles of Microeconomics 3e》第 13.3 节 "Common Resources and the 'Tragedy of the Commons'"（[链接](https://openstax.org/books/principles-microeconomics-3e/pages/13-3-public-goods)）：定义公用资源（common resources）兼具非排他性（nonexcludable）与竞争性（rivalrous），举加勒比海女王海螺（queen conch）被过度捕捞至 1986 年起美国实质禁捕为例，并注明 Garrett Hardin 1968 年在 *Science* 提出 "tragedy of the commons"。用在 2.4。
-6. 随记与推断/示意：3.3 课上问题「当内容更便宜之后，稀缺的是生成能力，还是创意与分发？」出自本人随记 2026-11-04；2.2「切固定大小的蛋糕」、2.5「公用草场放羊」为本期的机制类比；3.4「一千万首歌」为口语比喻，不是官方删歌数；3.5 视频/播客平台跟进为假设问题；全部 S01–S14 为示意摄影，非当事人现场。
+6. 随记与推断/示意：3.3 课上问题「当内容更便宜之后，稀缺的是生成能力，还是创意与分发？」出自本人随记 2026-11-04（这一节已从随记移出，现收录于 `Dify知识库/王淼森_公众号.html`）；2.2「切固定大小的蛋糕」、2.5「公用草场放羊」为本期的机制类比；2.3「差不多 9 倍」为推算（80.9 ÷ 9.3 ≈ 8.7）；3.5 视频/播客平台跟进为假设问题；全部 S01–S14 为示意摄影，非当事人现场。
 7. 选题库分工与没用的材料：本期占了 `26/100` 公地悲剧「共享固定分账池被零成本 AI 灌水稀释」的切口，以后做 `26/100` 时改讲经典渔业 / 牧场 / 公共道路拥堵，不再用流媒体音乐和 Michael Smith 案；原暂缓的 `AI时事08-AI客服` 释放了 `35/100` 道德风险切口。没用的材料：CISAC & PMP Strategy「2028 年创作者近 25% 收入（40 亿欧元）面临风险」（预测数，不用）；Spotify 2026-10 删除 5000 万+7500 万首垃圾曲目（已有 Deezer 与 Tidal 一手数据，再加会堆砌）；起诉阶段媒体口径「1000 万美元」（已被 2026-10-06 宣判没收额 809 万美元替代）。
