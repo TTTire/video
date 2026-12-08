@@ -20,6 +20,77 @@
       "dim": "#CFC4B5"
     }
   },
+  "aroll": {
+    "src": "ep13/aroll.mp4",
+    "idle": "bubble",
+    "bubbleView": 0.64,
+    "bubbleFaceAt": 0.33,
+    "hideOn": [
+      "chapter",
+      "series"
+    ],
+    "cues": [
+      {
+        "at": [
+          "0.1",
+          "0.2"
+        ],
+        "mode": "full",
+        "max": 4.2
+      },
+      {
+        "at": [
+          "1.1",
+          "1.2"
+        ],
+        "mode": "full"
+      },
+      {
+        "at": [
+          "1.4",
+          "2.0"
+        ],
+        "mode": "full"
+      },
+      {
+        "at": [
+          "2.3",
+          "2.4"
+        ],
+        "mode": "half"
+      },
+      {
+        "at": [
+          "2.4",
+          "2.5"
+        ],
+        "mode": "full"
+      },
+      {
+        "at": [
+          "2.7",
+          "2.8"
+        ],
+        "mode": "full",
+        "max": 7.0
+      },
+      {
+        "at": [
+          "3.3",
+          "3.4"
+        ],
+        "mode": "full",
+        "max": 5.8
+      },
+      {
+        "at": [
+          "3.5",
+          "3.6"
+        ],
+        "mode": "full"
+      }
+    ]
+  },
   "scenes": [
     {
       "id": "hook",
@@ -49,13 +120,13 @@
           ],
           "size": 96,
           "at": 0,
-          "delay": 144
+          "delay": 140
         },
         {
           "type": "h",
           "text": "[[两倍多]]",
           "at": 0,
-          "delay": 216
+          "delay": 235
         }
       ]
     },
@@ -84,7 +155,7 @@
         "seg": "吃喝烟酒",
         "rest": "其他花销",
         "at": 0,
-        "delay": 205,
+        "delay": 190,
         "y": 150
       },
       "items": [
@@ -102,7 +173,7 @@
           ],
           "box": "hook",
           "at": 0,
-          "delay": 297
+          "delay": 305
         }
       ]
     },
@@ -129,28 +200,28 @@
           "text": "武汉 · 一位 78 岁的国家记账户",
           "box": "who",
           "at": 0,
-          "delay": 180,
+          "delay": 88,
           "until": 0,
-          "untilDelay": 584
+          "untilDelay": 500
         },
         {
           "type": "h",
           "text": "3.5 斤胡萝卜 5 元",
           "at": 0,
-          "delay": 387
+          "delay": 313
         },
         {
           "type": "h",
           "text": "在外吃晚餐 24.78 元",
           "at": 0,
-          "delay": 522
+          "delay": 417
         },
         {
           "type": "h",
           "text": "全国 16 万户，天天记账",
           "box": "all",
           "at": 0,
-          "delay": 594
+          "delay": 523
         }
       ]
     },
@@ -162,14 +233,6 @@
       "grad": "none",
       "enterSfx": null,
       "arollSide": "right",
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -193,12 +256,6 @@
             "at": 0,
             "delay": 30,
             "page": 0,
-            "focus": [
-              0.28,
-              0.12,
-              0.44,
-              0.4
-            ],
             "hl": [
               [
                 0.3171,
@@ -210,19 +267,13 @@
           },
           {
             "at": 0,
-            "delay": 145,
+            "delay": 120,
             "page": 1
           },
           {
             "at": 0,
-            "delay": 185,
+            "delay": 140,
             "page": 1,
-            "focus": [
-              0.09,
-              0.47,
-              0.6,
-              0.16
-            ],
             "hl": [
               [
                 0.1116,
@@ -234,7 +285,7 @@
           },
           {
             "at": 0,
-            "delay": 189,
+            "delay": 240,
             "page": 1,
             "hl": [
               [
@@ -247,7 +298,7 @@
           },
           {
             "at": 0,
-            "delay": 324,
+            "delay": 380,
             "page": 1,
             "focus": null
           }
@@ -257,20 +308,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "这一栏叫“食品烟酒”",
-          "box": "left",
-          "at": 0,
-          "delay": 54
-        },
-        {
-          "type": "t",
-          "text": "烟、酒、下馆子、点外卖都算在里面",
-          "box": "left",
-          "at": 0,
-          "delay": 171
         }
       ]
     },
@@ -301,14 +338,14 @@
           "text": "ENGEL'S LAW",
           "box": "en",
           "at": 0,
-          "delay": 249
+          "delay": 114
         },
         {
           "type": "h",
           "text": "全国平均：29.3%",
           "box": "ans",
           "at": 0,
-          "delay": 432
+          "delay": 296
         }
       ]
     },
@@ -342,13 +379,13 @@
           "type": "h",
           "text": "记了 60 多年账",
           "at": 0,
-          "delay": 180
+          "delay": 187
         },
         {
           "type": "t",
           "text": "1956 年起 · 8 本 · 近 5 万笔",
           "at": 0,
-          "delay": 405
+          "delay": 361
         },
         {
           "type": "h",
@@ -356,7 +393,9 @@
           "quote": true,
           "box": "say",
           "at": 0,
-          "delay": 621
+          "delay": 568,
+          "until": 0,
+          "untilDelay": 783
         }
       ]
     },
@@ -385,7 +424,7 @@
           "textfx": "gradient",
           "size": 112,
           "at": 0,
-          "delay": 108,
+          "delay": 73,
           "sfx": "impact",
           "vol": 0.3
         },
@@ -393,20 +432,20 @@
           "type": "t",
           "text": "吃喝烟酒的钱 ÷ 全部消费支出",
           "at": 0,
-          "delay": 324
+          "delay": 186
         },
         {
           "type": "h",
           "text": "不是除以工资",
           "at": 0,
-          "delay": 513
+          "delay": 321
         },
         {
           "type": "t",
           "text": "按收入算：2025 年只有 19.9%",
           "box": "inc",
           "at": 0,
-          "delay": 549
+          "delay": 404
         }
       ]
     },
@@ -427,14 +466,6 @@
       "grad": "none",
       "enterSfx": null,
       "arollSide": "right",
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -456,14 +487,8 @@
           },
           {
             "at": 0,
-            "delay": 174,
+            "delay": 60,
             "page": 0,
-            "focus": [
-              0.04,
-              0.72,
-              0.62,
-              0.17
-            ],
             "hl": [
               [
                 0.0527,
@@ -475,7 +500,18 @@
           },
           {
             "at": 0,
-            "delay": 498,
+            "delay": 280,
+            "page": 0,
+            "focus": [
+              0.04,
+              0.72,
+              0.62,
+              0.17
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 440,
             "page": 0,
             "hl": [
               [
@@ -488,19 +524,27 @@
           },
           {
             "at": 1,
-            "delay": 36,
+            "delay": 15,
             "page": 1
           },
           {
             "at": 1,
-            "delay": 306,
+            "delay": 130,
             "page": 1,
-            "focus": [
-              0.03,
-              0.28,
-              0.94,
-              0.19
+            "hl": [
+              [
+                0.063,
+                0.371,
+                0.443,
+                0.046
+              ]
             ],
+            "gloss": "约 30 个国家 · 40 来项住户调查"
+          },
+          {
+            "at": 1,
+            "delay": 360,
+            "page": 1,
             "hl": [
               [
                 0.2182,
@@ -508,7 +552,8 @@
                 0.6309,
                 0.0485
               ]
-            ]
+            ],
+            "gloss": "恩格尔定律在所有调查里都成立"
           }
         ]
       },
@@ -516,45 +561,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "1857 · 恩格尔",
-          "box": "left",
-          "at": 0,
-          "delay": 91,
-          "until": 1
-        },
-        {
-          "type": "t",
-          "text": "比利时工人家庭的收支账",
-          "box": "left",
-          "at": 0,
-          "delay": 257,
-          "until": 1
-        },
-        {
-          "type": "h",
-          "text": "收入越高，吃的占比越低",
-          "box": "left",
-          "at": 0,
-          "delay": 597,
-          "until": 1
-        },
-        {
-          "type": "h",
-          "text": "约 30 个国家 · 40 来项调查",
-          "box": "left",
-          "at": 1,
-          "delay": 126
-        },
-        {
-          "type": "t",
-          "text": "恩格尔定律在所有调查里都成立",
-          "quote": true,
-          "box": "left",
-          "at": 1,
-          "delay": 369
         }
       ]
     },
@@ -576,17 +582,17 @@
           "type": "h",
           "text": "收入涨 10%",
           "at": 0,
-          "delay": 225,
+          "delay": 206,
           "until": 0,
-          "untilDelay": 387
+          "untilDelay": 334
         },
         {
           "type": "h",
           "text": "吃的钱涨不到 10%",
           "at": 0,
-          "delay": 288,
+          "delay": 271,
           "until": 0,
-          "untilDelay": 387
+          "untilDelay": 334
         }
       ]
     },
@@ -625,14 +631,14 @@
         "seg": "吃喝烟酒",
         "rest": "其他花销",
         "at": 0,
-        "delay": 117,
+        "delay": 118,
         "noteAt": [
           0,
-          171
+          266
         ],
         "normAt": [
           0,
-          495
+          549
         ],
         "y": 300
       },
@@ -645,7 +651,7 @@
           "type": "h",
           "text": "**吃那一份被摊薄了**",
           "at": 0,
-          "delay": 414
+          "delay": 477
         }
       ]
     },
@@ -657,30 +663,6 @@
       "grad": "none",
       "enterSfx": null,
       "arollSide": "right",
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 140,
-          "w": 860,
-          "align": "left",
-          "card": "tab",
-          "label": "吃的钱 · 年均"
-        },
-        "left2": {
-          "x": 90,
-          "y": 430,
-          "w": 860,
-          "align": "left",
-          "card": "tab",
-          "label": "全家总支出 · 年均"
-        },
-        "say": {
-          "x": 90,
-          "y": 300,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -697,18 +679,18 @@
           },
           {
             "at": 0,
-            "delay": 144,
+            "delay": 75,
             "page": 0,
             "focus": [
               0.0,
-              0.86,
+              0.84,
               1.0,
-              0.13
+              0.15
             ]
           },
           {
             "at": 0,
-            "delay": 279,
+            "delay": 280,
             "page": 0,
             "hl": [
               [
@@ -721,7 +703,18 @@
           },
           {
             "at": 0,
-            "delay": 396,
+            "delay": 475,
+            "page": 0,
+            "focus": [
+              0.0,
+              0.86,
+              1.0,
+              0.13
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 575,
             "page": 0,
             "hl": [
               [
@@ -734,7 +727,7 @@
           },
           {
             "at": 0,
-            "delay": 495,
+            "delay": 715,
             "page": 0,
             "hl": [
               [
@@ -759,7 +752,18 @@
           },
           {
             "at": 0,
-            "delay": 717,
+            "delay": 940,
+            "page": 0,
+            "focus": [
+              0.0,
+              0.84,
+              1.0,
+              0.15
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 1120,
             "page": 0,
             "clear": true,
             "focus": null
@@ -770,32 +774,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "666.63 → 9260.69",
-          "box": "left",
-          "at": 0,
-          "delay": 396,
-          "until": 0,
-          "untilDelay": 717
-        },
-        {
-          "type": "h",
-          "text": "1437.63 → 49986.85",
-          "box": "left2",
-          "at": 0,
-          "delay": 495,
-          "until": 0,
-          "untilDelay": 717
-        },
-        {
-          "type": "t",
-          "text": "我的胃口高贵了，海参鲍鱼任我买",
-          "quote": true,
-          "box": "say",
-          "at": 0,
-          "delay": 732
         }
       ]
     },
@@ -826,7 +804,7 @@
         "seg": "下馆子、点外卖",
         "rest": "其他吃喝烟酒",
         "at": 0,
-        "delay": 567,
+        "delay": 517,
         "y": 505
       },
       "items": [
@@ -838,13 +816,13 @@
           "type": "h",
           "text": "下馆子、点外卖",
           "at": 0,
-          "delay": 333
+          "delay": 304
         },
         {
           "type": "h",
           "text": "[[翻了一倍多]]",
           "at": 0,
-          "delay": 423
+          "delay": 360
         }
       ]
     },
@@ -879,7 +857,7 @@
         "seg": "吃喝烟酒",
         "rest": "其他花销",
         "at": 0,
-        "delay": 396,
+        "delay": 382,
         "y": 505
       },
       "items": [
@@ -887,23 +865,23 @@
           "type": "custom",
           "name": "bars",
           "until": 0,
-          "untilDelay": 682
+          "untilDelay": 615
         },
         {
           "type": "h",
           "text": "消费支出 ((−1.6%))",
           "at": 0,
-          "delay": 243,
+          "delay": 188,
           "until": 0,
-          "untilDelay": 682
+          "untilDelay": 615
         },
         {
           "type": "h",
           "text": "吃喝烟酒 [[+5.1%]]",
           "at": 0,
-          "delay": 342,
+          "delay": 298,
           "until": 0,
-          "untilDelay": 682
+          "untilDelay": 615
         }
       ]
     },
@@ -925,25 +903,25 @@
           "type": "h",
           "text": "吃的东西便宜了",
           "at": 0,
-          "delay": 181
+          "delay": 187
         },
         {
           "type": "t",
           "text": "2025 年食品烟酒价格 −0.7%",
           "at": 0,
-          "delay": 254
+          "delay": 251
         },
         {
           "type": "t",
           "text": "猪肉 −6.1%",
           "at": 0,
-          "delay": 369
+          "delay": 371
         },
         {
           "type": "h",
           "text": "上学、看病挤上来",
           "at": 0,
-          "delay": 500
+          "delay": 547
         }
       ]
     },
@@ -957,7 +935,7 @@
       "dim": 0.15,
       "swap": {
         "at": 0,
-        "delay": 261,
+        "delay": 373,
         "photo": "S08",
         "move": "in",
         "origin": "ML",
@@ -987,14 +965,14 @@
           ],
           "size": 96,
           "at": 0,
-          "delay": 90
+          "delay": 110
         },
         {
           "type": "t",
           "text": "外卖、在家吃、烟酒各多少，统计局没拆",
           "box": "note",
           "at": 0,
-          "delay": 378
+          "delay": 459
         }
       ]
     },
@@ -1019,40 +997,40 @@
           "type": "h",
           "text": "上面：吃喝烟酒",
           "at": 0,
-          "delay": 252,
+          "delay": 191,
           "until": 0,
-          "untilDelay": 524
+          "untilDelay": 570
         },
         {
           "type": "t",
           "text": "外卖、奶茶、咖啡都算上",
           "at": 0,
-          "delay": 282,
+          "delay": 215,
           "until": 0,
-          "untilDelay": 524
+          "untilDelay": 570
         },
         {
           "type": "h",
           "text": "下面：一年花出去的钱",
           "at": 0,
-          "delay": 378,
+          "delay": 335,
           "until": 0,
-          "untilDelay": 524
+          "untilDelay": 570
         },
         {
           "type": "t",
           "text": "不用工资 · 不算房贷、理财",
           "at": 0,
-          "delay": 468,
+          "delay": 400,
           "until": 0,
-          "untilDelay": 524
+          "untilDelay": 570
         },
         {
           "type": "t",
           "text": "有房：统计局分母里多算一笔折算房租",
           "box": "rent",
           "at": 0,
-          "delay": 534
+          "delay": 580
         }
       ]
     },
@@ -1069,17 +1047,9 @@
           "type": "h",
           "text": "先别急着说日子紧了",
           "at": 0,
-          "delay": 117,
+          "delay": 61,
           "until": 0,
-          "untilDelay": 296
-        },
-        {
-          "type": "h",
-          "text": "吃的钱涨了，不一定是日子紧",
-          "at": 0,
-          "delay": 306,
-          "until": 0,
-          "untilDelay": 404
+          "untilDelay": 112
         },
         {
           "type": "h",
@@ -1091,7 +1061,7 @@
             4
           ],
           "at": 0,
-          "delay": 414,
+          "delay": 117,
           "sfx": "impact",
           "vol": 0.3
         }
@@ -1116,7 +1086,7 @@
       "ambience": "街道夜晚",
       "swap": {
         "at": 0,
-        "delay": 279,
+        "delay": 189,
         "photo": "S13",
         "move": "in",
         "origin": "ML"
@@ -1126,15 +1096,15 @@
           "type": "t",
           "text": "收入涨了：下馆子、点外卖涨得最快",
           "at": 0,
-          "delay": 72,
+          "delay": 22,
           "until": 0,
-          "untilDelay": 449
+          "untilDelay": 310
         },
         {
           "type": "h",
           "text": "下期 · 第 14 个 · 收入效应",
           "at": 0,
-          "delay": 459
+          "delay": 315
         }
       ]
     }
