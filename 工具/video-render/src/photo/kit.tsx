@@ -55,9 +55,14 @@ export const SHADOW = '0 4px 28px #000D, 0 1px 4px #000A';
 
 // ---------- 照片底：匀速推拉（头尾都被剪掉，匀速才不会每个镜头里加减速）+ 文字侧压暗 ----------
 export type Grad = 'left' | 'right' | 'top' | 'bottom' | 'none' | 'all';
+// 试验（默认关）：lens 镜头层里落在照片上的两样——亮处光晕 bloom（半分辨率的副本调高对比再模糊，screen 叠回去，只有亮部发光）、
+// 画面边缘的色散 ca（边缘遮罩里先用 multiply 抹掉红 / 蓝通道，再 plus-lighter 加回放大 / 缩小过一点的红 / 蓝副本；中间遮罩透明，主体不碰）。
+// mask：主体遮罩（public/<ep>/masks/<图>.png 的 base64，engine 预取），罩在整层上、按推拉同步缩放（mask-position 的百分比正好是 transform-origin 的语义）
+const EDGE_MASK = 'radial-gradient(ellipse 62% 62% at 50% 50%, transparent 60%, #000 100%)';
 export const Photo: React.FC<{
   src: string; dur: number; zoom?: [number, number]; origin?: string; grad?: Grad; dim?: number; blur?: number; opacity?: number; pos?: string; tint?: string; tintOpacity?: number;
-}> = ({src, dur, zoom = [1.02, 1.1], origin = '50% 50%', grad = 'none', dim = 0, blur = 0, opacity = 1, pos = 'center', tint, tintOpacity = 0.35}) => {
+  lens?: {bloom: number; ca: number}; mask?: string;
+}> = ({src, dur, zoom = [1.02, 1.1], origin = '50% 50%', grad = 'none', dim = 0, blur = 0, opacity = 1, pos = 'center', tint, tintOpacity = 0.35, lens, mask}) => {
   const C = useC();
   const f = useCurrentFrame();
   const z = interpolate(f, [0, dur], zoom, clamp);
@@ -70,9 +75,35 @@ export const Photo: React.FC<{
     bottom: `linear-gradient(0deg, ${B}E0 0%, ${B}99 32%, ${B}00 58%)`,
     all: `${B}B8`,
   };
+  const img: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, transform: `scale(${z})`, transformOrigin: origin, filter: blur ? `blur(${blur}px)` : undefined};
+  const masked: React.CSSProperties = mask
+    ? {WebkitMaskImage: `url(${mask})`, maskImage: `url(${mask})`, WebkitMaskSize: `${z * 100}% ${z * 100}%`, maskSize: `${z * 100}% ${z * 100}%`, WebkitMaskPosition: origin, maskPosition: origin, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat'}
+    : {};
+  const bloom = lens ? Math.min(1, 0.42 * lens.bloom) : 0;
+  const ca = lens ? lens.ca : 0;
+  // 一个通道的副本：图 × 纯色（isolate 里 multiply）= 只剩这个通道，放大 / 缩小 s 倍后 plus-lighter 加回边缘
+  const channel = (color: string, s: number) => (
+    <AbsoluteFill style={{isolation: 'isolate', mixBlendMode: 'plus-lighter', WebkitMaskImage: EDGE_MASK, maskImage: EDGE_MASK, transform: `scale(${s.toFixed(5)})`, transformOrigin: '50% 50%'}}>
+      <Img src={src} style={img} />
+      <AbsoluteFill style={{background: color, mixBlendMode: 'multiply'}} />
+    </AbsoluteFill>
+  );
   return (
-    <AbsoluteFill style={{overflow: 'hidden', opacity}}>
-      <Img src={src} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, transform: `scale(${z})`, transformOrigin: origin, filter: blur ? `blur(${blur}px)` : undefined}} />
+    <AbsoluteFill style={{overflow: 'hidden', opacity, ...masked, ...(lens ? {isolation: 'isolate'} : {})}}>
+      <Img src={src} style={img} />
+      {bloom > 0 && (
+        <AbsoluteFill style={{transform: `scale(${z})`, transformOrigin: origin, mixBlendMode: 'screen', opacity: bloom}}>
+          <Img src={src} style={{width: '50%', height: '50%', objectFit: 'cover', objectPosition: pos, transform: 'scale(2)', transformOrigin: '0 0', filter: 'brightness(1.2) contrast(2.6) blur(12px)'}} />
+        </AbsoluteFill>
+      )}
+      {ca > 0 && (
+        <>
+          <AbsoluteFill style={{background: '#00FFFF', mixBlendMode: 'multiply', WebkitMaskImage: EDGE_MASK, maskImage: EDGE_MASK}} />
+          {channel('#FF0000', 1 + ca / 960)}
+          <AbsoluteFill style={{background: '#FFFF00', mixBlendMode: 'multiply', WebkitMaskImage: EDGE_MASK, maskImage: EDGE_MASK}} />
+          {channel('#0000FF', 1 - ca / 960)}
+        </>
+      )}
       {tint && <AbsoluteFill style={{background: tint, opacity: tintOpacity, mixBlendMode: 'color'}} />}
       {dim > 0 && <AbsoluteFill style={{background: B, opacity: dim}} />}
       {grad !== 'none' && <AbsoluteFill style={{background: g[grad]}} />}

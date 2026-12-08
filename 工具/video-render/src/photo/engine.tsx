@@ -1,14 +1,15 @@
 // 通用照片场景引擎：每期只写一份 photo.json（场景 → 照片、推拉、每句出什么字、字放哪），这里负责渲染。
 // 特殊图表（柱状图、表格）写在 src/epN/custom.tsx，在 photo.json 里用 {"type":"custom","name":"..."} 引用。
 // 字段说明见 工具/video-broll-maker/references/photo-json.md
-import React from 'react';
-import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
+import React, {useEffect, useState} from 'react';
+import {AbsoluteFill, Img, continueRender, delayRender, interpolate, prefetch, staticFile, useCurrentFrame} from 'remotion';
 import {Theme, useC} from '../ui';
-import {CountUp, Enter, EnterHoldCtx, FadeIn, Sfx, SfxName, Stamp, STAMP_LAND, StrikeLine} from '../fx';
-import {at, Box, BoxSpec, CardKind, useInk, Em, FONTS, FontKey, Grad, H, P, Photo, PHOTO_THEME, Quote, SHADOW, T, Tag, TITLE_FONT, regionBox, regionOrigin, SAFE_RIGHT_X} from './kit';
+import {CountUp, Enter, EnterHoldCtx, FadeIn, Rect, Sfx, SfxName, Stamp, STAMP_LAND, StrikeLine, TextEnter, TextEnterKind, TransitionKind, TransitionSpec} from '../fx';
+import {at, Box, BoxSpec, CardKind, useInk, Em, FONTS, FontKey, Grad, H, P, Photo, PHOTO_THEME, Quote, REGIONS, SHADOW, T, Tag, TITLE_FONT, regionBox, regionOrigin, SAFE_RIGHT_X} from './kit';
 import {DUR, clamp, easeIn, easeInOut, easeOut} from './motion';
 import {CardEnter, CardShell, Graph, GraphEdge, GraphNode, TPhoto} from './cards';
 import {Fill, Flap, Odometer, Rank, RankRow, Slam, StackUnits} from './numfx';
+import {DOC_WIN} from './docpage';
 import type {ArollSize, ArollSpec} from './aroll';
 export type {BoxSpec, CardKind} from './kit';
 
@@ -16,7 +17,8 @@ export type {BoxSpec, CardKind} from './kit';
 type Dir = 'left' | 'right' | 'up' | 'down';
 // font：单个元素换字体（title 得意黑 / song 锦书宋 / kai 文楷 / num 数黑体 / sans 思源黑）；quote：对白，走文楷 + 金色引号
 // at / until / swap.at / strikeAt / orderAt 都是场景内第几条要点。同一条要点里的先后：delay = at 那条开始后再过几帧出，untilDelay = until 那条开始后再过几帧收
-type Base = {at?: number; delay?: number; until?: number; untilDelay?: number; dir?: Dir; box?: string; sfx?: SfxName | null; vol?: number; font?: FontKey; quote?: boolean; size?: number; label?: string; stagger?: number; textfx?: 'outline' | 'gradient' | 'reveal'};
+// 试验（默认关）：behind 这条字压在底图主体后面（场景的底图要有 public/<ep>/masks/<图>.png，见 scripts/subject_masks.py）；enter 单独指定这条字的入场（见 fx.tsx TextEnter）
+type Base = {at?: number; delay?: number; until?: number; untilDelay?: number; dir?: Dir; box?: string; sfx?: SfxName | null; vol?: number; font?: FontKey; quote?: boolean; size?: number; label?: string; stagger?: number; textfx?: 'outline' | 'gradient' | 'reveal'; behind?: boolean; enter?: TextEnterKind};
 export type Item = Base & (
   | {type: 'h'; text: string; size?: number; color?: string; strikeAt?: number; strikeDelay?: number; em?: [number, number]}
   | {type: 't'; text: string; size?: number; color?: string}
@@ -69,6 +71,10 @@ export type SceneSpec = PhotoLayer & {
   items?: Item[];
   // type: 'series'
   num?: number; title?: string; tagline?: string; label?: string;
+  // 试验（默认关）：一镜到底转场，写在被进入的这一场上：zoomThrough 镜头推进上一场里的一块 / shrinkInto 上一场缩进这一场的一块 / flip 整个画面翻面。
+  // transitionBox 是那一块：区域名（"MR"，按 16:9 取框）或像素框 {x, y, w, h}；zoomThrough 在上一场的坐标里（不写：上一场是文档页就推进页窗口，否则推进画面中央 60%），
+  // shrinkInto 在这一场的坐标里（不写：这一场的 main 文字框）。字段说明见 photo-json.md「试验效果」
+  transition?: TransitionKind; transitionBox?: string | Rect;
 };
 // 每期的视觉方案：在不动栏目固定件（章节卡结构、音效语言、字幕位）的前提下换"长相"
 export type Style = {
@@ -78,6 +84,10 @@ export type Style = {
   letterbox?: boolean;                                  // 上下黑边（2.35:1 电影感）
   enter?: Enter;                                        // 场景入场：blur 柔切（默认）| cut 硬切 | slideL 横推 | zoom 缩放
   grain?: boolean;                                      // 胶片颗粒
+  // ---- 试验（2026-12，默认关；STYLE_DNA lens= / lensLight= / textEnter=）----
+  lens?: number;                                        // 镜头层强度：0 / 不写 = 关，1 = 默认强度（四角暗角、一侧打来的光、亮处光晕、边缘色散、细颗粒），只罩在照片上
+  lensLight?: 'left' | 'right' | 'top' | 'bottom';     // 光从哪边打来；不写 = 这一场压暗（放字）那一侧的对面
+  textEnter?: 'fade' | 'role';                          // 字的入场：fade 渐显（默认）| role 按角色挑（砸入 / 墨迹扫出 / 上浮 / 弹出 / 硬换，见 fx.tsx TextEnter）
 };
 export type EpisodeSpec = {
   ep: string; photos: string; chapterPhoto: string;
@@ -128,7 +138,43 @@ const LAYOUTS: Record<NonNullable<Style['layout']>, {box: BoxSpec; grad: Grad}> 
   center: {box: {x: 90, y: 300, w: 1740, align: 'center'}, grad: 'all'},
 };
 const GRAIN_SVG = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>\")";
-const Grain: React.FC = () => <AbsoluteFill style={{opacity: 0.12, mixBlendMode: 'overlay', backgroundImage: GRAIN_SVG, backgroundSize: '300px 300px'}} />;
+const Grain: React.FC<{opacity?: number}> = ({opacity = 0.12}) => <AbsoluteFill style={{opacity, mixBlendMode: 'overlay', backgroundImage: GRAIN_SVG, backgroundSize: '300px 300px'}} />;
+// 镜头层（试验，默认关）里罩在照片之上、图表和字之下的两样：四角暗角 + 一侧打来的光（screen）。k = style.lens 强度；亮处光晕和边缘色散在 kit.tsx Photo 里
+const LIGHT_AT: Record<NonNullable<Style['lensLight']>, string> = {left: '0% 38%', right: '100% 38%', top: '50% 0%', bottom: '50% 100%'};
+const LensOverlay: React.FC<{k: number; light: NonNullable<Style['lensLight']>}> = ({k, light}) => (
+  <>
+    <AbsoluteFill style={{background: `radial-gradient(ellipse 78% 78% at 50% 50%, transparent 54%, rgba(0,0,0,${Math.min(0.9, 0.5 * k).toFixed(3)}) 100%)`}} />
+    <AbsoluteFill style={{background: `radial-gradient(ellipse 58% 85% at ${LIGHT_AT[light]}, rgba(255,226,186,${Math.min(1, 0.3 * k).toFixed(3)}) 0%, rgba(255,226,186,${Math.min(1, 0.1 * k).toFixed(3)}) 34%, rgba(255,226,186,0) 64%)`, mixBlendMode: 'screen'}} />
+  </>
+);
+// 光打来的方向：压暗（放字）那一侧的对面；整张压暗或不压暗就从上面来
+const lightOf = (st: Style, grad: Grad): NonNullable<Style['lensLight']> => st.lensLight ?? ({left: 'right', right: 'left', top: 'bottom', bottom: 'top'} as Partial<Record<Grad, NonNullable<Style['lensLight']>>>)[grad] ?? 'top';
+// 主体遮罩：CSS mask-image 的图 Remotion 不会等它加载，先 prefetch 成 base64 再用；拿不到（没生成这张图的遮罩）就不画主体层
+const useMaskUrl = (src: string | null): string | null => {
+  const [url, setUrl] = useState<string | null>(null);
+  const [h] = useState(() => (src ? delayRender(`subject mask ${src}`) : null));
+  useEffect(() => {
+    if (!src || h === null) return;
+    const {waitUntilDone, free} = prefetch(src, {method: 'base64'});
+    waitUntilDone().then((u) => { setUrl(u); continueRender(h); }).catch(() => continueRender(h));
+    return free;
+  }, [src, h]);
+  return url;
+};
+// 按角色挑入场（style.textEnter = "role"）：核心大词砸入、左右对照的大字墨迹扫出、小标题和说明字上浮、名牌弹出、踩着节拍换的字硬换；
+// 自带动作的元素（stagger / reveal / 数值动效 / 卡）不管。元素上写了 enter 以它为准
+const roleEnter = (it: Item, replacing: boolean): TextEnterKind => {
+  if (it.enter) return it.enter;
+  if (replacing) return 'cut';
+  switch (it.type) {
+    case 'big': return 'slam';
+    case 'h': return it.textfx === 'reveal' ? 'fade' : it.textfx === 'gradient' || it.font === 'song' || (it.size ?? SCALE.h) >= 112 ? 'slam' : it.box === 'L' || it.box === 'R' ? 'wipe' : 'rise';
+    case 'compare': return 'wipe';
+    case 't': case 'count': return 'rise';
+    case 'tag': return 'pop';
+    default: return 'fade';
+  }
+};
 // 出现时自带音效的元素；字（h / t / tag）和 photo 卡出现不响，只有「变化」响。元素上显式写了 sfx 照响
 const DEFAULT_SFX: Partial<Record<Item['type'], SfxName>> = {stamp: 'stamp', big: 'ding', count: 'ding', compare: 'swipe', nums: 'drop'};
 const DEFAULT_DIR = (b: BoxSpec): Dir => (b.align === 'center' ? 'up' : b.align === 'right' || b.right !== undefined || (b.x ?? 0) > 960 ? 'right' : 'left');   // 从字所在那一侧进来
@@ -171,7 +217,8 @@ const endOf = (it: Item, p: P) => {
 const CardLifeCtx = React.createContext<{enterAt: number; exitAt: number | null} | null>(null);
 
 // ---------- 单个元素 ----------
-const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec: SceneSpec}> = ({it, p, box, custom, spec}) => {
+// enter / lead：试验的按角色入场（makeScene 算好传进来）；不传就是原来的渐显
+const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec: SceneSpec; enter?: TextEnterKind; lead?: number}> = ({it, p, box, custom, spec, enter, lead = 0}) => {
   const C = useC();
   const ink = useInk();   // 卡内黑字 / 卡外白字
   const f = useCurrentFrame();
@@ -190,7 +237,10 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
   const sndAt = it.type === 'stamp' ? a + STAMP_LAND : a;
   // 排在场景开头的元素不响（换场景已经有声音）：按排定的时刻判断，转场交叠把它推后几帧也不响
   const snd = sfxName && (it.type === 'stamp' ? a0 + STAMP_LAND : a0) > 2 ? <Sfx at={sndAt} name={sfxName} vol={it.vol ?? (sfxName === 'impact' ? 0.45 : 0.3)} /> : null;
-  const fade = (node: React.ReactNode) => (card && a <= card.enterAt ? <>{snd}{node}</> : <>{snd}<FadeIn at={a}>{node}</FadeIn></>);
+  // 卡里跟卡一起出的第一批字不再各自入场；元素自己写了 enter 的照它来
+  const fade = (node: React.ReactNode) => (card && a <= card.enterAt && !it.enter ? <>{snd}{node}</>
+    : enter && enter !== 'fade' ? <>{snd}<TextEnter kind={enter} at={a} lead={lead} dist={Math.min(24, 0.25 * (it.size ?? SCALE[it.type as keyof typeof SCALE] ?? SCALE.h))}>{node}</TextEnter></>
+    : <>{snd}<FadeIn at={a}>{node}</FadeIn></>);
   // 元素级换字体：font: "song" / "kai" / "num" / "sans" / "title"
   const ff = it.font ? {fontFamily: FONTS[it.font]} : {};
   // 对白：稿子里已经带了引号就先去掉，Quote 自己加金色引号
@@ -352,13 +402,26 @@ const ItemView: React.FC<{it: Item; p: P; box: BoxSpec; custom: CustomMap; spec:
 const OVERLAY: Partial<Record<Item['type'], true>> = {sfx: true, custom: true};
 
 // ---------- 场景 ----------
+// 区域名或像素框 → 转场用的 16:9 框（区域只有宽，按 16:9 取高；B 行按底边算；写了 h 的像素框原样用）
+const rectOf = (b: BoxSpec | string | undefined, dflt: BoxSpec | Rect): Rect => {
+  const r = b ?? dflt;
+  if (typeof r === 'object' && 'h' in r) return r as Rect;
+  const box: BoxSpec = typeof r === 'string' ? regionBox(r, DEFAULT_BOX) : r;
+  const w = box.w ?? 900, h = Math.round(w * 9 / 16);
+  return {x: box.x ?? 90, y: box.y ?? (box.bottom !== undefined ? 1080 - box.bottom - h : 120), w, h};
+};
 const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.FC<P> => {
   const src = (code: string) => staticFile(`${ep.photos}/${code}.jpg`);
   const st = ep.style ?? {};
   const L = LAYOUTS[st.layout ?? 'topleft'];
+  const lensK = st.lens ?? 0;
+  const lens = lensK > 0 ? {bloom: lensK, ca: 3 * lensK} : undefined;
+  const roleMode = st.textEnter === 'role';
+  // 字压在主体后面：这一场有 behind 的字才去拿底图的遮罩
+  const maskSrc = (spec.items ?? []).some((it) => it.behind) ? staticFile(`${ep.ep}/masks/${spec.photo}.png`) : null;
   const look = (
     <>
-      {st.grain && <Grain />}
+      {(st.grain || lensK > 0) && <Grain opacity={st.grain ? 0.12 : Math.min(0.3, 0.1 * lensK)} />}
       {st.letterbox && <><div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 130, background: '#000'}} /><div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 130, background: '#000'}} /></>}
     </>
   );
@@ -368,6 +431,7 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
     const C = useC();
     const f = useCurrentFrame();
     const hold = React.useContext(EnterHoldCtx);
+    const mask = useMaskUrl(maskSrc);
     const items = spec.items ?? [];
 
     if (spec.type === 'chapter') {
@@ -402,11 +466,37 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
     const boxOpacity = (k: string) => (k === 'L' ? splitL : k === 'R' ? splitR : 1);
 
     const grouped: Record<string, Item[]> = {};
+    const behindGroups: Record<string, Item[]> = {};
     const overlays: Item[] = [];
     items.forEach((it) => {
-      if (OVERLAY[it.type]) overlays.push(it);
-      else (grouped[it.box ?? 'main'] = grouped[it.box ?? 'main'] ?? []).push(it);
+      const k = it.box ?? 'main';
+      // 压在主体后面的字另成一组画在主体层下面（有遮罩才行；卡里的字不拆）
+      const cardKind = (boxes[k] ?? boxes.main).card ?? (k === 'main' ? spec.card : undefined);
+      const target = OVERLAY[it.type] ? null : it.behind && mask && !cardKind ? behindGroups : grouped;
+      if (!target) overlays.push(it);
+      else (target[k] = target[k] ?? []).push(it);
     });
+    // 按角色挑入场（试验）：元素写了 enter 或开了 textEnter=role 才算。按出现先后排一遍：
+    //   同一组（同一个 box）里同一刻出发的第 i 条晚 3 帧出发、一起停稳；别的字正好在这一刻收掉 = 踩着节拍换，硬换；
+    //   相邻两组不用同一种：换到另一组时和上一组一样就换一种（上浮 ⇄ 墨迹扫出，砸入 / 弹出 → 上浮），元素自己写的 enter 不动
+    const ALT: Partial<Record<TextEnterKind, TextEnterKind>> = {rise: 'wipe', wipe: 'rise', slam: 'rise', pop: 'rise'};
+    const plan = new Map<Item, [TextEnterKind | undefined, number]>();
+    if (roleMode || items.some((it) => it.enter)) {
+      const seq = items.filter((it) => !OVERLAY[it.type]).map((it) => ({it, a0: at(p, it.at ?? 0) + (it.delay ?? 0), g: it.box ?? 'main'})).sort((x, y) => x.a0 - y.a0);
+      const starts: Record<string, number> = {};
+      let last: {g: string; kind: TextEnterKind} | null = null;
+      seq.forEach(({it, a0, g}) => {
+        const key = `${g}|${a0}`;
+        const lead = (starts[key] = (starts[key] ?? -1) + 1) * 3;
+        if (!roleMode && !it.enter) { plan.set(it, [undefined, 0]); return; }
+        const replacing = items.some((o) => o !== it && !OVERLAY[o.type] && Math.abs(endOf(o, p) - a0) <= 1);
+        let kind = roleEnter(it, replacing);
+        if (!it.enter && last && last.g !== g && last.kind === kind && ALT[kind]) kind = ALT[kind]!;
+        plan.set(it, [kind, lead]);
+        last = {g, kind};
+      });
+    }
+    const enterOf = (it: Item): [TextEnterKind | undefined, number] => plan.get(it) ?? [undefined, 0];
 
     const Half: React.FC<{code: string; side: 'left' | 'right'; k: number; pos: string; start: number}> = ({code, side, k, pos, start}) => (
       <div style={{position: 'absolute', top: 0, bottom: 0, [side]: 0, width: 960, overflow: 'hidden', transform: `translateX(${(side === 'left' ? -1 : 1) * (1 - k) * 960}px)`, borderRight: side === 'left' ? `3px solid ${C.bg}` : undefined}}>
@@ -414,50 +504,58 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
         <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #0B0907D9 0%, #0B090766 35%, #0B090700 60%)'}} />
       </div>
     );
+    // 一组字（一个 box）：卡壳跟着组里第一条字一起出现；keyTag 区分压在主体后面的那一份
+    const renderGroup = (k: string, list: Item[], keyTag: string) => {
+      const b = boxes[k] ?? boxes.main;
+      const center = b.align === 'center';
+      // 卡片：box 自己写了 card，或者场景级写了 card（只套第一组）
+      const kind: CardKind | undefined = b.card ?? (k === 'main' ? spec.card : undefined);
+      const label = b.label ?? (k === 'main' ? spec.cardLabel : undefined);
+      const tabColor = b.tabColor ?? (k === 'main' ? spec.cardColor : undefined);
+      const cardW = kind ? (b.cardW ?? spec.cardW) : undefined;
+      // 卡壳跟着组里第一条字一起出现；转场交叠那几帧先不出
+      const firstStep = Math.min(...list.map((it) => it.at ?? 0));
+      const first0 = at(p, firstStep) + Math.min(...list.filter((it) => (it.at ?? 0) === firstStep).map((it) => it.delay ?? 0));
+      const firstAt = hold ? Math.max(hold, first0) : first0;
+      if (kind && p.step < firstStep) return null;
+      // 组里每条字都写了 until：卡跟着最后一条一起淡出，收完就不留空卡
+      const ends = list.map((it) => endOf(it, p));
+      const exitAt = kind && ends.every((e) => e !== Infinity) ? Math.max(...ends) : null;
+      if (exitAt !== null && f >= exitAt) return null;
+      const out = exitAt === null ? 1 : interpolate(f, [exitAt - DUR.exit, exitAt], [1, 0], {...clamp, easing: easeIn});
+      const views = list.map((it, i) => { const [enter, lead] = enterOf(it); return <ItemView key={i} it={it} p={p} box={b} custom={custom} spec={spec} enter={enter} lead={lead} />; });
+      return (
+        <Box key={keyTag + k} x={b.x} y={b.bottom === undefined ? b.y : undefined} w={b.w} right={b.right}
+          style={{bottom: b.bottom, alignItems: center ? 'center' : b.align === 'right' ? 'flex-end' : 'flex-start', opacity: boxOpacity(k) * out}}>
+          {kind
+            ? <CardLifeCtx.Provider value={{enterAt: firstAt, exitAt}}><CardEnter at={firstAt} dir={DEFAULT_DIR(b)} dist={140}><CardShell kind={kind} label={label} sub={b.sub ?? (k === 'main' ? spec.cardSub : undefined)} color={tabColor} w={cardW}>{views}</CardShell></CardEnter></CardLifeCtx.Provider>
+            : views}
+        </Box>
+      );
+    };
 
     return (
       <AbsoluteFill>
         {enterSfx && <Sfx at={0} name={enterSfx} vol={0.3} />}
         {spec.ambience && <Sfx at={0} name="ambience" variant={typeof spec.ambience === 'string' ? spec.ambience : undefined} dur={p.dur / 30} fade={0.8} vol={0.2} />}
-        <Photo src={src(spec.photo)} dur={p.dur} zoom={zoomOf(spec, p.dur)} origin={regionOrigin(spec.origin)} grad={grad} dim={spec.dim} blur={spec.blur} pos={spec.pos} opacity={1 - swap} tint={st.tint} tintOpacity={st.tintOpacity} />
+        <Photo src={src(spec.photo)} dur={p.dur} zoom={zoomOf(spec, p.dur)} origin={regionOrigin(spec.origin)} grad={grad} dim={spec.dim} blur={spec.blur} pos={spec.pos} opacity={1 - swap} tint={st.tint} tintOpacity={st.tintOpacity} lens={lens} />
         {spec.swap && p.step >= spec.swap.at && (
           <>
             <Sfx at={swapAt} name="whoosh" vol={0.3} />
-            <Photo src={src(spec.swap.photo)} dur={p.dur} zoom={zoomOf(spec.swap, p.dur)} origin={regionOrigin(spec.swap.origin)} grad={spec.swap.grad ?? grad} dim={spec.swap.dim} blur={spec.swap.blur} pos={spec.swap.pos} opacity={swap} tint={st.tint} tintOpacity={st.tintOpacity} />
+            <Photo src={src(spec.swap.photo)} dur={p.dur} zoom={zoomOf(spec.swap, p.dur)} origin={regionOrigin(spec.swap.origin)} grad={spec.swap.grad ?? grad} dim={spec.swap.dim} blur={spec.swap.blur} pos={spec.swap.pos} opacity={swap} tint={st.tint} tintOpacity={st.tintOpacity} lens={lens} />
           </>
         )}
         {spec.split && p.step >= spec.split.at[0] && <><Sfx at={at(p, spec.split.at[0])} name="whoosh" vol={0.35} /><Half code={spec.split.photos[0]} side="left" k={splitL} pos={spec.split.pos?.[0] ?? 'left center'} start={at(p, spec.split.at[0])} /></>}
         {spec.split && p.step >= spec.split.at[1] && <><Sfx at={at(p, spec.split.at[1])} name="whoosh" vol={0.35} /><Half code={spec.split.photos[1]} side="right" k={splitR} pos={spec.split.pos?.[1] ?? 'right center'} start={at(p, spec.split.at[1])} /></>}
+        {lensK > 0 && <LensOverlay k={lensK} light={lightOf(st, grad)} />}
         {overlays.map((it, i) => <ItemView key={'o' + i} it={it} p={p} box={boxes.main} custom={custom} spec={spec} />)}
         {spec.type === 'series' && <SeriesCard p={p} spec={spec} ep={ep} box={lb(regionBox(spec.box, DEFAULT_BOX))} />}
-        {Object.entries(grouped).map(([k, list]) => {
-          const b = boxes[k] ?? boxes.main;
-          const center = b.align === 'center';
-          // 卡片：box 自己写了 card，或者场景级写了 card（只套第一组）
-          const kind: CardKind | undefined = b.card ?? (k === 'main' ? spec.card : undefined);
-          const label = b.label ?? (k === 'main' ? spec.cardLabel : undefined);
-          const tabColor = b.tabColor ?? (k === 'main' ? spec.cardColor : undefined);
-          const cardW = kind ? (b.cardW ?? spec.cardW) : undefined;
-          // 卡壳跟着组里第一条字一起出现；转场交叠那几帧先不出
-          const firstStep = Math.min(...list.map((it) => it.at ?? 0));
-          const first0 = at(p, firstStep) + Math.min(...list.filter((it) => (it.at ?? 0) === firstStep).map((it) => it.delay ?? 0));
-          const firstAt = hold ? Math.max(hold, first0) : first0;
-          if (kind && p.step < firstStep) return null;
-          // 组里每条字都写了 until：卡跟着最后一条一起淡出，收完就不留空卡
-          const ends = list.map((it) => endOf(it, p));
-          const exitAt = kind && ends.every((e) => e !== Infinity) ? Math.max(...ends) : null;
-          if (exitAt !== null && f >= exitAt) return null;
-          const out = exitAt === null ? 1 : interpolate(f, [exitAt - DUR.exit, exitAt], [1, 0], {...clamp, easing: easeIn});
-          const views = list.map((it, i) => <ItemView key={i} it={it} p={p} box={b} custom={custom} spec={spec} />);
-          return (
-            <Box key={k} x={b.x} y={b.bottom === undefined ? b.y : undefined} w={b.w} right={b.right}
-              style={{bottom: b.bottom, alignItems: center ? 'center' : b.align === 'right' ? 'flex-end' : 'flex-start', opacity: boxOpacity(k) * out}}>
-              {kind
-                ? <CardLifeCtx.Provider value={{enterAt: firstAt, exitAt}}><CardEnter at={firstAt} dir={DEFAULT_DIR(b)} dist={140}><CardShell kind={kind} label={label} sub={b.sub ?? (k === 'main' ? spec.cardSub : undefined)} color={tabColor} w={cardW}>{views}</CardShell></CardEnter></CardLifeCtx.Provider>
-                : views}
-            </Box>
-          );
-        })}
+        {Object.entries(behindGroups).map(([k, list]) => renderGroup(k, list, 'b'))}
+        {mask && Object.keys(behindGroups).length > 0 && (
+          // 主体层：和底图同一张图、同样的推拉和压暗，只留遮罩里的主体，盖在 behind 的字上面
+          <Photo src={src(spec.photo)} dur={p.dur} zoom={zoomOf(spec, p.dur)} origin={regionOrigin(spec.origin)} grad={grad} dim={spec.dim} blur={spec.blur} pos={spec.pos} opacity={1 - swap} tint={st.tint} tintOpacity={st.tintOpacity} lens={lens} mask={mask} />
+        )}
+        {Object.entries(grouped).map(([k, list]) => renderGroup(k, list, ''))}
         {look}
       </AbsoluteFill>
     );
@@ -510,7 +608,7 @@ const SeriesCard: React.FC<{p: P; spec: SceneSpec; ep: EpisodeSpec; box?: BoxSpe
   );
 };
 
-// ---------- 装配：photo.json → Episode 需要的 scenes / theme / enter ----------
+// ---------- 装配：photo.json → Episode 需要的 scenes / theme / enter / transitions ----------
 export const buildPhotoEpisode = (ep: EpisodeSpec, custom: CustomMap = {}) => {
   const scenes: Record<string, React.FC<P>> = {};
   ep.scenes.forEach((s) => { scenes[s.id] = makeScene(s, ep, custom); });
@@ -518,7 +616,17 @@ export const buildPhotoEpisode = (ep: EpisodeSpec, custom: CustomMap = {}) => {
   const st = ep.style ?? {};
   const enter = Object.fromEntries(Object.keys(scenes).map((k) => [k, k === 'chapter' ? 'flip' : st.enter ?? 'blur'])) as Record<string, Enter>;
   const theme: Theme = {...PHOTO_THEME, ...(st.theme ?? {})};
-  return {scenes, theme, enter};
+  // 试验：写了 transition 的场景 → 一镜到底转场的框。zoomThrough 的框在上一场（按 photo.json 的顺序；中间隔着章节卡时自己写 transitionBox）：
+  // 上一场是文档页就推进页窗口，否则推进画面中央 60%；shrinkInto 的框在这一场：不写就是它的 main 文字框
+  const L = LAYOUTS[st.layout ?? 'topleft'];
+  const transitions: Record<string, TransitionSpec> = {};
+  ep.scenes.forEach((s, i) => {
+    if (!s.transition) return;
+    const prev = ep.scenes[i - 1] as (SceneSpec & {doc?: unknown}) | undefined;
+    const dflt: BoxSpec | Rect = s.transition === 'shrinkInto' ? regionBox(s.box, s.center ? CENTER_BOX : L.box) : prev?.doc ? DOC_WIN : {x: 384, y: 216, w: 1152, h: 648};
+    transitions[s.id] = {kind: s.transition, rect: rectOf(s.transitionBox, dflt)};
+  });
+  return {scenes, theme, enter, transitions};
 };
 
 export {TITLE_FONT, SHADOW};
