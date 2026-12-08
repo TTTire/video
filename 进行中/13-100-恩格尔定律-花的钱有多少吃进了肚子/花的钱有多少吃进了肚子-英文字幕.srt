@@ -1,0 +1,632 @@
+1
+00:00:00,000 --> 00:00:02,300
+In 2025 the average person in China
+
+2
+00:00:02,360 --> 00:00:06,000
+spent 8,631 yuan on food alcohol and tobacco
+
+3
+00:00:06,100 --> 00:00:08,960
+That's already more than double the 2013 figure
+
+4
+00:00:09,100 --> 00:00:10,020
+Just hearing that number
+
+5
+00:00:10,060 --> 00:00:12,960
+you might think money has gotten tight
+
+6
+00:00:13,080 --> 00:00:15,260
+Yet when the statistics bureau ran the numbers
+
+7
+00:00:15,340 --> 00:00:19,240
+the share spent on food and drink actually fell
+
+8
+00:00:19,340 --> 00:00:22,740
+dropping from 31.2% to 29.3%
+
+9
+00:00:22,740 --> 00:00:24,360
+So if spending more than doubled
+
+10
+00:00:24,480 --> 00:00:26,240
+why did its share go down instead
+
+11
+00:00:26,240 --> 00:00:28,680
+Those numbers are tallied household by household
+
+12
+00:00:28,720 --> 00:00:31,500
+Take a 78-year-old grandmother in Wuhan
+
+13
+00:00:31,540 --> 00:00:34,920
+Around 5 pm she puts on her glasses to log expenses
+
+14
+00:00:34,940 --> 00:00:36,560
+One entry in her ledger reads
+
+15
+00:00:36,580 --> 00:00:38,420
+1.75 kg of carrots 5 yuan
+
+16
+00:00:38,440 --> 00:00:40,040
+And right after that
+
+17
+00:00:40,060 --> 00:00:42,340
+dining out 24.78 yuan
+
+18
+00:00:42,360 --> 00:00:46,500
+The bureau samples 160,000 households like hers
+
+19
+00:00:46,520 --> 00:00:48,340
+logging expenses like this every single day
+
+20
+00:00:48,360 --> 00:00:51,880
+Quick note the category behind that 29.3%
+
+21
+00:00:51,900 --> 00:00:53,880
+is officially called food tobacco and alcohol
+
+22
+00:00:53,900 --> 00:00:56,380
+Cigarettes liquor dining out
+
+23
+00:00:56,420 --> 00:00:58,940
+and takeout all count in this bucket
+
+24
+00:00:58,960 --> 00:01:02,500
+Even that bottle of Moutai from last time counts here
+
+25
+00:01:02,520 --> 00:01:04,600
+From here on I'll just call it food and drink
+
+26
+00:01:04,620 --> 00:01:07,460
+Welcome to Pixel Breath's 100 Economics Principles
+
+27
+00:01:07,480 --> 00:01:09,680
+No. 13 Engel's Law
+
+28
+00:01:09,700 --> 00:01:13,720
+Last time I asked how much of your spending goes to food
+
+29
+00:01:13,740 --> 00:01:17,600
+The national average answer is this 29.3%
+
+30
+00:01:18,460 --> 00:01:20,460
+When we look at what we spend on food
+
+31
+00:01:20,480 --> 00:01:22,700
+we usually notice the dollar amount
+
+32
+00:01:22,740 --> 00:01:25,940
+Buying a bunch of greens or ordering takeout
+
+33
+00:01:25,980 --> 00:01:28,340
+every charge comes straight out of pocket
+
+34
+00:01:28,380 --> 00:01:31,580
+When grocery prices rise you feel it in meals first
+
+35
+00:01:31,600 --> 00:01:34,300
+So once you see food bills rising
+
+36
+00:01:34,340 --> 00:01:36,480
+it's easy to feel life is getting tighter
+
+37
+00:01:36,500 --> 00:01:38,340
+That reaction is completely natural
+
+38
+00:01:38,360 --> 00:01:41,020
+Conversely when the share goes down
+
+39
+00:01:41,060 --> 00:01:43,840
+people assume we're spending less on food
+
+40
+00:01:43,860 --> 00:01:47,400
+Take an elder in Dalian who kept ledgers for 60 years
+
+41
+00:01:47,420 --> 00:01:49,900
+Xinhua profiled him back in 2018
+
+42
+00:01:49,920 --> 00:01:52,340
+He started keeping books in 1956
+
+43
+00:01:52,360 --> 00:01:55,400
+filling 8 notebooks with nearly 50,000 entries
+
+44
+00:01:55,420 --> 00:01:57,200
+The article quoted him saying
+
+45
+00:01:57,220 --> 00:02:00,880
+In our ledger today family food spending dropped sharply
+
+46
+00:02:00,900 --> 00:02:04,000
+Did his family really spend less money on food
+
+47
+00:02:04,440 --> 00:02:07,580
+Hold that thought we'll open his ledger in a moment
+
+48
+00:02:07,600 --> 00:02:10,780
+The bureau calls this share the Engel's Coefficient
+
+49
+00:02:10,800 --> 00:02:13,320
+Simply put it's just one division
+
+50
+00:02:13,740 --> 00:02:15,880
+On top is annual spending on food and drink
+
+51
+00:02:15,920 --> 00:02:19,240
+On the bottom is total consumption not your salary
+
+52
+00:02:19,280 --> 00:02:20,960
+If you divide by income instead
+
+53
+00:02:21,000 --> 00:02:24,280
+the 2025 national figure is only 19.9%
+
+54
+00:02:24,300 --> 00:02:28,060
+Staring only at the top number misleads you both ways
+
+55
+00:02:28,080 --> 00:02:31,860
+So how much has the bottom part grown over the years
+
+56
+00:02:32,700 --> 00:02:34,240
+Back in 1857
+
+57
+00:02:34,300 --> 00:02:36,740
+German statistician Ernst Engel did this math
+
+58
+00:02:36,760 --> 00:02:40,540
+He analyzed household budgets of Belgian workers
+
+59
+00:02:40,560 --> 00:02:42,160
+finding that the poorer the family
+
+60
+00:02:42,200 --> 00:02:44,980
+the bigger food's share of spending
+
+61
+00:02:45,000 --> 00:02:47,300
+China's statistics bureau still defines it this way
+
+62
+00:02:47,320 --> 00:02:51,820
+Higher income or total spending means a lower food share
+
+63
+00:02:51,860 --> 00:02:53,040
+and vice versa
+
+64
+00:02:53,060 --> 00:02:55,600
+A century later in 1957
+
+65
+00:02:55,640 --> 00:02:58,300
+an economist ran a massive international comparison
+
+66
+00:02:58,320 --> 00:02:59,960
+pooling roughly 30 countries
+
+67
+00:03:00,000 --> 00:03:02,380
+and about 40 household surveys together
+
+68
+00:03:02,400 --> 00:03:04,980
+His final conclusion came down to one line
+
+69
+00:03:05,000 --> 00:03:07,440
+Engel's Law formulated in 1857
+
+70
+00:03:07,480 --> 00:03:09,660
+is confirmed by all surveys
+
+71
+00:03:09,680 --> 00:03:13,900
+Here's my take as income rises food spending rises too
+
+72
+00:03:13,920 --> 00:03:15,520
+just not nearly as fast
+
+73
+00:03:15,540 --> 00:03:17,900
+Say your income grows 10%
+
+74
+00:03:17,920 --> 00:03:20,720
+what you spend on food likely grows less than 10%
+
+75
+00:03:20,740 --> 00:03:23,360
+I once noted a line from a lecture
+
+76
+00:03:23,400 --> 00:03:25,660
+food is a basic human survival need
+
+77
+00:03:25,680 --> 00:03:29,120
+Essentials can't be cut much when you're broke
+
+78
+00:03:29,140 --> 00:03:30,500
+and once you earn more
+
+79
+00:03:30,520 --> 00:03:33,000
+it doesn't scale up as fast with income
+
+80
+00:03:33,020 --> 00:03:35,740
+It works just like the personal finance
+
+81
+00:03:35,780 --> 00:03:37,220
+framework I built for myself
+
+82
+00:03:37,240 --> 00:03:41,820
+Say we split money into cash stability and growth
+
+83
+00:03:41,840 --> 00:03:44,340
+If the growth layer shoots up fast
+
+84
+00:03:44,380 --> 00:03:46,420
+its share naturally gets bigger
+
+85
+00:03:46,440 --> 00:03:50,560
+Even if the other two stay flat their shares get diluted
+
+86
+00:03:50,580 --> 00:03:53,740
+In spending food and drink is that slower layer
+
+87
+00:03:53,760 --> 00:03:57,380
+Look at the numbers from 2013 to 2025
+
+88
+00:03:57,400 --> 00:04:01,540
+Over those years food spending grew to 2.09 times
+
+89
+00:04:01,560 --> 00:04:05,300
+but everything else grew faster to 2.29 times
+
+90
+00:04:05,320 --> 00:04:08,160
+Put side by side food's slice got diluted
+
+91
+00:04:08,180 --> 00:04:11,580
+dropping from 31.2% down to 29.3%
+
+92
+00:04:11,600 --> 00:04:14,580
+Back to that elder with 60 years of ledgers
+
+93
+00:04:14,620 --> 00:04:16,840
+let's open his books and take a look
+
+94
+00:04:16,860 --> 00:04:20,440
+Back in the 1970s just to feed the family for a year
+
+95
+00:04:20,460 --> 00:04:22,980
+they spent 666.63 yuan
+
+96
+00:04:23,000 --> 00:04:25,560
+From 2011 to 2017
+
+97
+00:04:25,620 --> 00:04:27,180
+the report ran another tally
+
+98
+00:04:27,200 --> 00:04:30,280
+By then annual spending on food
+
+99
+00:04:30,320 --> 00:04:32,960
+reached 9,260.69 yuan
+
+100
+00:04:32,980 --> 00:04:34,400
+more than 13 times higher
+
+101
+00:04:34,420 --> 00:04:39,000
+Yet total household spending jumped nearly 35 times
+
+102
+00:04:39,020 --> 00:04:42,300
+So food's share fell from over 40% to around 20%
+
+103
+00:04:42,320 --> 00:04:47,100
+When he said food spending dropped he meant its share
+
+104
+00:04:47,120 --> 00:04:48,920
+He even joked
+
+105
+00:04:48,960 --> 00:04:52,520
+My palate's gone upscale sea cucumber and abalone anytime
+
+106
+00:04:52,540 --> 00:04:56,500
+So where did all that extra national food money go
+
+107
+00:04:56,540 --> 00:04:59,700
+A huge chunk went to people cooking and delivering meals
+
+108
+00:04:59,720 --> 00:05:01,640
+From 2020 to 2025
+
+109
+00:05:01,680 --> 00:05:05,380
+per-capita dining out and takeout more than doubled
+
+110
+00:05:05,400 --> 00:05:07,420
+growing faster than any major spending category
+
+111
+00:05:07,440 --> 00:05:09,680
+And its share within food and drink
+
+112
+00:05:09,720 --> 00:05:13,120
+jumped from 17.9% to 27.1%
+
+113
+00:05:13,140 --> 00:05:16,520
+On the flip side what does a rising food share look like
+
+114
+00:05:16,760 --> 00:05:18,420
+Take 2020 for example
+
+115
+00:05:18,460 --> 00:05:22,200
+nominal per-capita spending fell 1.6%
+
+116
+00:05:22,220 --> 00:05:25,300
+yet food and drink spending still rose 5.1%
+
+117
+00:05:25,320 --> 00:05:28,240
+The share was 28.2% in 2019
+
+118
+00:05:28,260 --> 00:05:31,440
+and suddenly climbed to 30.2% that year
+
+119
+00:05:31,460 --> 00:05:34,440
+That's because other spending got squeezed down
+
+120
+00:05:34,460 --> 00:05:36,920
+while food couldn't be cut back
+
+121
+00:05:36,940 --> 00:05:40,340
+and pork prices jumped nearly 50% that year
+
+122
+00:05:41,380 --> 00:05:43,640
+Of course a falling food share
+
+123
+00:05:43,680 --> 00:05:45,620
+doesn't always mean everyone got richer
+
+124
+00:05:45,640 --> 00:05:49,640
+In 2025 for instance food got a bit cheaper overall
+
+125
+00:05:49,680 --> 00:05:53,180
+Food alcohol and tobacco prices fell 0.7%
+
+126
+00:05:53,200 --> 00:05:55,500
+with pork prices down 6.1%
+
+127
+00:05:55,520 --> 00:05:58,840
+That alone pulls food's share down too
+
+128
+00:05:58,860 --> 00:06:02,660
+Also unavoidable costs like schooling and healthcare
+
+129
+00:06:02,680 --> 00:06:06,660
+can push food's share down if they surge and crowd it out
+
+130
+00:06:06,680 --> 00:06:10,240
+Over recent years the share hasn't really dropped much
+
+131
+00:06:10,260 --> 00:06:13,100
+It was 28.2% back in 2019
+
+132
+00:06:13,120 --> 00:06:16,660
+and in 2025 it stood at 29.3%
+
+133
+00:06:17,120 --> 00:06:18,960
+So are budgets getting tighter
+
+134
+00:06:19,020 --> 00:06:21,820
+or did takeout swell the food category
+
+135
+00:06:21,900 --> 00:06:23,980
+From the bureau's headline numbers alone
+
+136
+00:06:24,020 --> 00:06:26,100
+we can't separate those two effects
+
+137
+00:06:26,120 --> 00:06:27,700
+If we apply this to ourselves
+
+138
+00:06:27,720 --> 00:06:29,600
+how do we actually do the math
+
+139
+00:06:29,640 --> 00:06:31,820
+Just pull up your annual mobile payment summary
+
+140
+00:06:32,420 --> 00:06:36,500
+On top include takeout milk tea coffee tobacco and alcohol
+
+141
+00:06:36,520 --> 00:06:39,360
+On the bottom put everything you spent all year
+
+142
+00:06:39,380 --> 00:06:42,560
+Don't use salary and leave out mortgages and investments
+
+143
+00:06:42,580 --> 00:06:44,460
+One caveat if you own your home
+
+144
+00:06:44,480 --> 00:06:46,600
+the bureau's denominator adds an extra item
+
+145
+00:06:46,640 --> 00:06:48,600
+imputed rent for owner-occupied homes
+
+146
+00:06:48,620 --> 00:06:52,100
+So your own number will likely come out a bit higher
+
+147
+00:06:52,120 --> 00:06:55,920
+Next time meals feel pricier don't assume times are tight
+
+148
+00:06:55,940 --> 00:06:57,880
+Watch out only when the share climbs
+
+149
+00:06:57,900 --> 00:06:59,880
+Back to that grandmother in Wuhan from the start
+
+150
+00:06:59,900 --> 00:07:03,560
+That 24.78-yuan dinner out in her ledger
+
+151
+00:07:03,580 --> 00:07:06,500
+goes straight into dining out and takeout
+
+152
+00:07:06,520 --> 00:07:09,100
+That national 29.3%
+
+153
+00:07:09,140 --> 00:07:11,240
+is built one entry at a time just like hers
+
+154
+00:07:11,260 --> 00:07:13,200
+Earlier we saw that as income rises
+
+155
+00:07:13,220 --> 00:07:16,160
+dining out and takeout spending grows fastest
+
+156
+00:07:16,180 --> 00:07:18,520
+What if your pay stays flat while gas prices jump
+
+157
+00:07:18,540 --> 00:07:21,680
+Would that restaurant meal be the first thing to go
+
+158
+00:07:21,700 --> 00:07:25,300
+Next time No. 14 the Income Effect
+

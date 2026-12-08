@@ -23,8 +23,8 @@
   "aroll": {
     "src": "ep13/aroll.mp4",
     "idle": "bubble",
-    "bubbleView": 0.64,
-    "bubbleFaceAt": 0.33,
+    "bubbleView": 0.66,
+    "bubbleFaceAt": 0.34,
     "hideOn": [
       "chapter",
       "series"
@@ -197,24 +197,28 @@
       "items": [
         {
           "type": "t",
-          "text": "武汉 · 一位 78 岁的国家记账户",
+          "text": "武汉 · 78 岁记账户",
           "box": "who",
           "at": 0,
           "delay": 88,
           "until": 0,
-          "untilDelay": 500
+          "untilDelay": 300
         },
         {
           "type": "h",
           "text": "3.5 斤胡萝卜 5 元",
           "at": 0,
-          "delay": 313
+          "delay": 313,
+          "until": 0,
+          "untilDelay": 513
         },
         {
           "type": "h",
           "text": "在外吃晚餐 24.78 元",
           "at": 0,
-          "delay": 417
+          "delay": 417,
+          "until": 0,
+          "untilDelay": 513
         },
         {
           "type": "h",
@@ -379,13 +383,17 @@
           "type": "h",
           "text": "记了 60 多年账",
           "at": 0,
-          "delay": 187
+          "delay": 187,
+          "until": 0,
+          "untilDelay": 558
         },
         {
           "type": "t",
           "text": "1956 年起 · 8 本 · 近 5 万笔",
           "at": 0,
-          "delay": 361
+          "delay": 361,
+          "until": 0,
+          "untilDelay": 558
         },
         {
           "type": "h",
@@ -425,24 +433,30 @@
           "size": 112,
           "at": 0,
           "delay": 73,
+          "until": 0,
+          "untilDelay": 394,
           "sfx": "impact",
           "vol": 0.3
         },
         {
           "type": "t",
-          "text": "吃喝烟酒的钱 ÷ 全部消费支出",
+          "text": "吃喝 ÷ 全部消费支出",
           "at": 0,
-          "delay": 186
+          "delay": 186,
+          "until": 0,
+          "untilDelay": 310
         },
         {
           "type": "h",
           "text": "不是除以工资",
           "at": 0,
-          "delay": 321
+          "delay": 321,
+          "until": 0,
+          "untilDelay": 394
         },
         {
           "type": "t",
-          "text": "按收入算：2025 年只有 19.9%",
+          "text": "按收入算：2025 年 19.9%",
           "box": "inc",
           "at": 0,
           "delay": 404
@@ -727,25 +741,26 @@
           },
           {
             "at": 0,
-            "delay": 715,
+            "delay": 700,
             "page": 0,
             "hl": [
-              [
-                0.7423,
-                0.8805,
-                0.1569,
-                0.0249
-              ],
-              [
-                0.014,
-                0.9179,
-                0.122,
-                0.0249
-              ],
               [
                 0.014,
                 0.9553,
                 0.2872,
+                0.0249
+              ]
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 775,
+            "page": 0,
+            "hl": [
+              [
+                0.014,
+                0.9179,
+                0.122,
                 0.0249
               ]
             ]
@@ -816,13 +831,17 @@
           "type": "h",
           "text": "下馆子、点外卖",
           "at": 0,
-          "delay": 304
+          "delay": 304,
+          "until": 0,
+          "untilDelay": 505
         },
         {
           "type": "h",
           "text": "[[翻了一倍多]]",
           "at": 0,
-          "delay": 360
+          "delay": 360,
+          "until": 0,
+          "untilDelay": 505
         }
       ]
     },
@@ -873,7 +892,7 @@
           "at": 0,
           "delay": 188,
           "until": 0,
-          "untilDelay": 615
+          "untilDelay": 370
         },
         {
           "type": "h",
@@ -881,7 +900,7 @@
           "at": 0,
           "delay": 298,
           "until": 0,
-          "untilDelay": 615
+          "untilDelay": 370
         }
       ]
     },
@@ -903,19 +922,25 @@
           "type": "h",
           "text": "吃的东西便宜了",
           "at": 0,
-          "delay": 187
+          "delay": 187,
+          "until": 0,
+          "untilDelay": 535
         },
         {
           "type": "t",
-          "text": "2025 年食品烟酒价格 −0.7%",
+          "text": "食品烟酒 −0.7%",
           "at": 0,
-          "delay": 251
+          "delay": 251,
+          "until": 0,
+          "untilDelay": 365
         },
         {
           "type": "t",
           "text": "猪肉 −6.1%",
           "at": 0,
-          "delay": 371
+          "delay": 371,
+          "until": 0,
+          "untilDelay": 535
         },
         {
           "type": "h",
@@ -935,7 +960,7 @@
       "dim": 0.15,
       "swap": {
         "at": 0,
-        "delay": 373,
+        "delay": 330,
         "photo": "S08",
         "move": "in",
         "origin": "ML",
@@ -969,7 +994,7 @@
         },
         {
           "type": "t",
-          "text": "外卖、在家吃、烟酒各多少，统计局没拆",
+          "text": "统计局没拆开",
           "box": "note",
           "at": 0,
           "delay": 459
@@ -999,19 +1024,19 @@
           "at": 0,
           "delay": 191,
           "until": 0,
-          "untilDelay": 570
+          "untilDelay": 325
         },
         {
           "type": "t",
-          "text": "外卖、奶茶、咖啡都算上",
+          "text": "外卖 · 奶茶 · 咖啡",
           "at": 0,
           "delay": 215,
           "until": 0,
-          "untilDelay": 570
+          "untilDelay": 325
         },
         {
           "type": "h",
-          "text": "下面：一年花出去的钱",
+          "text": "下面：全年花销",
           "at": 0,
           "delay": 335,
           "until": 0,
@@ -1019,7 +1044,7 @@
         },
         {
           "type": "t",
-          "text": "不用工资 · 不算房贷、理财",
+          "text": "不算工资与房贷",
           "at": 0,
           "delay": 400,
           "until": 0,
@@ -1027,7 +1052,7 @@
         },
         {
           "type": "t",
-          "text": "有房：统计局分母里多算一笔折算房租",
+          "text": "有房多算折算房租",
           "box": "rent",
           "at": 0,
           "delay": 580
@@ -1045,7 +1070,7 @@
       "items": [
         {
           "type": "h",
-          "text": "先别急着说日子紧了",
+          "text": "先别急着说日子紧",
           "at": 0,
           "delay": 61,
           "until": 0,
@@ -1094,7 +1119,7 @@
       "items": [
         {
           "type": "t",
-          "text": "收入涨了：下馆子、点外卖涨得最快",
+          "text": "下馆子外卖涨最快",
           "at": 0,
           "delay": 22,
           "until": 0,
