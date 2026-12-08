@@ -904,13 +904,6 @@
           "delay": 342,
           "until": 0,
           "untilDelay": 682
-        },
-        {
-          "type": "t",
-          "text": "这块我理解得不深 · 讲错欢迎指出",
-          "box": "aside",
-          "at": 0,
-          "delay": 692
         }
       ]
     },
