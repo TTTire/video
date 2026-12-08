@@ -595,6 +595,7 @@ def check(b, stage=None):
     for no, line in enumerate(b["custom"].splitlines(), 1):
         if "interpolate(" in line and "easing" not in line and re.search(r"translate|scale\(|rotate|width|height|left|top", line):
             R.add("提醒", "匀速运动", f"src/{ep}/custom.tsx:{no}", "位移 / 缩放 / 宽高是匀速插值：加 easing（easeOut 进场、easeIn 出场、easeInOut 移动，见 src/photo/motion.ts）")
+    import behind_check; behind_check.check(b, R)   # 试验「字压在主体后面」（元素 behind）：缺遮罩拦、主体挡字超过 18% 提醒，逻辑都在 behind_check.py
     return R, stage
 
 
