@@ -4,6 +4,8 @@
 .DS_Store
 # Obsidian Copilot 的模型列表缓存，插件自己会重新生成
 .copilot/model-catalog-cache.json
+# Obsidian 的窗口布局，每台机器各存各的；进仓库的话，自动备份拉远端时老在这个文件上冲突
+.obsidian/workspace.json
 # 渲染工程的依赖和产物
 工具/video-render/node_modules/
 工具/video-render/out/
