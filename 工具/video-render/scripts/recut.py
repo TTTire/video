@@ -3,8 +3,9 @@
   先按用户说的改剪切清单（时间是粗剪上的）：cd ../aroll-prep && python scripts/edit_cuts.py <粗剪旁的 剪辑映射.json> 看 / 删 / 留 …
   python scripts/recut.py <期号> [--cutlist 剪切清单.md] [--words 同步素材.words.json] [--snap 秒 --margin 秒] [--encoder libx264]
 不重新转写：新粗剪的逐字时间由 cut.py 按新映射重定时。旧粗剪上的每个时间先换回同步素材上的时间、再换到新粗剪上，
-所以手对过的起点表、手调过的 delay、校对过的字幕都跟着走。落在新剪掉那段里的时间挪到剪点上；新留回来的那段没有起点和字幕，
-脚本列出来（带转写），要手补。模版片子（custom）的场景时长变了也会列出来，按新时长重出。
+所以手对过的起点表、手调过的 delay、校对过的字幕都跟着走；挂了词（word）的字不按映射挪，按新粗剪的 words.json 重新对到那个词上，
+词被剪掉的列出来。落在新剪掉那段里的时间挪到剪点上；新留回来的那段没有起点和字幕，脚本列出来（带转写），要手补。
+模版片子（custom）的场景时长变了也会列出来，按新时长重出。
 画面还没开始做（时间轴还是录前按字数估的）时只重剪、挪已有的字幕，起点表、时间轴、delay、出镜代理到画面阶段按新粗剪做。
 粗剪：photo.json 的 roughcut（相对选题文件夹），没写就是 粗剪/<选题名>-粗剪.mp4；它得是 cut.py 出的（旁边有 剪辑映射.json）。
 剪切清单、转写、吸附参数（--snap / --margin / --height）照 剪辑映射.json 里记的用，剪点才不会整体挪；老映射没记的，
@@ -114,7 +115,8 @@ def move_delays(spec, old_tl, new_tl, f):
     for sc in spec["scenes"]:
         sid = sc["id"]
         for it in sc.get("items") or []:
-            fix(sid, it, "at", "delay"); fix(sid, it, "until", "untilDelay"); fix(sid, it, "strikeAt", "strikeDelay")
+            if it.get("word") is None: fix(sid, it, "at", "delay")   # 挂了词的字不按映射挪，之后按新 words.json 重新对（word_delays.resolve）
+            fix(sid, it, "until", "untilDelay"); fix(sid, it, "strikeAt", "strikeDelay")
             if it["type"] == "graph":
                 for nd_ in it.get("nodes") or []:
                     if nd_.get("delay") is not None: fix(sid, nd_, "at", "delay", it.get("at") or 0)
