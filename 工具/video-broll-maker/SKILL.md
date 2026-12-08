@@ -198,6 +198,7 @@ photo.json 顶层写 `aroll`（`src`、`idle`、`cues`）；粗剪不在 `粗剪
 ```bash
 python3 scripts/check_ep.py <ep>               # 拦 = 不改不能渲；提醒 = 看一眼。render.py 渲之前也会自动跑
 python3 scripts/render.py <ep> arollsheet      # 拼图 → out/<ep>-full-sheet.jpg（还没有出镜层用 sheet → out/<ep>-sheet.jpg）
+python3 scripts/render.py <ep> phonesheet      # 手机拼图：每帧按抖音里的实际大小（0.5625 倍）排开 → out/<ep>-phone-sheet.jpg，100% 看字够不够大
 python3 scripts/render.py <ep> arollcheck 40   # 前 40 秒带字幕的小样 → out/<ep>-full-check.mp4
 python3 scripts/render.py <ep> arollclip <起帧> <止帧>   # 一小段（剪点、出镜切换前后）→ out/_check/
 node scripts/stills.mjs <合成 id> out/<ep>-keys 名字=帧号 …   # 指定帧：晚出的字、收字以后、切换中间；二十来张约 45 秒

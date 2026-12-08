@@ -1,6 +1,7 @@
 """渲染快捷命令（在 工具/video-render 下运行）。
 用法：
   python scripts/render.py <epN> sheet              关键帧拼图（一张 jpg，10 秒出图）→ out/<epN>-sheet.jpg
+  python scripts/render.py <epN> phonesheet         手机拼图：每一帧按抖音里的实际大小（0.5625 倍，1080 px 宽）排开 → out/<epN>-phone-sheet.jpg（有出镜层就带出镜层）
   python scripts/render.py <epN> check [秒数]       带字幕的核对版，默认只渲前 40 秒 → out/<epN>-check.mp4
   python scripts/render.py <epN> full               正式版（只有音效，剪辑用）→ out/<epN>-photo.mp4
                                                     走交付版流程 scripts/render_seq.py：并行出图片序列 → 自动修花屏帧 → 编码 → 合音频
@@ -28,12 +29,25 @@ base = ["npx", "remotion"]
 if mode in ("arollcheck", "arollsheet", "arollclip"):   # 出镜层合成先确认脸轨（aroll 走 render_seq.py，在那边查）
     import aroll_face
     aroll_face.ensure(ep)
-if not skip_check and mode in ("sheet", "check", "full", "fullcheck", "aroll", "arollcheck", "arollsheet"):
+if not skip_check and mode in ("sheet", "phonesheet", "check", "full", "fullcheck", "aroll", "arollcheck", "arollsheet"):
     import check_ep
     if not check_ep.gate(ep, "final" if mode in ("full", "fullcheck", "aroll") else None):
         sys.exit("检查有「拦」，改完再渲（python scripts/check_ep.py %s 看全部）" % ep)
 if mode == "sheet":
     cmd = base + ["still", "src/index.ts", f"{comp}Sheet", f"out/{ep}-sheet.jpg", "--frame=0", "--jpeg-quality=85"]
+elif mode == "phonesheet":
+    import json
+    import phone_sheet
+    has_aroll = bool(json.load(open(f"{ROOT}/src/{ep}/photo.json", encoding="utf-8")).get("aroll"))
+    if has_aroll:
+        import aroll_face
+        aroll_face.ensure(ep)
+    raw = f"out/_check/{ep}-phone-raw.jpg"
+    cmd = base + ["still", "src/index.ts", f"{comp}{'FullSheet' if has_aroll else 'Sheet'}", raw, "--frame=0", "--jpeg-quality=90", f"--scale={phone_sheet.SCALE}", f"--port={free_port()}"]
+    print(" ".join(cmd))
+    if subprocess.call(cmd, cwd=ROOT, shell=(os.name == "nt")): sys.exit(1)
+    print(f"out/{ep}-phone-sheet.jpg {phone_sheet.build(f'{ROOT}/{raw}', f'{ROOT}/out/{ep}-phone-sheet.jpg', phone_sheet.thumbs_of(ep))}")
+    sys.exit(0)
 elif mode == "still":
     cmd = base + ["still", "src/index.ts", f"{comp}PhotoCheck", f"out/_check/{ep}-{arg}.jpg", f"--frame={arg}", "--jpeg-quality=85"]
 elif mode == "check":
