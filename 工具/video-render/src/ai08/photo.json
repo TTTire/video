@@ -4,11 +4,11 @@
   "badge": "",
   "series": "AI经济学",
   "photos": "ai08/photos",
-  "chapterPhoto": "S14",
+  "chapterPhoto": "S12",
   "scenes": [
     {
       "id": "hook",
-      "name": "12-月-4-号-YouTube-新",
+      "name": "大家交的会员费-12-月-4-号-Y",
       "photo": "S01",
       "move": "in",
       "doc": {
@@ -38,7 +38,7 @@
     },
     {
       "id": "blind",
-      "name": "误判以为难听-9000-人盲测-97",
+      "name": "嫌难听站不住：9000-人盲测-97",
       "photo": "S02",
       "move": "in",
       "items": [
@@ -61,8 +61,8 @@
       "grad": "left"
     },
     {
-      "id": "taste",
-      "name": "平时刷到口水歌顺手划走-以为嫌难听（",
+      "id": "fee",
+      "name": "会员费不是听了谁就转给谁（呼吸段-出",
       "photo": "S03",
       "move": "in",
       "items": [],
@@ -70,8 +70,82 @@
       "grad": "left"
     },
     {
+      "id": "pool",
+      "name": "会员费先凑成一个池子按播放占比分-像",
+      "photo": "S07",
+      "move": "in",
+      "items": [
+        {
+          "type": "h",
+          "text": "**一个池子** 按占比分",
+          "at": 0
+        }
+      ],
+      "box": "TL",
+      "grad": "left"
+    },
+    {
+      "id": "doj_pool",
+      "name": "★-司法部判决通稿开头写明：版税从一",
+      "photo": "S08",
+      "move": "in",
+      "doc": {
+        "pages": [
+          {
+            "src": "ai08/docs/D04.png",
+            "w": 2640,
+            "h": 1900
+          }
+        ],
+        "beats": []
+      },
+      "arollSide": "right",
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        }
+      ],
+      "box": "TL",
+      "grad": "left"
+    },
+    {
+      "id": "bridge1",
+      "name": "要是有人塞进几十万首歌再刷播放呢（呼",
+      "photo": "S04",
+      "move": "in",
+      "items": [],
+      "box": "TL",
+      "grad": "left"
+    },
+    {
+      "id": "smith",
+      "name": "★-司法部案：Michael-Smi",
+      "photo": "S08",
+      "move": "in",
+      "doc": {
+        "pages": [
+          {
+            "src": "ai08/docs/D05.png",
+            "w": 2640,
+            "h": 1900
+          }
+        ],
+        "beats": []
+      },
+      "arollSide": "right",
+      "items": [
+        {
+          "type": "custom",
+          "name": "doc"
+        }
+      ],
+      "box": "TL",
+      "grad": "left"
+    },
+    {
       "id": "deezer",
-      "name": "★-Deezer-每天收-9-万首纯",
+      "name": "Deezer-每天收-9-万首纯-A",
       "photo": "S04",
       "move": "in",
       "doc": {
@@ -96,13 +170,13 @@
     },
     {
       "id": "tidal_stat",
-      "name": "Tidal-43%-到-60%-是-",
+      "name": "Tidal-过去三个月上传的歌-43",
       "photo": "S05",
       "move": "in",
       "items": [
         {
           "type": "h",
-          "text": "43%–60% 是 AI",
+          "text": "43% 是 AI",
           "at": 0
         },
         {
@@ -117,7 +191,7 @@
     },
     {
       "id": "fraud",
-      "name": "Deezer-纯-AI-歌只占-1%",
+      "name": "没人听怎么拿钱：纯-AI-歌的播放-",
       "photo": "S06",
       "move": "in",
       "items": [
@@ -131,62 +205,17 @@
       "grad": "left"
     },
     {
-      "id": "bridge1",
-      "name": "压根不是给你听的-没人听怎么赚钱？（",
-      "photo": "S04",
+      "id": "class_q",
+      "name": "想起王淼森老师课上的问题：内容便宜之",
+      "photo": "S14",
       "move": "in",
       "items": [],
       "box": "TL",
       "grad": "left"
     },
     {
-      "id": "pool",
-      "name": "固定大小的订阅分成池-像切固定大小的",
-      "photo": "S07",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "**固定池子** 按占比分",
-          "at": 0
-        }
-      ],
-      "box": "TL",
-      "grad": "left"
-    },
-    {
-      "id": "doj",
-      "name": "★-美国司法部宣判-Michael-",
-      "photo": "S08",
-      "move": "in",
-      "doc": {
-        "pages": [
-          {
-            "src": "ai08/docs/D04.png",
-            "w": 2640,
-            "h": 1900
-          },
-          {
-            "src": "ai08/docs/D05.png",
-            "w": 2640,
-            "h": 1900
-          }
-        ],
-        "beats": []
-      },
-      "arollSide": "right",
-      "items": [
-        {
-          "type": "custom",
-          "name": "doc"
-        }
-      ],
-      "box": "TL",
-      "grad": "left"
-    },
-    {
       "id": "commons",
-      "name": "公地悲剧定义：非排他-+-竞争性-加",
+      "name": "公共资源谁都能用-用掉一份别人就少一",
       "photo": "S09",
       "move": "in",
       "doc": {
@@ -211,7 +240,7 @@
     },
     {
       "id": "pasture",
-      "name": "音乐池变公用草场：AI-零成本放羊-",
+      "name": "订阅池是公用草场：AI-让放羊不要钱",
       "photo": "S10",
       "move": "in",
       "items": [
@@ -232,37 +261,42 @@
     },
     {
       "id": "split",
-      "name": "平台分叉：Tidal-一刀切封禁-v",
+      "name": "两种做法：Tidal-12-09-起",
       "photo": "S11",
       "move": "in",
       "items": [
         {
           "type": "h",
-          "text": "一刀切封禁",
+          "text": "全部删掉",
           "at": 0
         },
         {
           "type": "h",
           "text": "**不删歌只断钱**",
-          "at": 0,
-          "delay": 90
+          "at": 1
         }
       ],
       "box": "TW",
       "grad": "top"
     },
     {
-      "id": "humble",
-      "name": "关掉分钱水龙头-+-坦白请大家指正（",
-      "photo": "S01",
+      "id": "why",
+      "name": "Tidal-替听众做了决定；YouT",
+      "photo": "S13",
       "move": "in",
-      "items": [],
+      "items": [
+        {
+          "type": "h",
+          "text": "拿不到钱 就不灌了",
+          "at": 0
+        }
+      ],
       "box": "TL",
       "grad": "left"
     },
     {
       "id": "boundary",
-      "name": "边界：完全-AI-与部分-AI-界线",
+      "name": "还没弄明白的：纯-AI-歌怎么认出来",
       "photo": "S12",
       "move": "in",
       "items": [],
@@ -270,49 +304,19 @@
       "grad": "left"
     },
     {
-      "id": "rule",
-      "name": "冲垮的不是耳朵-是按旧成本定下来的分",
-      "photo": "S13",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "冲垮**旧分钱规矩**",
-          "at": 0
-        }
-      ],
-      "box": "TL",
-      "grad": "left"
-    },
-    {
-      "id": "class_q",
-      "name": "课上记过的问题：内容变便宜后稀缺的是",
-      "photo": "S14",
-      "move": "in",
-      "items": [
-        {
-          "type": "h",
-          "text": "内容便宜 稀缺什么",
-          "at": 0
-        }
-      ],
-      "box": "TL",
-      "grad": "left"
-    },
-    {
       "id": "ending",
-      "name": "★-回到-YouTube-新规：改激",
-      "photo": "S01",
+      "name": "★-回到那份会员费：歌还在-钱不再分",
+      "photo": "S03",
       "move": "in",
       "items": [
         {
           "type": "h",
-          "text": "**不让灌水赚到钱**",
+          "text": "歌还在",
           "at": 0
         },
         {
           "type": "h",
-          "text": "比删歌更省事",
+          "text": "**钱不分给灌水**",
           "at": 0,
           "delay": 90
         }
@@ -322,7 +326,7 @@
     },
     {
       "id": "outro",
-      "name": "留给大家的问题：视频播客跟进时-AI",
+      "name": "留下的问题：播客-短视频也这么分钱-",
       "photo": "S02",
       "move": "in",
       "items": [],
