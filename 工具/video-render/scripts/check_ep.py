@@ -5,11 +5,13 @@
   stage：draft = 录前（时间轴按字数估）：允许占位图、不查起点表，跟时间有关的规则只提醒；final = 录后。不写时按 timeline.json 的 source 定。
 字宽、字高是按字体度量估的（得意黑汉字 0.8 em、思源黑 / 文楷 / 宋体 1 em），和真实排版差几个像素；拼图照样要人看一遍。
 版式常数抄自 src/photo/kit.tsx、engine.tsx、cards.tsx、aroll.tsx、docpage.tsx，改那边要同步这里。
+画面字查重读成片的中文字幕（<选题名>-中文字幕.srt），没有就读粗剪的 srt；都没有这项不查。挂词（word）读粗剪的 words.json（word_delays.py 同一套）。
 """
 import glob, json, math, os, re, sys
 
 from common import FPS, ROOT, comp_of, duplicate_note, package_dir, package_file, parse_starts, raw_images, source_changed
 from card import parse_card
+import word_delays
 
 # ---------- 版式常数 ----------
 W, H = 1920, 1080
@@ -36,6 +38,16 @@ DOC_WHOLE = 4 * FPS                       # 整页（没对准哪一块）停超
 MOVE, FLIP, WIPE = 24, 16, 14             # motion.ts 的 DUR.move / flip / wipe
 GLOSS_SIZE, GLOSS_PAD, GLOSS_MAX, GLOSS_HOLD = 50, 2 * 26 + 6, 16, 2 * FPS   # docpage.tsx 的短译字号、左右内边距加左边那道黄；短译字数上限、至少露几帧
 TEXT_MAX, SCREEN_MAX, PER_MIN = 8, 2, 4   # 叠字每条 ≤ 8 字（数字不算）、同屏 ≤ 2 条、整期每分钟 ≤ 4 条
+DUP_WIN = 4.0                             # 画面字查重：看出字时刻前后 4 秒的字幕
+# 手机上看得清：抖音里竖着拿手机看横屏，画面缩到 0.5625 倍（douyin-safe-zone.md「换算」）。手机 1080 px 宽 ≈ 6.7 cm（0.062 mm/px），离眼 35 cm；
+# 汉字认得出的阈值约 5.2 角分（Zhang 2020，粗黑体、正常视力），短标签看一眼至少要 2 倍 ≈ 10.4 角分 ≈ 1.06 mm ≈ 17 px 字高 ≈ 19 px 字号，
+# 换回画面就是 34 px：t 44（手机 25 px）、tag 42 过线，图表里 22–30 的标注、实体卡 16 的英文、液面 26 的标签过不了。
+# 流畅阅读要 3.4 倍（Wang 2019）≈ 57 px，烧进 4K 版的字幕（1080p 下 64 px）和 h 88 都够；分类签（28 / 24）和字幕不算：签是引擎定的、字幕另算
+PHONE_SCALE, PHONE_MIN = 0.5625, 34
+PHONE_SUB = {"stack": ("items", "small", 36), "photocard": (None, "sub", 16), "photorow": ("cards", "sub", 16), "graph": ("nodes", "sub", 22),
+             "fill": (None, "label", 26), "units": (None, "label", 30), "nums": ("items", "label", 30), "count": (None, "label", 40),
+             "odometer": (None, "label", 36), "flap": (None, "label", 36), "slam": (None, "label", 36)}   # 元素里固定字号的小字：(列表字段, 字段, engine.tsx / numfx.tsx 里的字号)
+SLOW_MOVE = 60                            # custom.tsx 里对一个元素连续缩放 / 旋转超过这么多帧算慢速缩放（字停稳以后会一个像素一个像素地跳）
 PLAIN_TEXT = {"h", "t", "tag", "big", "stamp", "stagger"}   # 按字数、条数管的纯字元素
 LABELS = {"stack": ("items", ("big", "small")), "graph": ("nodes", ("text", "title")), "photorow": ("cards", ("title",)), "photocard": (None, ("title",))}   # 图里的字（每张卡、每个节点上的词）也按 TEXT_MAX 管
 BUBBLE_AT = {"left": (220, 650), "right": (1770, 290)}
@@ -121,6 +133,35 @@ def ts(fr):
 
 
 # ---------- 读本期 ----------
+def subtitle_file(folder, card):
+    """画面字查重用的字幕：成片的中文字幕，没有就用粗剪的 srt（成片和粗剪是同一条时间线）；都没有返回 None"""
+    name = os.path.basename(card)[:-len("-讲稿卡.md")]
+    for p in (f"{folder}/{name}-中文字幕.srt", f"{folder}/粗剪/{name}-粗剪.srt"):
+        if os.path.exists(p): return p
+    return None
+
+
+def read_srt(path):
+    """→ [(起秒, 止秒, 文字)]"""
+    from make_timeline import parse_srt
+    return parse_srt(path)
+
+
+def card_title(card):
+    """讲稿卡第一行的标题（去掉系列编号和「— 讲稿卡」）"""
+    first = open(card, encoding="utf-8").readline().strip("# \n")
+    return re.sub(r"^\d+/100[｜|]\s*|\s*[—-]+\s*讲稿卡\s*$", "", first)
+
+
+def concept_names(checklist):
+    """发布清单「事实核对」里写成「X的定义」「「X」词条」的原理名 → 这些词可以原样上字"""
+    if not checklist: return []
+    text = open(checklist, encoding="utf-8").read()
+    m = re.search(r"^## 事实核对\s*$(.*)", text, re.M | re.S)
+    sec = m.group(1) if m else ""
+    return re.findall(r"([\u3400-\u9fffA-Za-z]{2,10})的定义", sec) + re.findall(r"「([^」]{2,10})」词条", sec)
+
+
 def load(ep):
     """→ 本期所有检查要用的东西（dict），读不到的文件为 None"""
     src = f"{ROOT}/src/{ep}"
@@ -131,9 +172,13 @@ def load(ep):
     card = folder and package_file(folder, "讲稿卡")
     checklist = folder and package_file(folder, "发布清单")
     custom = f"{src}/custom.tsx"
+    srt = card and subtitle_file(folder, card)
+    words = card and word_delays.words_file(folder, spec, card)
     return {"ep": ep, "spec": spec, "tl": tl, "smap": rd(f"{src}/scenemap.json"), "starts": rd(f"{src}/starts.json"),
             "folder": folder, "card": card, "checklist": checklist, "points": parse_card(card) if card else None,
-            "manifest": rd(f"{ROOT}/src/sfx-manifest.json") or {}, "custom": open(custom, encoding="utf-8").read() if os.path.exists(custom) else ""}
+            "manifest": rd(f"{ROOT}/src/sfx-manifest.json") or {}, "custom": open(custom, encoding="utf-8").read() if os.path.exists(custom) else "",
+            "subs": read_srt(srt) if srt else None, "words": word_delays.load_words(words) if words and os.path.exists(words) else None,
+            "concepts": ([card_title(card)] if card else []) + concept_names(checklist)}
 
 
 # ---------- 检查 ----------
@@ -240,6 +285,34 @@ def text_len(s):
     return len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff]", s)) + len(re.findall(r"[A-Za-z]+", s))
 
 
+# ---------- 画面字查重：画面字只放结论、概念名、核心数字、一组对比，或字幕里没念出来的原词 ----------
+def spoken(s):
+    """比对用的字：去掉文本标记、换行、标点、空格，只留汉字、字母、数字"""
+    return re.sub(r"[^0-9A-Za-z\u3400-\u9fff\uf900-\ufaff]", "", MARK.sub("", s.replace("\\n", "")))
+
+
+def edit_distance(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1): cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def is_gold(it, kind):
+    """结论 / 揭晓的写法：金色、强调、solid 卡、slam、stamp，逐字入场的金句"""
+    return (it["type"] in ("slam", "stamp") or kind == "solid" or it.get("color") == "gold" or it.get("textfx") == "gradient"
+            or "**" in (it.get("text") or "") or bool(it.get("em")))
+
+
+def is_concept(it, concepts):
+    """概念名：定义词（宋体 / 渐变字），或本期讲稿卡标题、事实核对里的原理名里出现的词"""
+    if it.get("font") == "song" or it.get("textfx") == "gradient": return True
+    s = spoken(it.get("text") or "")
+    return len(s) >= 2 and any(s in spoken(c) for c in concepts)
+
+
 def doc_views(doc):
     """文档页每一拍的镜头 → [(缩放, 窗口中心对准页面上的 x, y（归一化）, 对准的框；None = 整页)]，页的 w / h 没填的那拍是 None。
     和 docpage.tsx 的 viewOf 同一套：有高亮的拍对准这一拍的高亮整句、按行高推到 DOC_READ，放不下按宽放满；中心夹在页内"""
@@ -270,6 +343,97 @@ def doc_views(doc):
         if line[i]: s = min(s, DOC_READ / (line[i] * ph))
         s = max(s, fit)
         out.append((s, keep(fb[0] + fb[2] / 2, pw * s, ww), keep(fb[1] + fb[3] / 2, ph * s, wh), fb))
+    return out
+
+
+def check_dup_text(R, b, shown):
+    """画面字和同时段字幕重复的（提醒）。shown = [(场景 id, 全片帧, 要点 id, 元素, 卡种, 组名, 场景)]，只收纯字元素。
+    两类：纯文字清单（一场里 ≥ 2 条不带数字的字，或一条用 · 、隔开的几项，每项都是出字前后 DUP_WIN 秒字幕的子串）；
+    整句转述（一条不带数字的字整条是同时段字幕的子串）。放过：带数字、概念名、对比（compare / split / strikeAt / 一场里只差一两个字的一对）、
+    结论（金色、solid、slam、stamp、强调）、开场钩子（0.1）、对白、下期预告那一场。文档页短译不在 items 里，本来就不比"""
+    subs = b.get("subs")
+    if not subs: return
+    by_scene = {}
+    for row in shown: by_scene.setdefault(row[0], []).append(row)
+    for sid, rows in by_scene.items():
+        sc = rows[0][6]
+        if sid == "next" or any(spoken(it.get("text") or "").startswith(("下期", "下一期")) for *_, it, _k, _g, _s in rows): continue
+        texts = [spoken(it.get("text") or "") for *_, it, _k, _g, _s in rows]
+        pair = {i for i in range(len(rows)) for j in range(len(rows)) if i != j and texts[i] and texts[j]
+                and max(len(texts[i]), len(texts[j])) >= 3 and edit_distance(texts[i], texts[j]) <= 2}
+        hits = []   # (帧, 要点 id, 元素, [各项], [对上的字幕])
+        for i, (_, fr, pid, it, kind, g, _) in enumerate(rows):
+            s = texts[i]
+            if not s or re.search(r"\d", s) or pid == "0.1" or it.get("quote") or it.get("strikeAt") is not None or i in pair: continue
+            if is_gold(it, kind) or is_concept(it, b.get("concepts") or []) or (sc.get("split") and g in ("L", "R")): continue
+            if re.search(r"[=→≈×÷<>]|\bvs\b", MARK.sub("", it["text"])): continue   # 等式、箭头：一组数的结论行，不是转述
+            t = fr / FPS
+            win = [c for c in subs if c[1] > t - DUP_WIN and c[0] < t + DUP_WIN]
+            joined, starts = "", []
+            for c in win:
+                starts.append(len(joined)); joined += spoken(c[2])
+            parts = [spoken(p) for p in re.split(r"[·・、]", MARK.sub("", it["text"]))] if re.search(r"[·・、]", it["text"]) else [s]
+            parts = [p for p in parts if p]
+            if parts and all(p in joined for p in parts):
+                spans = [(joined.find(p), joined.find(p) + len(p)) for p in parts]   # 对上的那几条字幕（整条接起来比，一句跨两条也认）
+                cues = [c[2] for c, a in zip(win, starts) if any(a < z and a + len(spoken(c[2])) > y for y, z in spans)]
+                hits.append((fr, pid, it, parts, cues))
+        singles = [h for h in hits if len(h[3]) == 1]
+        lists = [h for h in hits if len(h[3]) > 1] + (singles if len(singles) >= 2 else [])
+        if lists:
+            fr, pid = min((h[0], h[1]) for h in lists)
+            words = "".join(f"「{MARK.sub('', h[2]['text'])}」" for h in lists)
+            quoted = " / ".join(dict.fromkeys(c for h in lists for c in h[4]))
+            R.add("提醒", "画面字查重", f"{sid} {ts(fr)}（{pid}）", f"纯文字清单 {words} 都是口播原句（字幕：{quoted}）：删掉让口播说，或者只留结论、概念名、数字；能画成图的画成图")
+        for fr, pid, it, parts, cues in singles:
+            if len(singles) >= 2: break
+            R.add("提醒", "画面字查重", f"{sid} {ts(fr)}（{pid}）", f"「{MARK.sub('', it['text'])}」整条是同时段字幕「{' / '.join(cues)}」的子串：删掉，或改成结论、概念名、数字（字幕里没念出来的原词才上字）；能画成图的画成图")
+
+
+def box_name(box):
+    """一个解析过的框 → 区域名（TL / MR…），对不上区域就写像素；只看位置，不看对齐"""
+    geo = {k: box[k] for k in ("x", "y", "w", "bottom") if k in box}
+    for name, r in REGIONS.items():
+        if {k: r[k] for k in ("x", "y", "w", "bottom") if k in r} == geo: return name
+    return " / ".join(f"{k} {v}" for k, v in geo.items())
+
+
+def check_same_card(R, tl, by_id, style, where_of):
+    """相邻两个非章节场景同一种卡、字在同一个区域（提醒）：章节卡隔开的不算相邻"""
+    prev = None
+    for sc_t in tl["scenes"]:
+        sid = sc_t["scene"]
+        sc = by_id.get(sid)
+        if sid == "chapter" or sc is None or sc.get("type") == "chapter": prev = None; continue
+        boxes, groups = scene_layout(sc, style)
+        sig = {}
+        for k in groups:
+            box = boxes.get(k, boxes["main"])
+            kind = box.get("card") or (sc.get("card") if k == "main" else None)
+            if kind: sig[(kind, box_name(box))] = k
+        if prev:
+            for (kind, name) in sorted(set(sig) & set(prev[1])):
+                R.add("提醒", "两场重样", where_of(sc_t), f"和上一场 {prev[0]} 一样：{kind} 卡、字都在 {name}：换区域（{'ML / BL' if name.startswith('T') else 'TL / TR'}），换形式（照片直接叠字、文档页、图表、出镜全屏），或者这一场不用卡")
+        prev = (sid, sig)
+
+
+def phone_px(size):
+    return round(size * PHONE_SCALE)
+
+
+def small_on_phone(it):
+    """一个元素里会在手机上看不清的字 → [(字, 字号)]：纯字元素看 size，图表 / 卡里固定字号的小字按 PHONE_SUB 查"""
+    out = []
+    if it["type"] in PLAIN_TEXT:
+        dflt = SIZE["quote"] if it.get("quote") and it["type"] == "t" else 52 if it.get("quote") else {"h": 88, "t": 44, "tag": 42, "big": 180, "stamp": 60, "stagger": 88}[it["type"]]
+        size = it.get("size", dflt)
+        if size < PHONE_MIN: out.append((MARK.sub("", it.get("text") or ""), size))
+    elif it["type"] == "rank" and it.get("size", 44) < PHONE_MIN: out.append(("排名行", it["size"]))
+    elif it["type"] == "compare" and it.get("size", 72) < PHONE_MIN: out.append(("对比", it["size"]))
+    key, field, size = PHONE_SUB.get(it["type"], (None, None, None))
+    if field and size < PHONE_MIN:
+        for part in (it.get(key) or []) if key else [it]:
+            if part.get(field): out.append((part[field], size))
     return out
 
 
@@ -382,6 +546,8 @@ def check(b, stage=None):
     cards_on = bytearray(total)        # 这一帧屏上有实体卡（photocard / photorow）：不算字，但也不算呼吸段
     gold_scene, prev_shot, counts = {}, [], {"slam": 0, "solid": 0, "paper": 0, "gradient": 0, "stagger": 0}
     n_text, n_long = 0, 0              # 整期纯字元素（加短译）的条数、其中超过 TEXT_MAX 字的
+    shown = []                         # 出过的纯字元素：(场景 id, 全片帧, 要点 id, 元素, 卡种, 组名, 场景)，画面字查重用
+    where_of = lambda sc_t: f"{sc_t['scene']} {ts(sc_t['from'])}（{point_at(sc_t['from'])}）"
     for sc_t in tl["scenes"]:
         f0, dur, steps = sc_t["from"], sc_t["dur"], sc_t["steps"]
         sid = sc_t["scene"]
@@ -471,6 +637,16 @@ def check(b, stage=None):
                 for ln, w in over:
                     R.add(lvl, "会折行", where(tm[1]), f"「{ln[:16]}」约 {w} px，{'卡里' if kind else '这一栏'}只有 {avail} px 宽，会自动折行：拆成两句或砍字（别缩字号）")
                 timed.append((tm, hgt, wid, it))
+                if tm[1] < dur and it["type"] in PLAIN_TEXT: shown.append((sid, f0 + tm[1], point_at(f0 + tm[1]), it, kind, k, sc))
+                for txt, size in small_on_phone(it):
+                    R.add("提醒", "手机看不清", where(tm[1]), f"「{txt[:12]}」字号 {size}，手机上只有约 {phone_px(size)} px（下限 {PHONE_MIN} → {phone_px(PHONE_MIN)} px）：这行字要是信息就用 t / h 的默认字号，是装饰就删掉让口播说")
+                if it.get("word") is not None:
+                    if b.get("words") is None:
+                        if stage == "final": R.add("拦", "挂词", where(tm[1]), f"「{MARK.sub('', it.get('text') or '')[:12]}」挂在词「{it['word']}」上，但没有粗剪的 words.json（{word_delays.words_file(b['folder'], spec, b['card']) if b['card'] else '—'}）")
+                    else:
+                        want, err = word_delays.resolve_item(it, b["words"], f0 + steps[it.get("at") or 0], f0 + (steps[(it.get("at") or 0) + 1] if (it.get("at") or 0) + 1 < n else dur))
+                        if err: R.add("拦", "挂词", where(tm[1]), f"「{MARK.sub('', it.get('text') or '')[:12]}」{err}")
+                        elif it.get("delay") != want: R.add("拦", "挂词", where(tm[1]), f"「{MARK.sub('', it.get('text') or '')[:12]}」挂在词「{it['word']}」上，delay 该是 {want}、现在是 {it.get('delay')}：跑 python scripts/word_delays.py {ep}")
                 if it["type"] in PLAIN_TEXT:
                     n_text += 1
                     if text_len(it.get("text") or "") > TEXT_MAX:
@@ -591,10 +767,22 @@ def check(b, stage=None):
             best = max(best, run)
         if best < BREATH: R.add("提醒", "呼吸段", f"第 {ch.get('chapter', i + 1)} 章", f"没有 3 秒以上没字的呼吸段（最长 {best / FPS:.1f} 秒）：挑一处讲述性的要点不上字，留给出镜和底图")
 
-    # ---- custom.tsx 里的匀速运动（12 原则：动的东西要有缓动）----
+    # ---- 画面字和字幕重复；相邻两场同卡同区域 ----
+    check_dup_text(R, b, shown)
+    check_same_card(R, tl, by_id, style, where_of)
+
+    # ---- custom.tsx：匀速运动（12 原则：动的东西要有缓动）；字的慢速缩放 / 旋转；手机上看不清的小字 ----
     for no, line in enumerate(b["custom"].splitlines(), 1):
         if "interpolate(" in line and "easing" not in line and re.search(r"translate|scale\(|rotate|width|height|left|top", line):
             R.add("提醒", "匀速运动", f"src/{ep}/custom.tsx:{no}", "位移 / 缩放 / 宽高是匀速插值：加 easing（easeOut 进场、easeIn 出场、easeInOut 移动，见 src/photo/motion.ts）")
+        m = re.search(r"(?:const\s+(\w+)\s*=\s*)?interpolate\(\s*\w+\s*,\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]", line)
+        if m and float(m.group(3)) - float(m.group(2)) >= SLOW_MOVE:
+            # 插值直接写在 scale() / rotate() 里，或者先存成变量再用在 scale() / rotate() 里
+            used = re.search(r"scale\(|rotate\(", line) or (m.group(1) and re.search(r"(?:scale|rotate)\([^)]*\b" + re.escape(m.group(1)) + r"\b", b["custom"]))
+            if used: R.add("提醒", "慢速缩放", f"src/{ep}/custom.tsx:{no}", f"缩放 / 旋转拖了 {float(m.group(3)) - float(m.group(2)):.0f} 帧：字停稳以后别慢慢缩放、旋转（渲成视频隔几帧跳一个像素，看着像在闪），要动只做很慢的水平漂移")
+        small = sorted({int(next(x for x in sz if x)) for sz in re.findall(r"size=\{(\d+)\}|fontSize:\s*(\d+)|fontSize=\"(\d+)\"", line)} - set(range(PHONE_MIN, 10000)))
+        if small:
+            R.add("提醒", "手机看不清", f"src/{ep}/custom.tsx:{no}", f"字号 {' / '.join(map(str, small))}，手机上只有约 {' / '.join(str(phone_px(s)) for s in small)} px（下限 {PHONE_MIN} → {phone_px(PHONE_MIN)} px）：图表标注要么放大到 {PHONE_MIN} 以上，要么只留口播说得到的那几个")
     return R, stage
 
 

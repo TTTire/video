@@ -233,8 +233,12 @@ def main():
         new_tl = json.load(open(tl_path, encoding="utf-8"))
         print("5/6 字的出现时间")
         n = move_delays(spec, old_tl, new_tl, f)
-        if n: write_json(pj, spec)
-        print(f"  改了 {n} 处 delay")
+        # 挂了词的字不按映射挪，按新粗剪的逐字时间重新对到词上（cut.py 已经把 words.json 重定时）
+        import word_delays
+        anchored, lost = word_delays.resolve(spec, new_tl, word_delays.load_words(word_delays.words_file(folder, spec, card)))
+        if n or anchored: write_json(pj, spec)
+        print(f"  改了 {n} 处 delay" + (f"；挂词的字按新转写重新对了 {len(anchored)} 处" if anchored else ""))
+        for sid, label, word, err in lost: print(f"  ✗ {sid} 「{label}」挂的词「{word}」：{err}——那句剪掉了就换个词，或改回 delay")
         olddur = {s["scene"]: s["dur"] for s in old_tl["scenes"]}   # 差 2 帧以内是剪点取整到帧的零头，不算
         tpl = [f"{s['scene']}（{olddur[s['scene']] / FPS:.1f} → {s['dur'] / FPS:.1f} 秒）" for s in new_tl["scenes"]
                if s["scene"] in olddur and abs(olddur[s["scene"]] - s["dur"]) > 2

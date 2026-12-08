@@ -178,7 +178,8 @@ photo.json 顶层写 `aroll`（`src`、`idle`、`cues`）；粗剪不在 `粗剪
 
 - 场景不写 `box` / `grad` 就走本期 `style.layout` 的母版；只在照片主体和母版冲突时单独给 `box`（写区域名，像素框换母版不生效）。
 - 字压在照片干净的一侧（和出图清单的留白一致），`grad` 同一侧。
-- 字对着粗剪的逐字时间出：`delay`（帧）= 那句话开口的帧 − 这条要点起点的帧。一个区域上一条没收、下一条就来，前一条加 `until`。
+- 字踩在重音词上：写 `"word": "<词>"`（这条要点里出现不止一次加 `"nth"`），`python3 scripts/word_delays.py <ep>` 从粗剪的逐字时间把它写成 `delay`（提前 3 帧，砸入、盖章按落定那帧）；词找不到 `check_ep.py` 拦，重剪后自动重对。没挂词的字手算：`delay`（帧）= 那句话开口的帧 − 这条要点起点的帧。一个区域上一条没收、下一条就来，前一条加 `until`。
+- 画面字不是字幕：只放结论、概念名、核心数字、一组对比，或者字幕里没念出来的原词；整句照抄口播、只有字的清单，`check_ep.py` 会对着字幕报出来。
 - 同屏 ≤ 2 条字、每条 ≤ 8 字（数字不算）、整期每分钟 ≤ 4 条，8 秒内要有变化、每章 1–2 处呼吸段：边填边想，`check_ep.py` 会报。能画成图（图表、实体卡、关系图）的不写成字。
 - 划掉旧判断用 `strikeAt`（要点中途划加 `strikeDelay`）；两个对立项 `compare` 或 `split`；盖章式关键词 `stamp`。
 - 按口播逐步出现的柱状图、表格、折线写进 `src/<ep>/custom.tsx`，photo.json 里 `{"type": "custom", "name": "xxx"}` 引用；动效按 [references/motion.md](references/motion.md)（12 原则视频版），时长和缓动从 `src/photo/motion.ts` 取。
@@ -368,7 +369,7 @@ python3 scripts/deliver.py <ep>     # 检查 → 全片（含出镜层）→ 坏
 
 改 `src/` 下各期共用的代码，或会写渲染输入的脚本：
 - 改前渲 AI07 拼图和几个关键帧（`render.py ai07 arollsheet` + `stills.mjs`），改完重渲逐张比；没打算改的地方变了就是 bug。
-- 改完跑 `npx tsc --noEmit` 和 `python3 -m pytest tests/`（检查脚本：AI07 拦 0、种进去的问题都拦下；P0 修复；重剪换算；混音；起点表自动对齐；分场景表的展示形式）；aroll-prep 改了跑它的单元测试（Mac `.venv/bin/python -m unittest discover -s tests`，Windows `.venv\Scripts\python.exe -m unittest discover -s tests`）和 `python3 tests/smoke.py`。
+- 改完跑 `npx tsc --noEmit` 和 `python3 -m pytest tests/`（检查脚本：AI07 拦 0、种进去的问题都拦下，12 期的画面字查重 / 两场重样 / 手机字号；P0 修复；挂词和重剪换算；混音；起点表自动对齐；分场景表的展示形式）；aroll-prep 改了跑它的单元测试（Mac `.venv/bin/python -m unittest discover -s tests`，Windows `.venv\Scripts\python.exe -m unittest discover -s tests`）和 `python3 tests/smoke.py`。
 - 卡片、数值动效改了跑 `lab.py cards` 看样图。
 - 改了 `check_ep.py` 依赖的版式常数（kit / engine / cards / aroll / docpage 里的框、字号、小圆位置），同步改 `check_ep.py` 开头那一段。
 
