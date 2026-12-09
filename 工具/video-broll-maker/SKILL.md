@@ -186,7 +186,7 @@ photo.json 顶层写 `aroll`（`src`、`idle`、`cues`）；粗剪不在 `粗剪
 - **文档页**（论文、报告、规定原文）：黑底网格 + 原文页滑入铺满画面 + 镜头推到要读的那句 + 荧光黄 `#F2F10A` 高亮 + 翻页，用 `src/photo/docpage.tsx` 的 `DocPage`；本期 `custom.tsx` 里注册成 `doc`，场景写 `doc` 配置 + `{"type": "custom", "name": "doc"}`（分场景表写了 `[document#N]` 的，骨架里已经生成了页，`beats` 自己填：高亮哪句、什么时候翻页，对着逐字时间排；有高亮的拍镜头自动对准）。页出来以后这一场不叠字：英文原文的中文短译写进那一拍的 `gloss`，数字、结论挪到下一场。字段见 [references/document-highlight.md](references/document-highlight.md)。一期 1–3 处，和照片段交替。
 - **模版片段**（`工具/remotion模版`）：片头、AI 输入框、数据表这类整屏动画。参数写 `src/<ep>/tpl/<名>.json`（铺底图先拷到模版库 `public/<ep>/`），在模版库下 `python3 scripts/render.py <编号> --out ../video-render/public/<ep>/tpl/<名>.mp4 ../video-render/src/<ep>/tpl/<名>.json`；`custom.tsx` 里用 `@remotion/media` 的 `<Video muted>` 包在 `<Sequence from={at(p, 0)}>` 里播，片尾淡出交还照片和字。片子里的动作（打字、点发送、表格滑入）按逐字时间写进参数；声音用 photo.json 的 `sfx` 元素补；出镜层这几秒 `hide`（场景 id 加进 `aroll.hideOn`，或 cue 写 hide 带 `max`）。样例 `src/ai07/custom.tsx` + `src/ai07/tpl/`。
 - **音效**：字出现不响，只有变化响（换场景 pop、章节卡 flip、盖章、砸入、翻牌、里程表、数字 ding、划掉、换图 whoosh、出镜切换 whoosh）。揭晓点（答案、反转、结论出现那一刻）手动加 `impact` / `error` / `cash`；普通字别加 `sfx`。音量见 [references/audio-mix.md](references/audio-mix.md)。
-- **试验效果（默认关，用户挑中才开）**：镜头层（`style.lens`）、字压在主体后面（元素 `behind` + `subject_masks.py` 抠像）、字按角色入场（`style.textEnter: "role"` / 元素 `enter`）、一镜到底转场（场景 `transition`）。字段、怎么开、各自的限制见 [references/photo-json.md](references/photo-json.md)「试验效果」；用户没点名要的期一律不写这几个字段。
+- **镜头层（默认关）**：`style.lens`（STYLE_DNA `lens=1`）给照片罩一层摄像机：暗角、侧光、亮处光晕、边缘色散、颗粒，字和图表不罩。用户点名要的期才开，写法和代价见 [references/photo-json.md](references/photo-json.md)「镜头层」。
 
 **出镜层**：
 - cue：开场第一条要点 `full`；「我猜 / 我的感受 / 我打算」这类第一人称判断 `full` 或 `half`；数据、历史、图表段 `bubble`（默认）；章节卡、栏目卡自动 `hide`。一段 bubble 超过 60 秒插一段 full。`half` 卡固定在左边（x 60–700），只配 `right` 母版。

@@ -98,23 +98,18 @@ export const Flap: React.FC<{from: React.ReactNode; to: React.ReactNode; fromTex
 };
 
 // ---------- Slam ----------
-// 从 2.8× 越落越快砸到 1×，第 DUR.slam 帧撞上：撞击声和抖动都落在这一帧（之前是减速落地，像轻放）；可带前缀后缀。给本期的核心数字。
-// slamMotion 是这个动作本身（缩放、透明度、模糊、撞上以后的抖动），按角色入场的「砸入」（fx.tsx TextEnter）也用它，别再抄一份
-export const SLAM_HIT = DUR.slam;
-export const slamMotion = (d: number, shake: number) => {
-  const s = interpolate(d, [0, SLAM_HIT], [2.8, 1], {...clamp, easing: easeIn});
-  const o = interpolate(d, [0, 4], [0, 1], clamp);
-  const h = d - SLAM_HIT;
-  const sx = h >= 0 && h < 6 ? Math.sin(h * 3.3) * shake * ((6 - h) / 6) : 0;
-  const sy = h >= 0 && h < 6 ? Math.cos(h * 2.9) * shake * 0.6 * ((6 - h) / 6) : 0;
-  const blur = interpolate(d, [0, SLAM_HIT], [8, 0], clamp);
-  return {s, o, sx, sy, blur};
-};
+// 从 2.8× 越落越快砸到 1×，第 SLAM_HIT 帧撞上：撞击声和抖动都落在这一帧（之前是减速落地，像轻放）；可带前缀后缀。给本期的核心数字。
+const SLAM_HIT = 7;
 export const Slam: React.FC<{children: React.ReactNode; at: number; size?: number; color?: string; shake?: number; sfx?: boolean}> = ({children, at: a, size = 180, color, shake = 10, sfx = true}) => {
   const C = useC();
   const f = useCurrentFrame();
   if (f < a) return null;
-  const {s, o, sx, sy, blur} = slamMotion(f - a, shake);
+  const s = interpolate(f - a, [0, SLAM_HIT], [2.8, 1], {...clamp, easing: easeIn});
+  const o = interpolate(f - a, [0, 4], [0, 1], clamp);
+  const d = f - a - SLAM_HIT;
+  const sx = d >= 0 && d < 6 ? Math.sin(d * 3.3) * shake * ((6 - d) / 6) : 0;
+  const sy = d >= 0 && d < 6 ? Math.cos(d * 2.9) * shake * 0.6 * ((6 - d) / 6) : 0;
+  const blur = interpolate(f - a, [0, SLAM_HIT], [8, 0], clamp);
   return (
     <div style={{display: 'inline-block', transform: `scale(${s}) translate(${sx}px, ${sy}px)`, opacity: o, filter: `blur(${blur}px)`, fontSize: size, color: color ?? C.gold, fontFamily: FONTS.num, fontWeight: 900, lineHeight: 1, letterSpacing: -2, textShadow: '0 6px 40px #000E, 0 2px 6px #000A'}}>
       {sfx && <Sfx at={a + SLAM_HIT} name="impact" vol={0.5} />}

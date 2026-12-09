@@ -16,21 +16,6 @@
 
 缓动三条：`easeOut`（进场，先快后稳）、`easeIn`（出场、撞击，越来越快）、`easeInOut`（画面里从一处挪到另一处）。插值统一 `interpolate(f, [a, b], [x, y], {...clamp, easing})`。
 
-### 试验（2026-12，默认关）的时长
-
-按角色入场（photo.json `style.textEnter: "role"` / 元素 `enter`）和一镜到底转场（场景 `transition`）用的数，也在 `motion.ts` 里：
-
-| 名字 | 帧 | 用在 | 缓动 |
-|---|---|---|---|
-| `DUR.slam` | 7 | 砸入：第 7 帧撞上（`slam` 元素和入场「砸入」共用一条曲线 `slamMotion`） | easeIn |
-| `DUR.rise` | 12 | 上浮：浮 0.25 倍字号（≤ 24 px）、清掉模糊、淡入 | easeOut |
-| `DUR.pop` | 12 | 弹出：0.7 → 1 倍，过冲约 1.5% | `easeOutPop`（只给弹出，别的入场不回弹） |
-| `DUR.wipe` | 14 | 墨迹扫出借擦出的时长 | easeOut |
-| `DUR.through` | 18 | 推进 / 缩进转场的交接窗口 | easeInOut |
-| `DUR.turn` | 26 | 翻面转场 | easeInOut |
-
-同一组里同一刻出发的几条字：第 i 条晚 3 帧出发、一起停稳（时长缩 3i 帧）。
-
 ## 12 条怎么落到我们的片子
 
 | 原则 | 在这里是什么 | 规则 |

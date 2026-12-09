@@ -1,7 +1,7 @@
 // 把一期 photo.json 注册成三个合成：EpNPhoto（剪辑用，只有音效）/ EpNPhotoCheck（烧字幕核对）/ EpNSheet（关键帧拼图）
 import React, {useMemo} from 'react';
 import {Episode, Timeline} from '../Episode';
-import {CustomMap, EpisodeSpec, Item, SceneSpec, Style, buildPhotoEpisode} from './engine';
+import {CustomMap, EpisodeSpec, Style, buildPhotoEpisode} from './engine';
 import {useFonts} from './kit';
 import {Sheet, pickThumbs, sheetHeight} from './sheet';
 import {ArollLayer, buildArollSegs} from './aroll';
@@ -17,21 +17,9 @@ export const cueFrame = (tl: Timeline) => (at: string): number => {
 };
 
 export type Comp = {id: string; total: number; C: React.FC<CompProps>; width?: number; height?: number};
-// 渲染时的覆盖参数（试验效果出样张用，不改 photo.json）：npx remotion render … --props '{"fx": {...}}'，stills.mjs --props <json 文件>
-//   style：合进 style；scenes.<id>：合进那一场，其中 items 按下标合进对应元素（{"2": {"behind": true}}）
-export type FxOverride = {style?: Partial<Style>; scenes?: Record<string, Partial<Omit<SceneSpec, 'items'>> & {items?: Record<string, Partial<Item>>}>};
-export type CompProps = {fx?: FxOverride};
-export const applyFx = (spec: EpisodeSpec, fx?: FxOverride): EpisodeSpec => {
-  if (!fx) return spec;
-  const scenes = spec.scenes.map((s) => {
-    const o = fx.scenes?.[s.id];
-    if (!o) return s;
-    const {items: itemsOverride, ...rest} = o;
-    const items = itemsOverride ? (s.items ?? []).map((it, i) => (itemsOverride[String(i)] ? {...it, ...itemsOverride[String(i)]} as Item : it)) : s.items;
-    return {...s, ...rest, items} as SceneSpec;
-  });
-  return {...spec, style: {...(spec.style ?? {}), ...(fx.style ?? {})}, scenes};
-};
+// 渲染时的覆盖参数（出样张用，不改 photo.json）：fx.style 合进本期的 style，比如先看镜头层开了的样子 {"fx": {"style": {"lens": 1}}}。
+// node scripts/stills.mjs … --props <json 文件>；python scripts/render.py … --props=<json 文件>
+export type CompProps = {fx?: {style?: Partial<Style>}};
 
 export const photoComps = (id: string, timeline: Timeline, spec: EpisodeSpec, custom: CustomMap = {}, names: Record<string, string> = {}): Comp[] => {
   const built0 = buildPhotoEpisode(spec, custom);
@@ -42,12 +30,13 @@ export const photoComps = (id: string, timeline: Timeline, spec: EpisodeSpec, cu
     // sound：这个场景开头自己响（章节卡 / 栏目卡 flip，普通场景 enterSfx 默认 pop）
     return {...sc, side: s?.arollSide, pos: s?.arollPos, size: s?.arollSize, sound: sc.scene === 'chapter' || s?.type === 'chapter' || s?.type === 'series' || s?.enterSfx !== null};
   })) : [];
-  const Ep: React.FC<{subtitles?: boolean; grid?: boolean; aroll?: boolean; fx?: FxOverride}> = ({subtitles, grid, aroll, fx}) => {
+  const Ep: React.FC<{subtitles?: boolean; grid?: boolean; aroll?: boolean; fx?: CompProps['fx']}> = ({subtitles, grid, aroll, fx}) => {
     useFonts();
+    // 有覆盖参数时按内容只建一次：每帧都重建，场景组件换了身份，React 会把整场重新挂载
     const fxKey = fx ? JSON.stringify(fx) : '';
-    const built = useMemo(() => (fx ? buildPhotoEpisode(applyFx(spec, fx), custom) : built0), [fxKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+    const built = useMemo(() => (fx ? buildPhotoEpisode({...spec, style: {...(spec.style ?? {}), ...(fx.style ?? {})}}, custom) : built0), [fxKey]);
     const overlay = aroll && ar ? <ArollLayer spec={ar} segs={segs} /> : undefined;
-    return <Episode timeline={timeline} scenes={built.scenes} theme={built.theme} enter={built.enter} transitions={built.transitions} subtitles={subtitles} grid={grid} overlay={overlay} />;
+    return <Episode timeline={timeline} scenes={built.scenes} theme={built.theme} enter={built.enter} subtitles={subtitles} grid={grid} overlay={overlay} />;
   };
   const thumbs = pickThumbs(timeline, names);
   const comps: Comp[] = [

@@ -783,7 +783,6 @@ def check(b, stage=None):
         small = sorted({int(next(x for x in sz if x)) for sz in re.findall(r"size=\{(\d+)\}|fontSize:\s*(\d+)|fontSize=\"(\d+)\"", line)} - set(range(PHONE_MIN, 10000)))
         if small:
             R.add("提醒", "手机看不清", f"src/{ep}/custom.tsx:{no}", f"字号 {' / '.join(map(str, small))}，手机上只有约 {' / '.join(str(phone_px(s)) for s in small)} px（下限 {PHONE_MIN} → {phone_px(PHONE_MIN)} px）：图表标注要么放大到 {PHONE_MIN} 以上，要么只留口播说得到的那几个")
-    import behind_check; behind_check.check(b, R)   # 试验「字压在主体后面」（元素 behind）：缺遮罩拦、主体挡字超过 18% 提醒，逻辑都在 behind_check.py
     return R, stage
 
 

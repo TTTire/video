@@ -215,11 +215,12 @@ def main():
             elif k in ("letterbox", "grain"): style[k] = v.lower() in ("1", "true", "yes")
             elif k == "tintOpacity": style[k] = float(v)
             elif k in ("layout", "tint", "enter"): style[k] = v
-            # 试验效果（默认关，见 photo-json.md「试验效果」）：lens=强度（0 关）、lensLight=光从哪边来、textEnter=role 字按角色入场
+            # 镜头层（默认关，见 photo-json.md「镜头层」）：lens=强度（0 关）、lensLight=光从哪边来
             elif k == "lens":
                 if float(v) > 0: style[k] = float(v)
-            elif k == "lensLight": style[k] = v
-            elif k == "textEnter" and v == "role": style[k] = "role"
+            elif k == "lensLight":
+                if v in ("left", "right", "top", "bottom"): style[k] = v
+                else: print(f"⚠ STYLE_DNA 的 lensLight={v} 不认识（写 left / right / top / bottom），跳过")
             elif k in ("badge", "scale", "textEnter", "cardSkin", "sfx", "font"): fixed.append(k)
             else: print(f"⚠ STYLE_DNA 里的 {k} 不认识，跳过")
         if theme: style["theme"] = theme
