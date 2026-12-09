@@ -16,7 +16,8 @@ python3 scripts/make_timeline.py "<讲稿卡.md>" <ep> --starts src/<ep>/starts.
 python3 scripts/aroll_face.py <ep>                                                      # 出镜层跟脸 → src/<ep>/aroll-face.json（渲出镜层时缺了会自动跑）
 python3 scripts/aroll_cues.py <ep>                                                      # 出镜表
 python3 scripts/check_ep.py <ep>                                                        # 渲之前查：拦 / 提醒（render.py 渲之前自动跑，有拦就停）
-python3 scripts/render.py <ep> sheet | arollsheet | check 40 | arollcheck 40 | still <帧号>   # 拼图 / 40 秒小样 / 单帧
+python3 scripts/word_delays.py <ep>                                                     # photo.json 里挂了词（word / nth）的字：按粗剪逐字时间把 delay 写成词开口前 3 帧
+python3 scripts/render.py <ep> sheet | arollsheet | phonesheet | check 40 | arollcheck 40 | still <帧号>   # 拼图 / 手机拼图（0.5625 倍） / 40 秒小样 / 单帧
 python3 scripts/recut.py <ep> [--encoder libx264]                                       # 用户改了剪点（先用 aroll-prep 的 edit_cuts.py 看、改剪切清单）：重剪，起点表 / 字的出现时间 / 字幕 / 时间轴 / 出镜代理跟着挪；中途出错重跑同一条
 python3 scripts/deliver.py <ep> [--dest 目录] [--fresh] [--changes]                     # 交付：全片 → 坏帧、帧数 → 混音 → 1080p 成片 → 字幕校验 → 4K 字幕版 → 放进选题文件夹（旧成片挪到 out/<ep>-上一版/）；--changes 只列上次交付以后改过的渲染输入和提交
 python3 scripts/mix.py <粗剪.mp4> out/<ep>-full.mp4 out/<ep>-mix.wav --report out/<ep>-mix.md   # 单独混音（deliver.py 里就是这一步）
