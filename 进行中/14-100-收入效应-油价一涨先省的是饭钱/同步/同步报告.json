@@ -339,7 +339,7 @@
     "normalization_type": "dynamic",
     "target_offset": "0.44"
    },
-   "seconds": 10.916460752487183
+   "seconds": 65.8114001750946
   },
   {
    "file": "MVI_9145.MOV",
@@ -680,7 +680,7 @@
     "normalization_type": "dynamic",
     "target_offset": "0.37"
    },
-   "seconds": 47.502771854400635
+   "seconds": 82.20535802841187
   },
   {
    "file": "MVI_9146.MOV",
@@ -1246,7 +1246,7 @@
     "normalization_type": "dynamic",
     "target_offset": "0.70"
    },
-   "seconds": 87.88257026672363
+   "seconds": 134.3660991191864
   },
   {
    "file": "MVI_9147.MOV",
@@ -1608,7 +1608,7 @@
     "normalization_type": "dynamic",
     "target_offset": "0.30"
    },
-   "seconds": 22.07746934890747
+   "seconds": 61.80394172668457
   }
  ],
  "concat": "视频 copy + 音频逐段对齐后重编码（编码参数一致）"
