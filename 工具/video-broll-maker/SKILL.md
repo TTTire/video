@@ -382,6 +382,7 @@ python3 scripts/deliver.py <ep>     # 检查 → 全片（含出镜层）→ 坏
 
 - **数字是方块**：woff2 没加载，看 `kit.tsx` 的 `useFonts`。
 - **花屏帧**（整帧缩成 3×3、叠字丢失）：浏览器不是 headless shell。`npx remotion browser ensure`；下载不了才设 `USE_SYSTEM_CHROME=1`，那样交付前必须 `python3 scripts/glitch_check.py <成片>` 坏帧 0。
+- **某行字、某一块一闪**（跳 1–2 px 又回来、滤镜局部闪）：整帧比的 glitch_check 抓不到，`python3 scripts/flicker_scan.py <成片>` 列出疑似处（时间、帧号、像素框），照帧号用 `stills.mjs` 看前后几帧；翻页中点、出镜切换这类设计好的动画也会列出来，看过不用改。
 - **用户出的图有文字**：让重出无文字版，或 `origin` 推开、`grad` 压掉。
 - **图不够**：同一张图 `blur` + `dim` 做虚化底（定义卡、章节卡、结尾都这么干）。
 - **两期长得太像**：发布清单的 STYLE_DNA 写没写、photo.json 的 `style` 生效没、场景是不是都手写了 box 把母版盖掉了。
