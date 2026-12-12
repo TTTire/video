@@ -1,0 +1,1615 @@
+{
+ "recorders": [
+  "../粗剪素材/0.wav",
+  "../粗剪素材/1.wav",
+  "../粗剪素材/2.wav",
+  "../粗剪素材/3.wav"
+ ],
+ "segments": [
+  {
+   "file": "MVI_9143.MOV",
+   "recorder": "../粗剪素材/0.wav",
+   "pairing": "自动",
+   "duration": 143.877067,
+   "offset": -4.43687170118294,
+   "ppm": 10.21434656131069,
+   "acc_ms": 1.469610224562918,
+   "corrected": false,
+   "conf": 5.598550951789189,
+   "peak": 0.3822082472509724,
+   "windows": [
+    {
+     "win_start": 0.0,
+     "win_len": 60.0,
+     "offset": -4.436860452188298,
+     "peak": 0.3822082472509724,
+     "conf": 5.598550951789189
+    },
+    {
+     "win_start": 100.714,
+     "win_len": 60.0,
+     "offset": -4.436822687813418,
+     "peak": 0.47523850705386017,
+     "conf": 6.3535853739893895
+    }
+   ],
+   "iterations": 3,
+   "coarse_grid": [
+    {
+     "ppm": 0.0,
+     "peak": 0.3343191326507733,
+     "conf": 4.820657716849644
+    },
+    {
+     "ppm": 100.0,
+     "peak": 0.06243839294117607,
+     "conf": 2.102081425399797
+    },
+    {
+     "ppm": -100.0,
+     "peak": 0.07123527847369865,
+     "conf": 2.6132342785990503
+    },
+    {
+     "ppm": 200.0,
+     "peak": 0.08123647989802106,
+     "conf": 3.5002941242824717
+    },
+    {
+     "ppm": -200.0,
+     "peak": 0.11086688622142397,
+     "conf": 3.4244915016820805
+    },
+    {
+     "ppm": 300.0,
+     "peak": 0.10024203812224079,
+     "conf": 4.037972649307025
+    },
+    {
+     "ppm": -300.0,
+     "peak": 0.10939925418651612,
+     "conf": 4.017082359240676
+    },
+    {
+     "ppm": 400.0,
+     "peak": 0.056070293890566475,
+     "conf": 2.092110889322412
+    },
+    {
+     "ppm": -400.0,
+     "peak": 0.06042182980251777,
+     "conf": 2.591062190464443
+    },
+    {
+     "ppm": 500.0,
+     "peak": 0.06272426173020346,
+     "conf": 2.2583679303112305
+    },
+    {
+     "ppm": -500.0,
+     "peak": 0.08295416117902318,
+     "conf": 2.5574648056346554
+    }
+   ],
+   "candidates": [
+    {
+     "recorder": "../粗剪素材/0.wav",
+     "offset": -4.43687170118294,
+     "ppm": 10.21434656131069,
+     "conf": 5.598550951789189,
+     "peak": 0.3822082472509724
+    },
+    {
+     "recorder": "../粗剪素材/2.wav",
+     "offset": -43.859287389353305,
+     "ppm": 0.0,
+     "conf": 1.3424159082741567,
+     "peak": 0.030688746070748237
+    },
+    {
+     "recorder": "../粗剪素材/3.wav",
+     "offset": -26.938756759992838,
+     "ppm": 0.0,
+     "conf": 1.177600669887467,
+     "peak": 0.03449128763774885
+    },
+    {
+     "recorder": "../粗剪素材/1.wav",
+     "offset": -50.46202607404128,
+     "ppm": 0.0,
+     "conf": 1.074367700291436,
+     "peak": 0.026989975749560163
+    }
+   ],
+   "scan": {
+    "win": 10.0,
+    "hop": 5.0,
+    "n": 26,
+    "n_ok": 26,
+    "flagged": true,
+    "windows": [
+     {
+      "t": 9.437,
+      "res_ms": 4.632,
+      "peak": 0.451,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 14.437,
+      "res_ms": -0.123,
+      "peak": 0.38,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 19.437,
+      "res_ms": -0.063,
+      "peak": 0.36,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 24.437,
+      "res_ms": 4.59,
+      "peak": 0.459,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 29.437,
+      "res_ms": 4.625,
+      "peak": 0.387,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 34.437,
+      "res_ms": -0.024,
+      "peak": 0.37,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 39.437,
+      "res_ms": -0.04,
+      "peak": 0.425,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 44.437,
+      "res_ms": -0.061,
+      "peak": 0.42,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 49.437,
+      "res_ms": -0.113,
+      "peak": 0.421,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 54.437,
+      "res_ms": -0.118,
+      "peak": 0.452,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 59.437,
+      "res_ms": -0.046,
+      "peak": 0.551,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 64.437,
+      "res_ms": -3.197,
+      "peak": 0.432,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 69.437,
+      "res_ms": -3.202,
+      "peak": 0.416,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 74.437,
+      "res_ms": -0.076,
+      "peak": 0.375,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 79.437,
+      "res_ms": -0.066,
+      "peak": 0.428,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 84.437,
+      "res_ms": -0.055,
+      "peak": 0.409,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 89.437,
+      "res_ms": -0.092,
+      "peak": 0.404,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 94.437,
+      "res_ms": -0.113,
+      "peak": 0.45,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 99.437,
+      "res_ms": -0.124,
+      "peak": 0.489,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 104.437,
+      "res_ms": -0.062,
+      "peak": 0.52,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 109.437,
+      "res_ms": -0.016,
+      "peak": 0.495,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 114.437,
+      "res_ms": -0.983,
+      "peak": 0.43,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 119.437,
+      "res_ms": -0.125,
+      "peak": 0.4,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 124.437,
+      "res_ms": -0.073,
+      "peak": 0.488,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 129.437,
+      "res_ms": -0.081,
+      "peak": 0.516,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 134.437,
+      "res_ms": -0.107,
+      "peak": 0.538,
+      "edge": false,
+      "ok": true
+     }
+    ],
+    "lo_ms": -3.197,
+    "hi_ms": 4.59,
+    "spread_ms": 7.787,
+    "step_ms": 4.653,
+    "step_at": [
+     19.437,
+     24.437
+    ]
+   },
+   "warnings": [
+    "逐窗偏移前后相差 7.8ms，疑似录音笔丢样（--allow-jumps 放行）",
+    "录音笔比相机晚开机 4.437s，开头补静音",
+    "录音笔比相机早停 2.0s，结尾补静音"
+   ],
+   "lipcheck_start": 24.437,
+   "loudnorm": "volume +5.0dB + alimiter -2.5dBTP（源 -21.0 LUFS / TP -3.7，线性增益会顶破真峰值，峰被压约 2.8dB，成品响度会略低于目标）",
+   "loudnorm_measured": {
+    "input_i": "-21.00",
+    "input_tp": "-3.73",
+    "input_lra": "7.00",
+    "input_thresh": "-32.42",
+    "output_i": "-16.44",
+    "output_tp": "-1.50",
+    "output_lra": "6.70",
+    "output_thresh": "-28.20",
+    "normalization_type": "dynamic",
+    "target_offset": "0.44"
+   },
+   "seconds": 10.916460752487183
+  },
+  {
+   "file": "MVI_9145.MOV",
+   "recorder": "../粗剪素材/1.wav",
+   "pairing": "自动",
+   "duration": 159.8597,
+   "offset": -2.732052534628032,
+   "ppm": 10.993898114359087,
+   "acc_ms": 1.7574812543920093,
+   "corrected": false,
+   "conf": 4.730726567101839,
+   "peak": 0.4020394853861757,
+   "windows": [
+    {
+     "win_start": 0.0,
+     "win_len": 60.0,
+     "offset": -2.7320470852410472,
+     "peak": 0.4020394853861757,
+     "conf": 4.730726567101839
+    },
+    {
+     "win_start": 111.902,
+     "win_len": 60.0,
+     "offset": -2.732026758664304,
+     "peak": 0.4224607577752311,
+     "conf": 5.451173861174446
+    }
+   ],
+   "iterations": 3,
+   "coarse_grid": [
+    {
+     "ppm": 0.0,
+     "peak": 0.3177328479285079,
+     "conf": 4.387660494034084
+    },
+    {
+     "ppm": 100.0,
+     "peak": 0.044285252461777225,
+     "conf": 1.4206500526579309
+    },
+    {
+     "ppm": -100.0,
+     "peak": 0.12228972057289526,
+     "conf": 4.497316794680852
+    },
+    {
+     "ppm": 200.0,
+     "peak": 0.056265068106404754,
+     "conf": 1.3679543059673727
+    },
+    {
+     "ppm": -200.0,
+     "peak": 0.06555809535702288,
+     "conf": 2.38409788705827
+    },
+    {
+     "ppm": 300.0,
+     "peak": 0.06182609055389968,
+     "conf": 2.256938730275064
+    },
+    {
+     "ppm": -300.0,
+     "peak": 0.08277537418275423,
+     "conf": 2.898780578727894
+    },
+    {
+     "ppm": 400.0,
+     "peak": 0.08570665615523221,
+     "conf": 3.1045764542752807
+    },
+    {
+     "ppm": -400.0,
+     "peak": 0.07889851119342789,
+     "conf": 2.8049796409921046
+    },
+    {
+     "ppm": 500.0,
+     "peak": 0.0768972862127807,
+     "conf": 2.4409294125785244
+    },
+    {
+     "ppm": -500.0,
+     "peak": 0.079799337307263,
+     "conf": 2.827378069372864
+    }
+   ],
+   "candidates": [
+    {
+     "recorder": "../粗剪素材/1.wav",
+     "offset": -2.732052534628032,
+     "ppm": 10.993898114359087,
+     "conf": 4.730726567101839,
+     "peak": 0.4020394853861757
+    },
+    {
+     "recorder": "../粗剪素材/2.wav",
+     "offset": 272.2661122004696,
+     "ppm": 0.0,
+     "conf": 1.4740809765082574,
+     "peak": 0.03583363398675666
+    },
+    {
+     "recorder": "../粗剪素材/3.wav",
+     "offset": -35.51162920681355,
+     "ppm": 0.0,
+     "conf": 1.0480846521086518,
+     "peak": 0.038923785851073076
+    },
+    {
+     "recorder": "../粗剪素材/0.wav",
+     "offset": 88.59808479111283,
+     "ppm": 0.0,
+     "conf": 1.3266413516856648,
+     "peak": 0.028029335765307903
+    }
+   ],
+   "scan": {
+    "win": 10.0,
+    "hop": 5.0,
+    "n": 27,
+    "n_ok": 27,
+    "flagged": false,
+    "windows": [
+     {
+      "t": 7.732,
+      "res_ms": 4.694,
+      "peak": 0.403,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 12.732,
+      "res_ms": -0.087,
+      "peak": 0.418,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 17.732,
+      "res_ms": -0.081,
+      "peak": 0.419,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 22.732,
+      "res_ms": -0.015,
+      "peak": 0.459,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 27.732,
+      "res_ms": -0.023,
+      "peak": 0.457,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 32.732,
+      "res_ms": -0.013,
+      "peak": 0.486,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 37.732,
+      "res_ms": -0.053,
+      "peak": 0.441,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 42.732,
+      "res_ms": -0.082,
+      "peak": 0.355,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 47.732,
+      "res_ms": 4.659,
+      "peak": 0.388,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 52.732,
+      "res_ms": 0.064,
+      "peak": 0.366,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 57.732,
+      "res_ms": -0.934,
+      "peak": 0.434,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 62.732,
+      "res_ms": -0.048,
+      "peak": 0.355,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 67.732,
+      "res_ms": 4.623,
+      "peak": 0.4,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 72.732,
+      "res_ms": -0.171,
+      "peak": 0.346,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 77.732,
+      "res_ms": -0.087,
+      "peak": 0.424,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 82.732,
+      "res_ms": -0.06,
+      "peak": 0.438,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 87.732,
+      "res_ms": -0.076,
+      "peak": 0.381,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 92.732,
+      "res_ms": -0.052,
+      "peak": 0.397,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 97.732,
+      "res_ms": 4.685,
+      "peak": 0.345,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 102.732,
+      "res_ms": 4.7,
+      "peak": 0.466,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 107.732,
+      "res_ms": 4.69,
+      "peak": 0.411,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 112.732,
+      "res_ms": 0.011,
+      "peak": 0.384,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 117.732,
+      "res_ms": -0.03,
+      "peak": 0.423,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 122.732,
+      "res_ms": 4.733,
+      "peak": 0.401,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 127.732,
+      "res_ms": -0.065,
+      "peak": 0.374,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 132.732,
+      "res_ms": -0.017,
+      "peak": 0.465,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 137.732,
+      "res_ms": 0.053,
+      "peak": 0.549,
+      "edge": false,
+      "ok": true
+     }
+    ],
+    "lo_ms": -0.087,
+    "hi_ms": 4.69,
+    "spread_ms": 4.777,
+    "step_ms": 4.736999999999999,
+    "step_at": [
+     92.732,
+     97.732
+    ]
+   },
+   "warnings": [
+    "录音笔比相机晚开机 2.732s，开头补静音",
+    "录音笔比相机早停 14.9s，结尾补静音"
+   ],
+   "lipcheck_start": 8.0,
+   "loudnorm": "volume +4.2dB + alimiter -2.5dBTP（源 -20.2 LUFS / TP -1.8，线性增益会顶破真峰值，峰被压约 3.9dB，成品响度会略低于目标）",
+   "loudnorm_measured": {
+    "input_i": "-20.17",
+    "input_tp": "-1.78",
+    "input_lra": "6.20",
+    "input_thresh": "-31.38",
+    "output_i": "-16.37",
+    "output_tp": "-1.50",
+    "output_lra": "5.80",
+    "output_thresh": "-27.91",
+    "normalization_type": "dynamic",
+    "target_offset": "0.37"
+   },
+   "seconds": 47.502771854400635
+  },
+  {
+   "file": "MVI_9146.MOV",
+   "recorder": "../粗剪素材/2.wav",
+   "pairing": "自动",
+   "duration": 307.340367,
+   "offset": -5.2193692964889395,
+   "ppm": 12.607716075646685,
+   "acc_ms": 3.874860085721052,
+   "corrected": false,
+   "conf": 5.543030624702169,
+   "peak": 0.38113258410106954,
+   "windows": [
+    {
+     "win_start": 10.0,
+     "win_len": 60.0,
+     "offset": -5.219400642816922,
+     "peak": 0.38113258410106954,
+     "conf": 5.543030624702169
+    },
+    {
+     "win_start": 122.936,
+     "win_len": 60.0,
+     "offset": -5.219307705137183,
+     "peak": 0.320032599173382,
+     "conf": 3.434590910754296
+    },
+    {
+     "win_start": 215.138,
+     "win_len": 60.0,
+     "offset": -5.219414299644171,
+     "peak": 0.324273163768948,
+     "conf": 3.7295753773490183
+    }
+   ],
+   "iterations": 4,
+   "coarse_grid": [
+    {
+     "ppm": 0.0,
+     "peak": 0.21992413336637281,
+     "conf": 4.736502253721007
+    },
+    {
+     "ppm": 100.0,
+     "peak": 0.06362482745534041,
+     "conf": 2.4290915264866637
+    },
+    {
+     "ppm": -100.0,
+     "peak": 0.06638780967752898,
+     "conf": 2.771782472659925
+    },
+    {
+     "ppm": 200.0,
+     "peak": 0.06651259192507634,
+     "conf": 2.7227273781719883
+    },
+    {
+     "ppm": -200.0,
+     "peak": 0.07241681406204815,
+     "conf": 3.097236226014876
+    },
+    {
+     "ppm": 300.0,
+     "peak": 0.05091553292580758,
+     "conf": 2.0779085722411934
+    },
+    {
+     "ppm": -300.0,
+     "peak": 0.06257413433752278,
+     "conf": 2.495293078527839
+    },
+    {
+     "ppm": 400.0,
+     "peak": 0.061505369670481536,
+     "conf": 2.3226832452047677
+    },
+    {
+     "ppm": -400.0,
+     "peak": 0.08228540123938277,
+     "conf": 3.2351906437827
+    },
+    {
+     "ppm": 500.0,
+     "peak": 0.058286637786030854,
+     "conf": 1.9736387378697753
+    },
+    {
+     "ppm": -500.0,
+     "peak": 0.05315959149325559,
+     "conf": 2.0009208384614205
+    }
+   ],
+   "candidates": [
+    {
+     "recorder": "../粗剪素材/2.wav",
+     "offset": -5.2193692964889395,
+     "ppm": 12.607716075646685,
+     "conf": 5.543030624702169,
+     "peak": 0.38113258410106954
+    },
+    {
+     "recorder": "../粗剪素材/3.wav",
+     "offset": -52.33540475947657,
+     "ppm": 0.0,
+     "conf": 1.523908371232606,
+     "peak": 0.04204548215263427
+    },
+    {
+     "recorder": "../粗剪素材/0.wav",
+     "offset": 110.54217759823308,
+     "ppm": 0.0,
+     "conf": 1.3767050824928357,
+     "peak": 0.03336582257776769
+    },
+    {
+     "recorder": "../粗剪素材/1.wav",
+     "offset": 123.79339210901729,
+     "ppm": 0.0,
+     "conf": 1.2543021734123638,
+     "peak": 0.03199152820793677
+    }
+   ],
+   "scan": {
+    "win": 10.0,
+    "hop": 5.0,
+    "n": 58,
+    "n_ok": 58,
+    "flagged": true,
+    "windows": [
+     {
+      "t": 10.219,
+      "res_ms": -0.08,
+      "peak": 0.425,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 15.219,
+      "res_ms": -0.07,
+      "peak": 0.424,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 20.219,
+      "res_ms": -0.088,
+      "peak": 0.373,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 25.219,
+      "res_ms": -0.089,
+      "peak": 0.394,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 30.219,
+      "res_ms": -0.075,
+      "peak": 0.42,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 35.219,
+      "res_ms": -0.064,
+      "peak": 0.448,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 40.219,
+      "res_ms": -0.109,
+      "peak": 0.373,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 45.219,
+      "res_ms": -0.108,
+      "peak": 0.359,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 50.219,
+      "res_ms": -4.767,
+      "peak": 0.35,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 55.219,
+      "res_ms": -4.911,
+      "peak": 0.382,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 60.219,
+      "res_ms": -4.912,
+      "peak": 0.32,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 65.219,
+      "res_ms": -0.119,
+      "peak": 0.393,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 70.219,
+      "res_ms": -0.115,
+      "peak": 0.428,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 75.219,
+      "res_ms": -0.019,
+      "peak": 0.329,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 80.219,
+      "res_ms": -4.87,
+      "peak": 0.356,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 85.219,
+      "res_ms": -0.078,
+      "peak": 0.355,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 90.219,
+      "res_ms": -0.094,
+      "peak": 0.374,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 95.219,
+      "res_ms": -0.082,
+      "peak": 0.426,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 100.219,
+      "res_ms": -0.093,
+      "peak": 0.44,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 105.219,
+      "res_ms": -0.113,
+      "peak": 0.396,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 110.219,
+      "res_ms": -0.091,
+      "peak": 0.378,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 115.219,
+      "res_ms": -5.806,
+      "peak": 0.379,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 120.219,
+      "res_ms": -4.875,
+      "peak": 0.406,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 125.219,
+      "res_ms": -0.11,
+      "peak": 0.366,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 130.219,
+      "res_ms": -0.113,
+      "peak": 0.421,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 135.219,
+      "res_ms": -4.693,
+      "peak": 0.391,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 140.219,
+      "res_ms": 0.047,
+      "peak": 0.297,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 145.219,
+      "res_ms": 0.015,
+      "peak": 0.354,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 150.219,
+      "res_ms": 0.023,
+      "peak": 0.361,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 155.219,
+      "res_ms": 0.051,
+      "peak": 0.36,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 160.219,
+      "res_ms": 0.056,
+      "peak": 0.332,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 165.219,
+      "res_ms": 0.056,
+      "peak": 0.302,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 170.219,
+      "res_ms": 0.015,
+      "peak": 0.268,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 175.219,
+      "res_ms": -9.095,
+      "peak": 0.286,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 180.219,
+      "res_ms": -11.336,
+      "peak": 0.281,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 185.219,
+      "res_ms": 0.064,
+      "peak": 0.292,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 190.219,
+      "res_ms": -11.557,
+      "peak": 0.464,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 195.219,
+      "res_ms": 0.024,
+      "peak": 0.361,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 200.219,
+      "res_ms": -0.002,
+      "peak": 0.343,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 205.219,
+      "res_ms": -0.042,
+      "peak": 0.298,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 210.219,
+      "res_ms": 0.004,
+      "peak": 0.309,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 215.219,
+      "res_ms": 0.01,
+      "peak": 0.325,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 220.219,
+      "res_ms": -0.051,
+      "peak": 0.297,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 225.219,
+      "res_ms": -0.032,
+      "peak": 0.273,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 230.219,
+      "res_ms": -0.056,
+      "peak": 0.33,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 235.219,
+      "res_ms": -0.092,
+      "peak": 0.377,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 240.219,
+      "res_ms": -5.838,
+      "peak": 0.398,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 245.219,
+      "res_ms": -11.294,
+      "peak": 0.322,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 250.219,
+      "res_ms": -0.094,
+      "peak": 0.309,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 255.219,
+      "res_ms": -0.099,
+      "peak": 0.403,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 260.219,
+      "res_ms": -0.117,
+      "peak": 0.423,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 265.219,
+      "res_ms": -0.084,
+      "peak": 0.36,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 270.219,
+      "res_ms": -18.883,
+      "peak": 0.271,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 275.219,
+      "res_ms": -4.698,
+      "peak": 0.306,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 280.219,
+      "res_ms": -4.711,
+      "peak": 0.357,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 285.219,
+      "res_ms": -4.945,
+      "peak": 0.454,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 290.219,
+      "res_ms": -4.989,
+      "peak": 0.422,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 295.219,
+      "res_ms": -5.027,
+      "peak": 0.362,
+      "edge": false,
+      "ok": true
+     }
+    ],
+    "lo_ms": -11.336,
+    "hi_ms": 0.056,
+    "spread_ms": 11.392,
+    "step_ms": 11.36,
+    "step_at": [
+     185.219,
+     190.219
+    ]
+   },
+   "warnings": [
+    "逐窗偏移前后相差 11.4ms，疑似录音笔丢样（--allow-jumps 放行）",
+    "录音笔比相机晚开机 5.219s，开头补静音",
+    "录音笔比相机早停 3.2s，结尾补静音"
+   ],
+   "lipcheck_start": 190.219,
+   "loudnorm": "volume +5.3dB + alimiter -2.5dBTP（源 -21.3 LUFS / TP -1.4，线性增益会顶破真峰值，峰被压约 5.3dB，成品响度会略低于目标）",
+   "loudnorm_measured": {
+    "input_i": "-21.28",
+    "input_tp": "-1.44",
+    "input_lra": "7.30",
+    "input_thresh": "-32.39",
+    "output_i": "-16.70",
+    "output_tp": "-1.50",
+    "output_lra": "6.20",
+    "output_thresh": "-28.06",
+    "normalization_type": "dynamic",
+    "target_offset": "0.70"
+   },
+   "seconds": 87.88257026672363
+  },
+  {
+   "file": "MVI_9147.MOV",
+   "recorder": "../粗剪素材/3.wav",
+   "pairing": "自动",
+   "duration": 160.693867,
+   "offset": 1.9720862940758237,
+   "ppm": 11.189385566796027,
+   "acc_ms": 1.7980656360824403,
+   "corrected": false,
+   "conf": 4.483240775732497,
+   "peak": 0.36979897269491696,
+   "windows": [
+    {
+     "win_start": 0.0,
+     "win_len": 60.0,
+     "offset": 1.9720932845312173,
+     "peak": 0.36979897269491696,
+     "conf": 4.483240775732497
+    },
+    {
+     "win_start": 112.486,
+     "win_len": 60.0,
+     "offset": 1.9721194954767327,
+     "peak": 0.32251564690474793,
+     "conf": 4.666803635584763
+    }
+   ],
+   "iterations": 3,
+   "coarse_grid": [
+    {
+     "ppm": 0.0,
+     "peak": 0.33505729937940665,
+     "conf": 5.294844534621709
+    },
+    {
+     "ppm": 100.0,
+     "peak": 0.07851180836315852,
+     "conf": 1.7517544321521215
+    },
+    {
+     "ppm": -100.0,
+     "peak": 0.12230990641956394,
+     "conf": 2.7485894207413826
+    },
+    {
+     "ppm": 200.0,
+     "peak": 0.1591736890028859,
+     "conf": 3.570836386719454
+    },
+    {
+     "ppm": -200.0,
+     "peak": 0.14057901819522586,
+     "conf": 3.152657633722766
+    },
+    {
+     "ppm": 300.0,
+     "peak": 0.1109611729670989,
+     "conf": 2.4958893913476694
+    },
+    {
+     "ppm": -300.0,
+     "peak": 0.07708148196238204,
+     "conf": 1.724717772762584
+    },
+    {
+     "ppm": 400.0,
+     "peak": 0.11541266887184701,
+     "conf": 2.603052178659537
+    },
+    {
+     "ppm": -400.0,
+     "peak": 0.10312944528788544,
+     "conf": 2.30117563130376
+    },
+    {
+     "ppm": 500.0,
+     "peak": 0.08968456930562,
+     "conf": 1.8599310356864773
+    },
+    {
+     "ppm": -500.0,
+     "peak": 0.10366636658641093,
+     "conf": 1.6920283984710232
+    }
+   ],
+   "candidates": [
+    {
+     "recorder": "../粗剪素材/3.wav",
+     "offset": 1.9720862940758237,
+     "ppm": 11.189385566796027,
+     "conf": 4.483240775732497,
+     "peak": 0.36979897269491696
+    },
+    {
+     "recorder": "../粗剪素材/2.wav",
+     "offset": -9.660900342124817,
+     "ppm": 0.0,
+     "conf": 1.3003301978653277,
+     "peak": 0.030131628152615816
+    },
+    {
+     "recorder": "../粗剪素材/1.wav",
+     "offset": -51.5427519486614,
+     "ppm": 0.0,
+     "conf": 1.1951947752000913,
+     "peak": 0.027946950622449493
+    },
+    {
+     "recorder": "../粗剪素材/0.wav",
+     "offset": -28.1421441958895,
+     "ppm": 0.0,
+     "conf": 1.181706839441045,
+     "peak": 0.024380755216621457
+    }
+   ],
+   "scan": {
+    "win": 10.0,
+    "hop": 5.0,
+    "n": 30,
+    "n_ok": 30,
+    "flagged": true,
+    "windows": [
+     {
+      "t": 5.0,
+      "res_ms": 12.916,
+      "peak": 0.276,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 10.0,
+      "res_ms": 6.352,
+      "peak": 0.188,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 15.0,
+      "res_ms": -1.021,
+      "peak": 0.46,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 20.0,
+      "res_ms": -1.009,
+      "peak": 0.407,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 25.0,
+      "res_ms": 4.677,
+      "peak": 0.38,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 30.0,
+      "res_ms": 4.668,
+      "peak": 0.358,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 35.0,
+      "res_ms": -0.064,
+      "peak": 0.419,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 40.0,
+      "res_ms": -0.029,
+      "peak": 0.425,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 45.0,
+      "res_ms": 4.713,
+      "peak": 0.356,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 50.0,
+      "res_ms": -0.095,
+      "peak": 0.371,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 55.0,
+      "res_ms": 4.746,
+      "peak": 0.379,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 60.0,
+      "res_ms": -2.182,
+      "peak": 0.401,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 65.0,
+      "res_ms": -2.155,
+      "peak": 0.416,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 70.0,
+      "res_ms": -0.065,
+      "peak": 0.448,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 75.0,
+      "res_ms": -0.064,
+      "peak": 0.457,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 80.0,
+      "res_ms": -0.056,
+      "peak": 0.402,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 85.0,
+      "res_ms": 4.757,
+      "peak": 0.355,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 90.0,
+      "res_ms": 4.77,
+      "peak": 0.351,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 95.0,
+      "res_ms": 4.775,
+      "peak": 0.357,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 100.0,
+      "res_ms": 6.281,
+      "peak": 0.361,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 105.0,
+      "res_ms": 4.763,
+      "peak": 0.391,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 110.0,
+      "res_ms": 4.745,
+      "peak": 0.416,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 115.0,
+      "res_ms": 4.765,
+      "peak": 0.347,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 120.0,
+      "res_ms": -0.01,
+      "peak": 0.322,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 125.0,
+      "res_ms": -0.012,
+      "peak": 0.348,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 130.0,
+      "res_ms": 4.805,
+      "peak": 0.399,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 135.0,
+      "res_ms": 4.824,
+      "peak": 0.415,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 140.0,
+      "res_ms": 0.076,
+      "peak": 0.382,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 145.0,
+      "res_ms": -4.166,
+      "peak": 0.347,
+      "edge": false,
+      "ok": true
+     },
+     {
+      "t": 150.0,
+      "res_ms": -6.325,
+      "peak": 0.344,
+      "edge": false,
+      "ok": true
+     }
+    ],
+    "lo_ms": -4.166,
+    "hi_ms": 6.352,
+    "spread_ms": 10.518,
+    "step_ms": -7.361000000000001,
+    "step_at": [
+     10.0,
+     15.0
+    ]
+   },
+   "warnings": [
+    "逐窗偏移前后相差 10.5ms，疑似录音笔丢样（--allow-jumps 放行）",
+    "录音笔比相机早停 1.1s，结尾补静音"
+   ],
+   "lipcheck_start": 15.0,
+   "loudnorm": "volume +5.3dB + alimiter -2.5dBTP（源 -21.3 LUFS / TP -2.5，线性增益会顶破真峰值，峰被压约 4.3dB，成品响度会略低于目标）",
+   "loudnorm_measured": {
+    "input_i": "-21.34",
+    "input_tp": "-2.52",
+    "input_lra": "7.40",
+    "input_thresh": "-32.63",
+    "output_i": "-16.30",
+    "output_tp": "-1.50",
+    "output_lra": "6.20",
+    "output_thresh": "-27.82",
+    "normalization_type": "dynamic",
+    "target_offset": "0.30"
+   },
+   "seconds": 22.07746934890747
+  }
+ ],
+ "concat": "视频 copy + 音频逐段对齐后重编码（编码参数一致）"
+}
