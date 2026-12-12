@@ -38,6 +38,8 @@ DOC_WHOLE = 4 * FPS                       # 整页（没对准哪一块）停超
 MOVE, FLIP, WIPE = 24, 16, 14             # motion.ts 的 DUR.move / flip / wipe
 GLOSS_SIZE, GLOSS_PAD, GLOSS_MAX, GLOSS_HOLD = 50, 2 * 26 + 6, 16, 2 * FPS   # docpage.tsx 的短译字号、左右内边距加左边那道黄；短译字数上限、至少露几帧
 TEXT_MAX, SCREEN_MAX, PER_MIN = 8, 2, 4   # 叠字每条 ≤ 8 字（数字不算）、同屏 ≤ 2 条、整期每分钟 ≤ 4 条
+TEXT_HOLD = 45                            # 带字的元素至少露 1.5 秒才读得完
+NEAR = 12                                 # 同屏两组字的框之间至少留 12 px，再近看着像粘在一起
 DUP_WIN = 4.0                             # 画面字查重：看出字时刻前后 4 秒的字幕
 # 手机上看得清：抖音里竖着拿手机看横屏，画面缩到 0.5625 倍（douyin-safe-zone.md「换算」）。手机 1080 px 宽 ≈ 6.7 cm（0.062 mm/px），离眼 35 cm；
 # 汉字认得出的阈值约 5.2 角分（Zhang 2020，粗黑体、正常视力），短标签看一眼至少要 2 倍 ≈ 10.4 角分 ≈ 1.06 mm ≈ 17 px 字高 ≈ 19 px 字号，
@@ -250,6 +252,12 @@ def overlap(a, b, tol=6):
     return a[0] < b[2] - tol and b[0] < a[2] - tol and a[1] < b[3] - tol and b[1] < a[3] - tol
 
 
+def rect_gap(a, b):
+    """两个框之间的净距：分开的按最近两点的距离；两个方向都叠着的是负数（叠得浅的那个方向叠了多少）"""
+    dx, dy = max(b[0] - a[2], a[0] - b[2]), max(b[1] - a[3], a[1] - b[3])
+    return math.hypot(dx, dy) if dx > 0 and dy > 0 else max(dx, dy)
+
+
 def aroll_frames(spec, tl):
     """→ 每帧的出镜模式（没有出镜层返回 None），和 aroll.tsx 的 buildArollSegs 一样铺"""
     ar, total, points = spec.get("aroll"), tl["total"], tl.get("points") or {}
@@ -283,6 +291,12 @@ def text_len(s):
     """叠字算几个字：汉字一个算一个、英文一个词算一个；数字、标点、符号不算"""
     s = MARK.sub("", s)
     return len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff]", s)) + len(re.findall(r"[A-Za-z]+", s))
+
+
+def item_name(it):
+    """报错里怎么叫一个元素：有字写字，没字写类型"""
+    s = MARK.sub("", it.get("text") or it.get("title") or it.get("label") or "")
+    return f"「{s[:12]}」" if s else it["type"]
 
 
 # ---------- 画面字查重：画面字只放结论、概念名、核心数字、一组对比，或字幕里没念出来的原词 ----------
@@ -633,6 +647,14 @@ def check(b, stage=None):
             for it in items:
                 tm = item_times(it, steps, hold)
                 if tm is None: continue
+                if dur > 0:   # 场景内真正露出来的那段：出现到收走（或场景结束）
+                    to = min(tm[2], dur)
+                    if to <= tm[1]:
+                        cause, fix = (("就收了（until 早于 delay）", f"delay 从 at={it.get('at') or 0} 那条要点起算，多半挂错了要点——改 at / delay 挂到说它的那条要点上，或者 until 往后挪")
+                                      if tm[2] <= tm[1] else ("场景就结束了（delay 超出场景时长）", "改 at / delay 挂到这一场里说它的那条要点上，或者挪到下一场"))
+                        R.add(timing, "字不出", where(tm[0]), f"{item_name(it)}：场景内第 {tm[1]} 帧才出、第 {to:.0f} 帧{cause}，一帧都不出：{fix}")
+                    elif stage == "final" and it.get("text") and to - tm[1] < TEXT_HOLD:
+                        R.add("提醒", "停留太短", where(tm[1]), f"{item_name(it)}只露 {(to - tm[1]) / FPS:.1f} 秒（{to - tm[1]:.0f} 帧，至少要 {TEXT_HOLD} 帧才读得完）：delay 提早、until 往后挪，或者把这一场拉长")
                 hgt, wid, over, lvl = measure(it, avail)
                 for ln, w in over:
                     R.add(lvl, "会折行", where(tm[1]), f"「{ln[:16]}」约 {w} px，{'卡里' if kind else '这一栏'}只有 {avail} px 宽，会自动折行：拆成两句或砍字（别缩字号）")
@@ -688,7 +710,7 @@ def check(b, stage=None):
                 if occ and any(a <= t < e for (o, a, e), *_ in timed):
                     rects_by_time.setdefault(t, []).append((k, group_rect(box, kind, card_w, label, occ)))
         # 出界、字幕区、抖音图标列、两组叠在一起、小圆压字、压到文档页
-        seen = set()
+        seen, near = set(), {}   # near：没叠到要拦、但挨得太近的两组 → (挨得最近的那一刻, 净距)
         for t, rects in sorted(rects_by_time.items()):
             live = [(k, r) for k, r in rects]
             for k, r in live:
@@ -707,9 +729,16 @@ def check(b, stage=None):
                     seen.add(("half", k)); R.add("拦", "小圆压字", where(t), f"半屏出镜卡（x 60–700）压到 {k} 那组字：half 只配 right 母版，字放右边")
             for i in range(len(live)):
                 for j in range(i + 1, len(live)):
-                    if overlap(live[i][1], live[j][1]) and ("pair", live[i][0], live[j][0]) not in seen:
-                        seen.add(("pair", live[i][0], live[j][0]))
-                        R.add("拦", "字叠字", where(t), f"{live[i][0]} 和 {live[j][0]} 两组字叠在一起：前一组加 until 收掉，或者换个区域")
+                    pair, ra, rb = (live[i][0], live[j][0]), live[i][1], live[j][1]
+                    if overlap(ra, rb):
+                        if ("pair", *pair) not in seen:
+                            seen.add(("pair", *pair))
+                            R.add("拦", "字叠字", where(t), f"{pair[0]} 和 {pair[1]} 两组字叠在一起：前一组加 until 收掉，或者换个区域")
+                    elif rect_gap(ra, rb) < min(NEAR, near.get(pair, (0, NEAR))[1]):
+                        near[pair] = (t, rect_gap(ra, rb))
+        for (ka, kb), (t, g) in near.items():   # 一对一场报一次；这一对别的时刻叠到要拦了就不再提醒
+            if ("pair", ka, kb) not in seen:
+                R.add("提醒", "贴太近", where(t), f"{ka} 和 {kb} 两组字{'叠了 %d px' % round(-g) if g <= -0.5 else '只隔 %d px' % round(g)}（框之间至少留 {NEAR} px）：挪开一点，前一组用 until 收掉，或者合进同一组")
         # 同屏超 2
         on = [text_on[q] for q in range(f0, min(total, f0 + dur))]
         peak = max(on, default=0)

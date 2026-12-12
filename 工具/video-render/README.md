@@ -22,6 +22,7 @@ python3 scripts/recut.py <ep> [--encoder libx264]                               
 python3 scripts/deliver.py <ep> [--dest 目录] [--fresh] [--changes]                     # 交付：全片 → 坏帧、帧数 → 混音 → 1080p 成片 → 字幕校验 → 4K 字幕版 → 放进选题文件夹（旧成片挪到 out/<ep>-上一版/）；--changes 只列上次交付以后改过的渲染输入和提交
 python3 scripts/mix.py <粗剪.mp4> out/<ep>-full.mp4 out/<ep>-mix.wav --report out/<ep>-mix.md   # 单独混音（deliver.py 里就是这一步）
 python3 scripts/import_sfx.py                                                           # 音效库入库
+python3 scripts/flicker_scan.py <成片.mp4> [--strict]                                   # 查局部闪动（一行字跳 1–2 px 又跳回、某一块闪一下）：列时间、帧号、像素框；只提醒，--strict 有疑似退出 1
 python3 scripts/lab.py cards                                                            # 卡片 + 数值动效验证台 → out/stylelab/cards-sheet.jpg
 python3 -m pytest tests/                                                                # 回归：检查脚本、P0 修复、重剪换算、混音、起点表自动对齐
 ```
