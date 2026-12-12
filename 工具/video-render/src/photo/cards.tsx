@@ -35,15 +35,19 @@ export const GlassShell: React.FC<{bg?: string; edge?: string; w?: number; radiu
   );
 
 // ---------- 四种语义卡 ----------
+// 分类签字号：手机竖着看横屏时画面缩到 0.5625 倍，34 → 19 px，正好够 check_ep.py 的 PHONE_MIN；签旁的英文小字（sub）跟着放到 26。
+// 签的行高收到 1.2：思源黑默认行高 1.45，签只有一行，多出来的空白只会把卡撑高。字和正文之间的空隙按字身量，和原来一样。
+// 签高、签和正文的间距改了，同步 check_ep.py 的 CARD（签多占的高）。
+const LABEL = 34, LABEL_SUB = 26, LABEL_LH = 1.2;
 export const GNotch: React.FC<{label?: string; sub?: string; w?: number; children: React.ReactNode}> = ({label, sub, w = 900, children}) => {
   const C = useC();
   return (
     <GlassShell w={w} pad="42px 60px 48px 84px">
       <div style={{position: 'absolute', left: 36, top: 46, bottom: 50, width: 4, borderRadius: 2, background: `linear-gradient(180deg, ${C.gold}, ${C.gold}00)`, boxShadow: `0 0 18px ${C.gold}`}} />
       {label && (
-        <div style={{marginBottom: 22, display: 'flex', alignItems: 'baseline', gap: 18}}>
-          <span style={{fontFamily: C.font, fontWeight: 800, fontSize: 28, color: C.gold, letterSpacing: 6}}>{label}</span>
-          {sub && <span style={{fontFamily: C.font, fontWeight: 700, fontSize: 20, color: `${C.dim}99`, letterSpacing: 4}}>{sub}</span>}
+        <div style={{marginBottom: 26, display: 'flex', alignItems: 'baseline', gap: 18, lineHeight: LABEL_LH}}>
+          <span style={{fontFamily: C.font, fontWeight: 800, fontSize: LABEL, color: C.gold, letterSpacing: 6}}>{label}</span>
+          {sub && <span style={{fontFamily: C.font, fontWeight: 700, fontSize: LABEL_SUB, color: `${C.dim}99`, letterSpacing: 4}}>{sub}</span>}
         </div>
       )}
       {children}
@@ -51,12 +55,13 @@ export const GNotch: React.FC<{label?: string; sub?: string; w?: number; childre
   );
 };
 // tab：顶上一枚胶囊签。签色只有两种——中性信息（时间 / 地域 / 来源）不写颜色，判断 / 结论 gold；teal / coral 只留给正负对比
+// 胶囊上边距比下边距少 2 px：签的行高收紧以后字身在行框里偏上一点，这样字在胶囊里上下居中
 export const GTab: React.FC<{label: string; color?: string; w?: number; children: React.ReactNode}> = ({label, color, w = 900, children}) => {
   const C = useC();
   const tone = color ? (color in C ? C[color as keyof typeof C] : color) : undefined;
   return (
     <GlassShell w={w}>
-      <span style={{display: 'inline-block', padding: '8px 22px', borderRadius: 999, fontFamily: C.font, fontWeight: 800, fontSize: 24, letterSpacing: 4,
+      <span style={{display: 'inline-block', padding: '7px 26px 9px', borderRadius: 999, fontFamily: C.font, fontWeight: 800, fontSize: LABEL, lineHeight: LABEL_LH, letterSpacing: 4,
         background: tone ? `${tone}26` : 'rgba(0,0,0,0.45)', border: `1px solid ${tone ? `${tone}88` : 'rgba(255,255,255,0.3)'}`, color: tone ?? C.white}}>{label}</span>
       <div style={{height: 24}} />
       {children}
@@ -67,7 +72,7 @@ export const GSolid: React.FC<{label?: string; w?: number; children: React.React
   const C = useC();
   return (
     <GlassShell w={w} pad="46px 60px 52px" edge="rgba(255,240,200,0.6)" bg={`linear-gradient(140deg, ${C.gold}F5 0%, ${C.gold}EB 55%, ${C.gold}E0 100%)`}>
-      {label && <div style={{fontFamily: C.font, fontWeight: 900, fontSize: 28, letterSpacing: 6, color: INK_EM, opacity: 0.8, marginBottom: 12}}>{label}</div>}
+      {label && <div style={{fontFamily: C.font, fontWeight: 900, fontSize: LABEL, lineHeight: LABEL_LH, letterSpacing: 6, color: INK_EM, opacity: 0.8, marginBottom: 15}}>{label}</div>}
       {children}
     </GlassShell>
   );
@@ -77,9 +82,9 @@ export const GPaper: React.FC<{label?: string; sub?: string; w?: number; childre
   return (
     <GlassShell w={w} pad="40px 60px 48px" edge="rgba(255,255,255,0.7)" bg="linear-gradient(160deg, rgba(250,246,238,0.92), rgba(236,230,218,0.86))">
       {label && (
-        <div style={{marginBottom: 20, display: 'flex', alignItems: 'baseline', gap: 18}}>
-          <span style={{fontFamily: C.font, fontWeight: 800, fontSize: 24, color: C.coral, letterSpacing: 6}}>{label}</span>
-          {sub && <span style={{fontFamily: C.font, fontWeight: 700, fontSize: 20, color: '#7A6E62', letterSpacing: 4}}>{sub}</span>}
+        <div style={{marginBottom: 22, display: 'flex', alignItems: 'baseline', gap: 18, lineHeight: LABEL_LH}}>
+          <span style={{fontFamily: C.font, fontWeight: 800, fontSize: LABEL, color: C.coral, letterSpacing: 6}}>{label}</span>
+          {sub && <span style={{fontFamily: C.font, fontWeight: 700, fontSize: LABEL_SUB, color: '#7A6E62', letterSpacing: 4}}>{sub}</span>}
         </div>
       )}
       {children}

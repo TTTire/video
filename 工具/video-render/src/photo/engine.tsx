@@ -78,6 +78,9 @@ export type Style = {
   letterbox?: boolean;                                  // 上下黑边（2.35:1 电影感）
   enter?: Enter;                                        // 场景入场：blur 柔切（默认）| cut 硬切 | slideL 横推 | zoom 缩放
   grain?: boolean;                                      // 胶片颗粒
+  // ---- 镜头层（2026-12，默认关；STYLE_DNA lens= / lensLight=，见 photo-json.md「镜头层」）----
+  lens?: number;                                        // 镜头层强度：0 / 不写 = 关，1 = 默认强度（四角暗角、一侧打来的光、亮处光晕、边缘色散、细颗粒），只罩在照片上
+  lensLight?: 'left' | 'right' | 'top' | 'bottom';     // 光从哪边打来；不写 = 这一场压暗（放字）那一侧的对面
 };
 export type EpisodeSpec = {
   ep: string; photos: string; chapterPhoto: string;
@@ -128,7 +131,17 @@ const LAYOUTS: Record<NonNullable<Style['layout']>, {box: BoxSpec; grad: Grad}> 
   center: {box: {x: 90, y: 300, w: 1740, align: 'center'}, grad: 'all'},
 };
 const GRAIN_SVG = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>\")";
-const Grain: React.FC = () => <AbsoluteFill style={{opacity: 0.12, mixBlendMode: 'overlay', backgroundImage: GRAIN_SVG, backgroundSize: '300px 300px'}} />;
+const Grain: React.FC<{opacity?: number}> = ({opacity = 0.12}) => <AbsoluteFill style={{opacity, mixBlendMode: 'overlay', backgroundImage: GRAIN_SVG, backgroundSize: '300px 300px'}} />;
+// 镜头层（style.lens，默认关）里罩在照片之上、图表和字之下的两样：四角暗角 + 一侧打来的光（screen）。k = style.lens 强度；亮处光晕和边缘色散在 kit.tsx Photo 里
+const LIGHT_AT: Record<NonNullable<Style['lensLight']>, string> = {left: '0% 38%', right: '100% 38%', top: '50% 0%', bottom: '50% 100%'};
+const LensOverlay: React.FC<{k: number; light: NonNullable<Style['lensLight']>}> = ({k, light}) => (
+  <>
+    <AbsoluteFill style={{background: `radial-gradient(ellipse 78% 78% at 50% 50%, transparent 54%, rgba(0,0,0,${Math.min(0.9, 0.5 * k).toFixed(3)}) 100%)`}} />
+    <AbsoluteFill style={{background: `radial-gradient(ellipse 58% 85% at ${LIGHT_AT[light]}, rgba(255,226,186,${Math.min(1, 0.3 * k).toFixed(3)}) 0%, rgba(255,226,186,${Math.min(1, 0.1 * k).toFixed(3)}) 34%, rgba(255,226,186,0) 64%)`, mixBlendMode: 'screen'}} />
+  </>
+);
+// 光打来的方向：压暗（放字）那一侧的对面；整张压暗或不压暗就从上面来
+const lightOf = (st: Style, grad: Grad): NonNullable<Style['lensLight']> => st.lensLight ?? ({left: 'right', right: 'left', top: 'bottom', bottom: 'top'} as Partial<Record<Grad, NonNullable<Style['lensLight']>>>)[grad] ?? 'top';
 // 出现时自带音效的元素；字（h / t / tag）和 photo 卡出现不响，只有「变化」响。元素上显式写了 sfx 照响
 const DEFAULT_SFX: Partial<Record<Item['type'], SfxName>> = {stamp: 'stamp', big: 'ding', count: 'ding', compare: 'swipe', nums: 'drop'};
 const DEFAULT_DIR = (b: BoxSpec): Dir => (b.align === 'center' ? 'up' : b.align === 'right' || b.right !== undefined || (b.x ?? 0) > 960 ? 'right' : 'left');   // 从字所在那一侧进来
@@ -356,9 +369,11 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
   const src = (code: string) => staticFile(`${ep.photos}/${code}.jpg`);
   const st = ep.style ?? {};
   const L = LAYOUTS[st.layout ?? 'topleft'];
+  const lensK = st.lens ?? 0;
+  const lens = lensK > 0 ? {bloom: lensK, ca: 3 * lensK} : undefined;
   const look = (
     <>
-      {st.grain && <Grain />}
+      {(st.grain || lensK > 0) && <Grain opacity={st.grain ? 0.12 : Math.min(0.3, 0.1 * lensK)} />}
       {st.letterbox && <><div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 130, background: '#000'}} /><div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 130, background: '#000'}} /></>}
     </>
   );
@@ -419,15 +434,16 @@ const makeScene = (spec: SceneSpec, ep: EpisodeSpec, custom: CustomMap): React.F
       <AbsoluteFill>
         {enterSfx && <Sfx at={0} name={enterSfx} vol={0.3} />}
         {spec.ambience && <Sfx at={0} name="ambience" variant={typeof spec.ambience === 'string' ? spec.ambience : undefined} dur={p.dur / 30} fade={0.8} vol={0.2} />}
-        <Photo src={src(spec.photo)} dur={p.dur} zoom={zoomOf(spec, p.dur)} origin={regionOrigin(spec.origin)} grad={grad} dim={spec.dim} blur={spec.blur} pos={spec.pos} opacity={1 - swap} tint={st.tint} tintOpacity={st.tintOpacity} />
+        <Photo src={src(spec.photo)} dur={p.dur} zoom={zoomOf(spec, p.dur)} origin={regionOrigin(spec.origin)} grad={grad} dim={spec.dim} blur={spec.blur} pos={spec.pos} opacity={1 - swap} tint={st.tint} tintOpacity={st.tintOpacity} lens={lens} />
         {spec.swap && p.step >= spec.swap.at && (
           <>
             <Sfx at={swapAt} name="whoosh" vol={0.3} />
-            <Photo src={src(spec.swap.photo)} dur={p.dur} zoom={zoomOf(spec.swap, p.dur)} origin={regionOrigin(spec.swap.origin)} grad={spec.swap.grad ?? grad} dim={spec.swap.dim} blur={spec.swap.blur} pos={spec.swap.pos} opacity={swap} tint={st.tint} tintOpacity={st.tintOpacity} />
+            <Photo src={src(spec.swap.photo)} dur={p.dur} zoom={zoomOf(spec.swap, p.dur)} origin={regionOrigin(spec.swap.origin)} grad={spec.swap.grad ?? grad} dim={spec.swap.dim} blur={spec.swap.blur} pos={spec.swap.pos} opacity={swap} tint={st.tint} tintOpacity={st.tintOpacity} lens={lens} />
           </>
         )}
         {spec.split && p.step >= spec.split.at[0] && <><Sfx at={at(p, spec.split.at[0])} name="whoosh" vol={0.35} /><Half code={spec.split.photos[0]} side="left" k={splitL} pos={spec.split.pos?.[0] ?? 'left center'} start={at(p, spec.split.at[0])} /></>}
         {spec.split && p.step >= spec.split.at[1] && <><Sfx at={at(p, spec.split.at[1])} name="whoosh" vol={0.35} /><Half code={spec.split.photos[1]} side="right" k={splitR} pos={spec.split.pos?.[1] ?? 'right center'} start={at(p, spec.split.at[1])} /></>}
+        {lensK > 0 && <LensOverlay k={lensK} light={lightOf(st, grad)} />}
         {overlays.map((it, i) => <ItemView key={'o' + i} it={it} p={p} box={boxes.main} custom={custom} spec={spec} />)}
         {spec.type === 'series' && <SeriesCard p={p} spec={spec} ep={ep} box={lb(regionBox(spec.box, DEFAULT_BOX))} />}
         {Object.entries(grouped).map(([k, list]) => {

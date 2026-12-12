@@ -26,7 +26,7 @@ LAYOUTS = {"topleft": DEFAULT_BOX, "bottom": {"x": 160, "w": 1600, "bottom": 260
            "right": {"x": SAFE_RIGHT_X - 860, "y": 120, "w": 860, "align": "right"},
            "center": {"x": 90, "y": 300, "w": 1740, "align": "center"}}
 SPLIT_BOX = {"L": {"x": 70, "y": 100, "w": 820}, "R": {"x": 1030, "y": 100, "w": 820}}
-CARD = {"tab": (120, 82, 75), "notch": (144, 90, 63), "solid": (120, 98, 53), "paper": (120, 88, 55)}   # 横向内边距、纵向内边距、签多占的高
+CARD = {"tab": (120, 82, 81), "notch": (144, 90, 68), "solid": (120, 98, 57), "paper": (120, 88, 63)}   # 横向内边距、纵向内边距、签多占的高（cards.tsx 的签 34 px、行高 1.2、签下的间距）
 CARD_W, GAP = 900, 22
 SIZE = {"h": 88, "t": 44, "big": 180, "quote": 48}
 CROSS, EXIT = 8, 8                        # motion.ts 的 DUR.cross / DUR.exit
@@ -42,7 +42,7 @@ DUP_WIN = 4.0                             # 画面字查重：看出字时刻前
 # 手机上看得清：抖音里竖着拿手机看横屏，画面缩到 0.5625 倍（douyin-safe-zone.md「换算」）。手机 1080 px 宽 ≈ 6.7 cm（0.062 mm/px），离眼 35 cm；
 # 汉字认得出的阈值约 5.2 角分（Zhang 2020，粗黑体、正常视力），短标签看一眼至少要 2 倍 ≈ 10.4 角分 ≈ 1.06 mm ≈ 17 px 字高 ≈ 19 px 字号，
 # 换回画面就是 34 px：t 44（手机 25 px）、tag 42 过线，图表里 22–30 的标注、实体卡 16 的英文、液面 26 的标签过不了。
-# 流畅阅读要 3.4 倍（Wang 2019）≈ 57 px，烧进 4K 版的字幕（1080p 下 64 px）和 h 88 都够；分类签（28 / 24）和字幕不算：签是引擎定的、字幕另算
+# 流畅阅读要 3.4 倍（Wang 2019）≈ 57 px，烧进 4K 版的字幕（1080p 下 64 px）和 h 88 都够；分类签 34（cards.tsx 固定，手机 19 px）正好过线，签旁的英文小字 sub 26 和字幕不算：引擎定的、字幕另算
 PHONE_SCALE, PHONE_MIN = 0.5625, 34
 PHONE_SUB = {"stack": ("items", "small", 36), "photocard": (None, "sub", 16), "photorow": ("cards", "sub", 16), "graph": ("nodes", "sub", 22),
              "fill": (None, "label", 26), "units": (None, "label", 30), "nums": ("items", "label", 30), "count": (None, "label", 40),

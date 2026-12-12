@@ -20,7 +20,9 @@ import os, re, subprocess, sys
 
 from common import ROOT, comp_of, free_port
 skip_check = "--skip-check" in sys.argv
-sys.argv = [a for a in sys.argv if a != "--skip-check"]
+# --props=<json 文件或字符串>：给合成传输入参数（出样张的覆盖参数 {"fx": {"style": …}}，见 src/photo/register.tsx），只对直接走 npx remotion 的模式有用
+props = [a for a in sys.argv if a.startswith("--props=")]
+sys.argv = [a for a in sys.argv if a != "--skip-check" and not a.startswith("--props=")]
 ep, mode = sys.argv[1], sys.argv[2]
 arg = sys.argv[3] if len(sys.argv) > 3 else None
 comp = comp_of(ep)
@@ -71,5 +73,6 @@ else:
     sys.exit(__doc__)
 if cmd[:2] == base:
     cmd.append(f"--port={free_port()}")   # Windows 常把 Remotion 默认的 3000–3100 端口整段保留，换一个空闲的
+    cmd += props
 print(" ".join(cmd))
 sys.exit(subprocess.call(cmd, cwd=ROOT, shell=(os.name == "nt")))
