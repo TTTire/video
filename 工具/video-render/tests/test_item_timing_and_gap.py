@@ -1,4 +1,4 @@
-"""check_ep.py 三条：字不出（出来之前就收了、场景先结束了，录前录后都拦）、停留太短（带字的元素露不到 1.5 秒，录后提醒）、
+"""check_ep.py 三条：字不出（出来之前就收了、场景先结束了，录后拦、录前时间轴是估的只提醒）、停留太短（带字的元素露不到 1.5 秒，录后提醒）、
 贴太近（同屏两组字的框没叠到要拦、但净距不到 12 px，提醒）。12 期当基准（录后、已完成；不用入库的图），13 期当反例。
 在 工具/video-render 下跑：python -m pytest tests/test_item_timing_and_gap.py
 """
@@ -41,7 +41,8 @@ def test_text_after_scene_end(ep12):
     scene(b, "markup")["items"].append({"type": "t", "text": "出不来", "at": 1, "delay": 300})
     hit = [f for f in found(b, "拦", "字不出") if "出不来" in f["msg"]]
     assert len(hit) == 1 and "第 663 帧才出、第 591 帧场景就结束了（delay 超出场景时长）" in hit[0]["msg"]
-    assert any("出不来" in f["msg"] for f in found(b, "拦", "字不出", "draft"))   # 录前也拦
+    assert any("出不来" in f["msg"] for f in found(b, "提醒", "字不出", "draft"))   # 录前时间轴是估的：降成提醒
+    assert not any("出不来" in f["msg"] for f in found(b, "拦", "字不出", "draft"))
 
 
 def test_text_that_shows_is_not_blocked(ep12):

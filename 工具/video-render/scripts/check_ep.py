@@ -652,7 +652,7 @@ def check(b, stage=None):
                     if to <= tm[1]:
                         cause, fix = (("就收了（until 早于 delay）", f"delay 从 at={it.get('at') or 0} 那条要点起算，多半挂错了要点——改 at / delay 挂到说它的那条要点上，或者 until 往后挪")
                                       if tm[2] <= tm[1] else ("场景就结束了（delay 超出场景时长）", "改 at / delay 挂到这一场里说它的那条要点上，或者挪到下一场"))
-                        R.add("拦", "字不出", where(tm[0]), f"{item_name(it)}：场景内第 {tm[1]} 帧才出、第 {to:.0f} 帧{cause}，一帧都不出：{fix}")
+                        R.add(timing, "字不出", where(tm[0]), f"{item_name(it)}：场景内第 {tm[1]} 帧才出、第 {to:.0f} 帧{cause}，一帧都不出：{fix}")
                     elif stage == "final" and it.get("text") and to - tm[1] < TEXT_HOLD:
                         R.add("提醒", "停留太短", where(tm[1]), f"{item_name(it)}只露 {(to - tm[1]) / FPS:.1f} 秒（{to - tm[1]:.0f} 帧，至少要 {TEXT_HOLD} 帧才读得完）：delay 提早、until 往后挪，或者把这一场拉长")
                 hgt, wid, over, lvl = measure(it, avail)
