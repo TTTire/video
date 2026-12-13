@@ -1,11 +1,15 @@
-"""交付一期：全片（含出镜层）→ 查坏帧、帧数 → 混音 → 1080p 成片 → 中英字幕校验 → 4K 字幕版 → 按命名放进选题文件夹。
+"""交付一期：全片（含出镜层）→ 查坏帧、帧数 → 混音（有 BGM 就一起混）→ 1080p 成片 → 中英字幕校验 → 4K 字幕版 → 按命名放进选题文件夹。
 用法（在 工具/video-render 下）：
-  python scripts/deliver.py <期号> [--dest 目录] [--fresh] [--changes] [--workers 2] [--concurrency 2]
+  python scripts/deliver.py <期号> [--dest 目录] [--fresh] [--changes] [--bgm 配乐 | --no-bgm] [--bgm-db dB] [--workers 2] [--concurrency 2]
     --dest   交付到别的文件夹（试跑用，不动选题文件夹里已有的成片）；默认是本期的选题文件夹
     --fresh  全片从头渲。不加时：out/<期号>-full.mp4 比所有渲染输入（photo.json、时间轴、代码、图、音效）都新、帧数也对就沿用，
              不然重渲；中途崩了重跑同一条命令，接着渲
     --changes 不渲染：列出上次交付（选题文件夹里成片的修改时间）以后会让成片变样的改动——进 git 的代码、本期配置按内容和那时的提交比，
-             入库的图、音效、出镜代理按修改时间——和这期间的提交。重新交付前看会顺带变什么
+             入库的图、音效、出镜代理、BGM 按修改时间——和这期间的提交。重新交付前看会顺带变什么
+    --bgm    这个配乐混进成片（mix.py --bgm：有人声处自动压低，停顿和换章处抬起）。不写就看选题文件夹的 BGM/：
+             里面只有一个音频（mp3 / wav / m4a / flac）就用它，一个都没有（或没有 BGM/）照旧不混，不止一个就停下来让 --bgm 指定
+    --no-bgm BGM/ 里有也不混
+    --bgm-db BGM 整体再加减几 dB（默认 0）：听完觉得配乐偏大给 -2、偏小给 2。只在这次有效，重新交付要再写
 要先有：
   粗剪：photo.json 的 "roughcut"（相对选题文件夹），没写就是 粗剪/<选题名>-粗剪.mp4。人声从它来，出镜代理也从它转
   选题文件夹里的 <选题名>-中文字幕.srt、<选题名>-英文字幕.srt：中文按讲稿卡数字表和专有名词校对过，英文逐条同时间轴
@@ -13,6 +17,7 @@
 选题文件夹里已经有成片的（改完重新交付），旧的两个 mp4 先挪到 out/<期号>-上一版/（mp4 不进 git，留一版对比、退回用）。
 交付 4 个文件：<选题名>-成片-4K字幕版.mp4、<选题名>-成片.mp4（1080p，不带字幕）、<选题名>-中文字幕.srt、<选题名>-英文字幕.srt
 （<选题名> = 讲稿卡文件名去掉 -讲稿卡.md）。中间产物在 out/：<期号>-full.mp4（只有音效的画面）、<期号>-mix.wav / .md（混音和响度报告）。
+BGM 不进全片：换了配乐（或 --bgm-db）重跑，全片照样沿用，混音、成片、4K 字幕版每次交付都重做。
 """
 import argparse, json, os, re, shutil, subprocess, sys, time
 
@@ -26,6 +31,24 @@ ZH_PUNCT = re.compile(r"[，。、！？；：“”‘’「」『』（）《�
 EN_END = re.compile(r"[.!?;:,]$")
 EN_ABBR = re.compile(r"\b(?:[A-Za-z]\.){2,}$")      # U.S. 这种缩写结尾不算句末标点
 ZH_MAX = 20                                         # cut.py 切字幕的上限；超了提醒，不拦
+BGM_EXT = (".mp3", ".wav", ".m4a", ".flac")         # 选题文件夹 BGM/ 里认的配乐
+
+
+def pick_bgm(folder, a):
+    """这次混哪个配乐 → 路径或 None：--no-bgm 不混；--bgm 用指定的；都没写就用选题文件夹 BGM/ 里唯一的音频，
+    没有 BGM/ 或里面没有音频照旧不混，不止一个就停下来"""
+    if a.no_bgm:
+        return None
+    if a.bgm:
+        path = os.path.abspath(a.bgm)
+        if not os.path.isfile(path): sys.exit(f"--bgm 给的配乐不在：{path}")
+        return path
+    d = os.path.join(folder, "BGM")
+    hits = sorted(f for f in os.listdir(d) if f.lower().endswith(BGM_EXT) and not f.startswith(".")
+                  and os.path.isfile(os.path.join(d, f))) if os.path.isdir(d) else []
+    if len(hits) > 1:
+        sys.exit(f"BGM/ 里有 {len(hits)} 个音频（{'、'.join(hits)}）：只留要用的那个，或者用 --bgm 指定")
+    return os.path.join(d, hits[0]) if hits else None
 
 
 def log(msg):
@@ -138,8 +161,8 @@ def code_changes(ep, base="HEAD"):
     return engine, own, other
 
 
-def show_changes(ep, film):
-    """--changes：上次交付以后会让成片变样的改动"""
+def show_changes(ep, film, bgm=None):
+    """--changes：上次交付以后会让成片变样的改动；bgm 是这次要混的配乐"""
     since = os.path.getmtime(film)
     when = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(since))
     base = git("rev-list", "-1", f"--before={when}", "HEAD").strip()
@@ -163,6 +186,9 @@ def show_changes(ep, film):
     print(f"入库的图、音效、出镜代理之后换过的 {sum(map(len, pub.values()))} 个" + ("：" if pub else "：无"))
     for d, fs in sorted(pub.items()):
         print(f"  {d}/ {len(fs)} 个：" + "、".join(fs[:6]) + (" 等" if len(fs) > 6 else ""))
+    if bgm:
+        print(f"BGM {os.path.basename(bgm)}：" + ("上次交付以后换过，新成片的配乐会变（全片沿用，只重做混音和 4K）" if os.path.getmtime(bgm) > since
+                                                 else "上次交付以后没换"))
     skip = [f":(exclude){f}" for f in ("src/Root.tsx", "src/stylelab")]
     skip += [f":(exclude)src/{d}" for d in os.listdir(f"{ROOT}/src") if os.path.isdir(f"{ROOT}/src/{d}") and d not in (ep, "photo", "stylelab")]
     log_ = git("log", "--date=format:%m-%d %H:%M", "--format=  %h %ad %s", f"{base}..HEAD", "--", *RENDER_CODE, *skip).rstrip()
@@ -176,6 +202,10 @@ def main():
     ap.add_argument("--dest")
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--changes", action="store_true")
+    pick = ap.add_mutually_exclusive_group()
+    pick.add_argument("--bgm")
+    pick.add_argument("--no-bgm", action="store_true")
+    ap.add_argument("--bgm-db", type=float, default=0.0)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--concurrency", type=int, default=2)
     a = ap.parse_args()
@@ -191,10 +221,12 @@ def main():
     card = package_file(folder, "讲稿卡")
     if not card: sys.exit(f"{folder} 里没有 *-讲稿卡.md")
     name = os.path.basename(card)[:-len("-讲稿卡.md")]
+    bgm = pick_bgm(folder, a)
+    if a.bgm_db and not bgm: sys.exit("--bgm-db 只在混 BGM 时有用：这次没有配乐（BGM/ 里没有音频，或者写了 --no-bgm）")
     if a.changes:   # 重新交付之前：上次交付以后改过的都会进新成片，用户没要改的地方也会变
         film = os.path.join(folder, f"{name}-成片.mp4")
         if not os.path.exists(film): sys.exit(f"{os.path.basename(film)} 还没交付过")
-        show_changes(ep, film)
+        show_changes(ep, film, bgm)
         return
     dest = os.path.abspath(a.dest or folder)
     os.makedirs(dest, exist_ok=True)
@@ -208,6 +240,13 @@ def main():
     for w in warns: log("提醒 " + w)
     if errs: sys.exit("字幕有问题，改完再交付：\n  " + "\n  ".join(errs[:20]))
     log(f"字幕 {n_subs} 条，中英时间轴一致")
+    if bgm:   # 渲全片之前先看配乐读得开，别渲完十几分钟才在混音那步停
+        try:
+            info = mix.measure(bgm)
+        except RuntimeError as e:
+            sys.exit(f"BGM 读不了：{e}")
+        if info["lufs"] is None or info["lufs"] < -60: sys.exit(f"BGM 几乎没有声音（{info['lufs']} LUFS）：{bgm}")
+        log(f"BGM {os.path.basename(bgm)}（{info['duration']:.0f} 秒）：有人声处自动压低" + (f"，整体 {a.bgm_db:+.1f} dB" if a.bgm_db else ""))
     if spec.get("aroll"):
         proxy = f"{ROOT}/public/{spec['aroll']['src']}"
         if os.path.exists(proxy) and abs(frames(proxy) - frames(voice)) > 1:
@@ -236,9 +275,9 @@ def main():
     log(f"  {n} 帧，坏帧 0")
 
     # ---- 2. 混音 ----
-    log("2/5 混音（人声 −16 LUFS、主音效峰值 −18 ~ −12 dBFS、真峰值 ≤ −1 dBTP）")
+    log("2/5 混音（人声 −16 LUFS、主音效峰值 −18 ~ −12 dBFS、真峰值 ≤ −1 dBTP" + ("；BGM 有人声处自动压低" if bgm else "") + "）")
     wav, report = f"{ROOT}/out/{ep}-mix.wav", f"{ROOT}/out/{ep}-mix.md"
-    r = mix.mix(voice, full, wav, duration=duration, report_md=report)
+    r = mix.mix(voice, full, wav, duration=duration, report_md=report, bgm=bgm, bgm_db=a.bgm_db)
     if not r["ok"]: sys.exit("混音不合格：" + "；".join(mix.problems(r)) + f"（看 {os.path.relpath(report, ROOT)}）")
 
     # ---- 3. 1080p 成片 ----
@@ -277,7 +316,7 @@ def main():
     mins, secs = divmod(round(time.time() - t0), 60)
     print(f"\n交付完成（{mins} 分 {secs} 秒）→ {dest}")
     print(f"  {name}-成片-4K字幕版.mp4   3840×2160，烧了中英字幕，{total} 帧")
-    print(f"  {name}-成片.mp4            1080p，动画轨 + 出镜层 + 人声 + 音效，没烧字幕")
+    print(f"  {name}-成片.mp4            1080p，动画轨 + 出镜层 + 人声 + 音效{' + BGM' if bgm else ''}，没烧字幕")
     print(f"  {name}-中文字幕.srt / -英文字幕.srt   各 {n_subs} 条，时间轴就是成片时间轴")
     if kept: print(f"  上一版的成片挪到了 {os.path.relpath(prev, ROOT)}/（对比、退回用）")
     print("混音（报告 " + os.path.relpath(report, ROOT) + "）：")
@@ -288,7 +327,11 @@ def main():
               + (f" 等 {len(r['masking'])} 处" if len(r["masking"]) > 20 else ""))
     sk = skipped_points(tl)
     print("录制时跳过的要点：" + ("、".join(sk) + "（回写进讲稿卡和发布清单）" if sk else "没有"))
-    print("你还要做：剪映里加 BGM（发布清单「背景音乐（Suno）」），铺在人声下面；用 4K 字幕版就不用再导字幕")
+    if bgm:
+        print(f"已混入 BGM（{os.path.basename(bgm)}）：请先试听人声与配乐平衡，满意可直接发布，不用再去剪映加 BGM；"
+              "配乐整体偏大 / 偏小就加 --bgm-db -2 / 2 重跑（全片沿用，只重做混音和 4K）；用 4K 字幕版就不用再导字幕")
+    else:
+        print("你还要做：剪映里加 BGM（发布清单「背景音乐（Suno）」），铺在人声下面；用 4K 字幕版就不用再导字幕")
 
 
 if __name__ == "__main__":
