@@ -21,6 +21,7 @@ python3 scripts/render.py <ep> sheet | arollsheet | phonesheet | check 40 | arol
 python3 scripts/recut.py <ep> [--encoder libx264]                                       # 用户改了剪点（先用 aroll-prep 的 edit_cuts.py 看、改剪切清单）：重剪，起点表 / 字的出现时间 / 字幕 / 时间轴 / 出镜代理跟着挪；中途出错重跑同一条
 python3 scripts/deliver.py <ep> [--dest 目录] [--fresh] [--changes]                     # 交付：全片 → 坏帧、帧数 → 混音 → 1080p 成片 → 字幕校验 → 4K 字幕版 → 放进选题文件夹（旧成片挪到 out/<ep>-上一版/）；--changes 只列上次交付以后改过的渲染输入和提交
 python3 scripts/mix.py <粗剪.mp4> out/<ep>-full.mp4 out/<ep>-mix.wav --report out/<ep>-mix.md   # 单独混音（deliver.py 里就是这一步）
+python3 scripts/deliver.py <ep> --bgm <配乐> | --no-bgm [--bgm-db -2]                 # 混 BGM：不写 --bgm 就用选题文件夹 BGM/ 里唯一的音频（没有照旧不混），有人声处自动压低、停顿和换章处抬起；mix.py 也认 --bgm / --bgm-db（数值见 audio-mix.md「BGM」）
 python3 scripts/import_sfx.py                                                           # 音效库入库
 python3 scripts/flicker_scan.py <成片.mp4> [--strict]                                   # 查局部闪动（一行字跳 1–2 px 又跳回、某一块闪一下）：列时间、帧号、像素框；只提醒，--strict 有疑似退出 1
 python3 scripts/lab.py cards                                                            # 卡片 + 数值动效验证台 → out/stylelab/cards-sheet.jpg
