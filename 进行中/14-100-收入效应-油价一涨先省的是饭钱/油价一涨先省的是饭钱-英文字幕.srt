@@ -1,0 +1,775 @@
+1
+00:00:00,020 --> 00:00:02,080
+On March 23, 2026
+
+2
+00:00:02,160 --> 00:00:03,360
+starting at midnight
+
+3
+00:00:03,440 --> 00:00:05,500
+Beijing adjusted fuel prices again
+
+4
+00:00:05,720 --> 00:00:08,000
+No. 92 gas went up 0.93 yuan a liter
+
+5
+00:00:08,400 --> 00:00:12,220
+from 7.64 to 8.57 yuan per liter
+
+6
+00:00:12,460 --> 00:00:13,600
+Just two weeks earlier
+
+7
+00:00:13,720 --> 00:00:15,520
+it was still 7.08
+
+8
+00:00:15,680 --> 00:00:17,460
+When we scroll past news like this
+
+9
+00:00:17,660 --> 00:00:19,380
+most people react pretty simply
+
+10
+00:00:19,920 --> 00:00:22,700
+Gas is up again, but it only hits the gas budget
+
+11
+00:00:22,960 --> 00:00:24,360
+Worst case, just drive a couple fewer trips
+
+12
+00:00:24,480 --> 00:00:25,900
+Pay hasn't dropped anyway
+
+13
+00:00:25,900 --> 00:00:28,020
+But this hike was actually pretty steep
+
+14
+00:00:28,060 --> 00:00:30,460
+Under the usual mechanism it should have risen even more
+
+15
+00:00:30,580 --> 00:00:32,960
+but the NDRC stepped in with a temporary intervention
+
+16
+00:00:33,060 --> 00:00:34,420
+and held the increase down somewhat
+
+17
+00:00:34,420 --> 00:00:36,300
+Beijing Business Today reported
+
+18
+00:00:36,580 --> 00:00:40,620
+it was the first intervention since the current mechanism took effect in 2013
+
+19
+00:00:40,620 --> 00:00:42,160
+The day before the notice came out
+
+20
+00:00:42,280 --> 00:00:45,880
+on March 22, a long line formed outside a Beijing gas station
+
+21
+00:00:45,960 --> 00:00:48,200
+Cars waiting to fill up stretched over 100 meters
+
+22
+00:00:48,200 --> 00:00:52,020
+probably all hoping to fill up before the hike
+
+23
+00:00:52,020 --> 00:00:53,360
+Pay may not have dropped
+
+24
+00:00:53,500 --> 00:00:56,320
+but what it can buy has already shrunk
+
+25
+00:00:56,400 --> 00:00:59,720
+So where will the extra gas money be squeezed from
+
+26
+00:00:59,800 --> 00:01:02,340
+One U.S. study did the math on exactly this
+
+27
+00:01:02,340 --> 00:01:03,880
+If gas prices double
+
+28
+00:01:04,000 --> 00:01:06,400
+people's spending on eating out drops by almost half
+
+29
+00:01:06,400 --> 00:01:09,100
+Welcome to Pixel Breath's 100 Economics Principles
+
+30
+00:01:09,100 --> 00:01:11,200
+No. 14 the Income Effect
+
+31
+00:01:11,200 --> 00:01:13,520
+Last time we talked about pay going up
+
+32
+00:01:13,520 --> 00:01:17,320
+This time, pay stays put but prices change
+
+33
+00:01:18,350 --> 00:01:20,150
+People think only the gas budget takes the hit
+
+34
+00:01:20,150 --> 00:01:21,650
+That's easy to understand
+
+35
+00:01:21,650 --> 00:01:23,520
+The number on your pay slip hasn't changed
+
+36
+00:01:23,600 --> 00:01:25,400
+and your bank balance hasn't dropped
+
+37
+00:01:25,540 --> 00:01:27,950
+The price hike only stings at the pump
+
+38
+00:01:27,950 --> 00:01:30,370
+a full tank might cost a few dozen yuan more than before
+
+39
+00:01:30,470 --> 00:01:32,320
+but the pain passes quickly
+
+40
+00:01:32,320 --> 00:01:34,300
+The name of the term doesn't help either
+
+41
+00:01:34,520 --> 00:01:35,780
+It's called the income effect
+
+42
+00:01:35,880 --> 00:01:39,010
+which sounds like my income going up or down
+
+43
+00:01:39,010 --> 00:01:40,410
+Take some online encyclopedias
+
+44
+00:01:40,670 --> 00:01:42,550
+They start off talking about price changes
+
+45
+00:01:42,680 --> 00:01:44,920
+but scroll down to the section on weak consumption
+
+46
+00:01:44,920 --> 00:01:46,540
+and somehow it turns into
+
+47
+00:01:46,660 --> 00:01:48,600
+the key is raising consumers' income
+
+48
+00:01:48,600 --> 00:01:50,800
+But if you follow that line of thinking
+
+49
+00:01:50,900 --> 00:01:52,820
+you miss a crucial point
+
+50
+00:01:52,820 --> 00:01:55,800
+As I see it, the gap is in the "fewer trips" part
+
+51
+00:01:55,800 --> 00:01:59,600
+In Episode 8 on price elasticity of demand, we saw
+
+52
+00:01:59,600 --> 00:02:01,400
+that when some things get pricier
+
+53
+00:02:01,540 --> 00:02:02,740
+you can't really buy much less of them
+
+54
+00:02:02,740 --> 00:02:04,630
+Gas is one of those products
+
+55
+00:02:04,730 --> 00:02:06,360
+Your commute is just as long
+
+56
+00:02:06,480 --> 00:02:07,840
+the kids still need rides
+
+57
+00:02:07,840 --> 00:02:09,480
+so you still have to drive as usual
+
+58
+00:02:09,700 --> 00:02:10,800
+Nobody can save on that part
+
+59
+00:02:10,800 --> 00:02:12,620
+So for this unavoidable expense
+
+60
+00:02:12,700 --> 00:02:13,980
+how much more are we talking
+
+61
+00:02:13,980 --> 00:02:17,480
+Let's run the numbers with Beijing's No. 92 gas
+
+62
+00:02:17,480 --> 00:02:21,720
+In March, it went from 7.08 to 8.57 yuan
+
+63
+00:02:21,920 --> 00:02:23,580
+that's 1.49 yuan more per liter
+
+64
+00:02:23,820 --> 00:02:25,160
+roughly a 20% rise
+
+65
+00:02:25,160 --> 00:02:27,480
+With a 50-liter tank
+
+66
+00:02:27,660 --> 00:02:29,740
+a fill-up costs over 70 yuan more
+
+67
+00:02:29,840 --> 00:02:31,120
+while your pay hasn't budged
+
+68
+00:02:31,240 --> 00:02:34,140
+so that extra 70-plus yuan has to come from somewhere else
+
+69
+00:02:34,140 --> 00:02:36,910
+The question is, where do you squeeze it from
+
+70
+00:02:37,030 --> 00:02:39,910
+Fixed costs like rent and car loans can't be touched
+
+71
+00:02:40,010 --> 00:02:41,190
+So all you can do is look at
+
+72
+00:02:41,390 --> 00:02:44,470
+which expenses this month are easy to cut
+
+73
+00:02:45,520 --> 00:02:46,420
+On this question
+
+74
+00:02:46,640 --> 00:02:49,760
+three economists actually did the math
+
+75
+00:02:49,760 --> 00:02:53,210
+They compared two sets of data
+
+76
+00:02:53,210 --> 00:02:55,570
+One was a California supermarket chain's
+
+77
+00:02:55,670 --> 00:02:58,330
+weekly scanner data from 180 stores
+
+78
+00:02:58,330 --> 00:03:01,050
+The other was a U.S. household spending diary survey
+
+79
+00:03:01,050 --> 00:03:04,590
+where families recorded every expense for two weeks
+
+80
+00:03:04,590 --> 00:03:06,730
+to see, after gas prices rise
+
+81
+00:03:06,810 --> 00:03:08,870
+how people's shopping changes
+
+82
+00:03:08,870 --> 00:03:10,690
+It turned out that within food
+
+83
+00:03:10,910 --> 00:03:12,910
+eating out was cut the hardest
+
+84
+00:03:12,910 --> 00:03:13,870
+When gas prices doubled
+
+85
+00:03:13,970 --> 00:03:16,550
+people ate out less often
+
+86
+00:03:16,650 --> 00:03:20,250
+and spent 45% to 56% less
+
+87
+00:03:20,270 --> 00:03:21,890
+almost cutting it in half
+
+88
+00:03:21,890 --> 00:03:26,090
+while grocery spending actually rose 15% to 19%
+
+89
+00:03:26,090 --> 00:03:27,250
+Simply put
+
+90
+00:03:27,430 --> 00:03:29,530
+people ate out less
+
+91
+00:03:29,610 --> 00:03:31,590
+and bought groceries instead
+
+92
+00:03:31,730 --> 00:03:33,110
+to cook at home
+
+93
+00:03:33,110 --> 00:03:35,530
+So once people cook at home
+
+94
+00:03:35,650 --> 00:03:37,690
+do they shop the same as before
+
+95
+00:03:38,110 --> 00:03:40,250
+Not quite, on the very same shelf
+
+96
+00:03:40,330 --> 00:03:42,490
+people switch to whatever's on sale
+
+97
+00:03:42,490 --> 00:03:43,710
+When gas prices doubled
+
+98
+00:03:43,750 --> 00:03:47,110
+the share of cereal bought on sale rose 19%
+
+99
+00:03:47,110 --> 00:03:48,490
+and for chicken it rose even more
+
+100
+00:03:48,630 --> 00:03:49,510
+by nearly half
+
+101
+00:03:49,510 --> 00:03:52,320
+Say the full-price cereal you used to grab without thinking
+
+102
+00:03:52,420 --> 00:03:55,940
+now you might compare and check which ones are on sale
+
+103
+00:03:55,940 --> 00:03:57,420
+And the lower the income
+
+104
+00:03:57,560 --> 00:03:59,200
+the deeper the cut
+
+105
+00:03:59,200 --> 00:04:04,040
+The study split the 180 stores into four tiers by customer income
+
+106
+00:04:04,040 --> 00:04:07,640
+In the lowest tier, the cereal sale share rose 27%
+
+107
+00:04:07,640 --> 00:04:10,040
+while the highest tier rose only 15%
+
+108
+00:04:10,040 --> 00:04:11,900
+The reason is pretty simple
+
+109
+00:04:12,040 --> 00:04:14,240
+For the lowest-income fifth of households
+
+110
+00:04:14,300 --> 00:04:17,440
+gas took up 6.2% of total income
+
+111
+00:04:17,440 --> 00:04:19,100
+almost double the average
+
+112
+00:04:19,100 --> 00:04:20,620
+The authors also explain
+
+113
+00:04:20,720 --> 00:04:23,200
+why they call this an income effect
+
+114
+00:04:23,300 --> 00:04:25,220
+Gas and cereal are worlds apart
+
+115
+00:04:25,360 --> 00:04:27,320
+No one would use cereal to replace gas
+
+116
+00:04:27,320 --> 00:04:29,680
+So if cereal buying changes too
+
+117
+00:04:29,780 --> 00:04:31,900
+it can only be put down to tighter budgets
+
+118
+00:04:31,900 --> 00:04:34,520
+What the paper says, roughly, is
+
+119
+00:04:34,580 --> 00:04:37,840
+they see these findings as a short-run income effect
+
+120
+00:04:37,840 --> 00:04:40,740
+The textbook definition fits this conclusion exactly
+
+121
+00:04:40,740 --> 00:04:44,340
+a price rise weakens the buying power of your income
+
+122
+00:04:44,340 --> 00:04:46,200
+even if your take-home pay hasn't changed at all
+
+123
+00:04:46,300 --> 00:04:47,400
+The textbook also warns us
+
+124
+00:04:47,400 --> 00:04:49,180
+not to assume a price rise in one thing
+
+125
+00:04:49,180 --> 00:04:50,900
+will only affect that thing itself
+
+126
+00:04:50,900 --> 00:04:53,810
+For instance, the textbook gives its own example
+
+127
+00:04:53,810 --> 00:04:55,210
+In the winter of 2005
+
+128
+00:04:55,310 --> 00:04:56,910
+U.S. heating costs soared
+
+129
+00:04:56,910 --> 00:04:59,910
+and lots of people cut back on a few dinners out
+
+130
+00:04:59,910 --> 00:05:02,280
+The way I see it, when prices change
+
+131
+00:05:02,320 --> 00:05:04,280
+your pay effectively changes too
+
+132
+00:05:04,280 --> 00:05:05,660
+Imagine
+
+133
+00:05:05,840 --> 00:05:07,400
+packing a suitcase
+
+134
+00:05:07,600 --> 00:05:09,000
+The suitcase is only so big
+
+135
+00:05:09,170 --> 00:05:10,930
+and the down jacket has to come
+
+136
+00:05:10,930 --> 00:05:13,910
+Then it gets swapped for a thicker one, and things don't fit
+
+137
+00:05:14,030 --> 00:05:17,710
+so you have to take out a few clothes you'd packed
+
+138
+00:05:17,710 --> 00:05:19,050
+Your pay works just like this example
+
+139
+00:05:19,150 --> 00:05:20,770
+Gas money is that down jacket
+
+140
+00:05:20,910 --> 00:05:24,030
+and eating out is the easiest piece to pull out
+
+141
+00:05:24,030 --> 00:05:25,990
+It works the other way too
+
+142
+00:05:25,990 --> 00:05:28,070
+In 2014, U.S. gas prices plunged
+
+143
+00:05:28,110 --> 00:05:30,910
+Another study tracked a group of people's individual purchases
+
+144
+00:05:30,910 --> 00:05:32,530
+and found that of the money saved on gas
+
+145
+00:05:32,530 --> 00:05:35,210
+nearly every extra dollar saved got spent
+
+146
+00:05:35,210 --> 00:05:38,210
+This November, China's fuel prices were cut twice in a row
+
+147
+00:05:38,210 --> 00:05:41,220
+including a cut on November 12
+
+148
+00:05:41,220 --> 00:05:44,740
+That time, a full tank cost about 26 yuan less
+
+149
+00:05:44,740 --> 00:05:48,360
+By the same logic, that's a small raise
+
+150
+00:05:48,360 --> 00:05:50,420
+A few caveats need to be clear
+
+151
+00:05:50,420 --> 00:05:53,920
+All this data is from the U.S. in the 2000s
+
+152
+00:05:53,920 --> 00:05:56,260
+and involves gas prices doubling
+
+153
+00:05:56,260 --> 00:05:58,690
+China doesn't have a comparable study yet
+
+154
+00:05:58,690 --> 00:06:00,220
+This March in Beijing
+
+155
+00:06:00,320 --> 00:06:02,460
+the two hikes added up to about 20%
+
+156
+00:06:02,460 --> 00:06:03,520
+The statistics bureau says
+
+157
+00:06:03,640 --> 00:06:07,240
+gas prices in the first three quarters rose 7.3% year on year
+
+158
+00:06:07,240 --> 00:06:09,320
+So we can't just apply it directly
+
+159
+00:06:09,320 --> 00:06:12,340
+and say Chinese drivers will eat out half as much
+
+160
+00:06:12,340 --> 00:06:14,380
+Also, the 19% mentioned earlier
+
+161
+00:06:14,380 --> 00:06:17,220
+is a 19% rise from the original level
+
+162
+00:06:17,220 --> 00:06:19,200
+not a rise of 19 percentage points
+
+163
+00:06:19,200 --> 00:06:22,300
+As for the extra 15% to 19% on groceries
+
+164
+00:06:22,300 --> 00:06:23,480
+the authors themselves say
+
+165
+00:06:23,580 --> 00:06:25,260
+that result isn't very solid
+
+166
+00:06:25,260 --> 00:06:27,480
+So back in our everyday lives
+
+167
+00:06:27,560 --> 00:06:29,740
+a price hike on a big unavoidable expense
+
+168
+00:06:29,860 --> 00:06:31,920
+is really a disguised pay cut
+
+169
+00:06:31,920 --> 00:06:33,970
+Besides gas, things like rent
+
+170
+00:06:34,090 --> 00:06:35,590
+and mortgage payments work the same way
+
+171
+00:06:35,590 --> 00:06:37,610
+Next time you run into something like this
+
+172
+00:06:37,900 --> 00:06:41,100
+don't just count how much more this one thing costs
+
+173
+00:06:41,100 --> 00:06:42,950
+Ask yourself
+
+174
+00:06:43,250 --> 00:06:44,590
+how big a pay cut is this for me
+
+175
+00:06:44,810 --> 00:06:47,330
+and which spending will it come out of first
+
+176
+00:06:47,470 --> 00:06:49,230
+Let's go back to March 22
+
+177
+00:06:49,350 --> 00:06:51,690
+and that 100-plus-meter line outside the Beijing gas station
+
+178
+00:06:51,690 --> 00:06:53,630
+What the people in line wanted to save
+
+179
+00:06:53,630 --> 00:06:55,590
+was the extra few dozen yuan per tank
+
+180
+00:06:55,590 --> 00:06:57,200
+But once the hike kicks in
+
+181
+00:06:57,300 --> 00:07:01,060
+those few dozen yuan must come out of this month's spending somewhere
+
+182
+00:07:01,060 --> 00:07:03,910
+It's just that the squeeze isn't at the gas station
+
+183
+00:07:03,910 --> 00:07:06,070
+When gas prices rise, besides eating out less
+
+184
+00:07:06,150 --> 00:07:07,850
+some people simply drive less
+
+185
+00:07:07,930 --> 00:07:08,870
+and take the subway instead
+
+186
+00:07:08,870 --> 00:07:11,450
+That step has little to do with getting poorer
+
+187
+00:07:11,450 --> 00:07:14,950
+For example, in 2019 pork rose 42.5%
+
+188
+00:07:14,950 --> 00:07:18,310
+and beef, lamb, chicken and duck prices followed close behind
+
+189
+00:07:18,310 --> 00:07:20,440
+The National Bureau of Statistics said at the time
+
+190
+00:07:20,480 --> 00:07:22,740
+it was due to consumer substitution effects
+
+191
+00:07:22,860 --> 00:07:24,380
+So if pork gets pricier
+
+192
+00:07:24,420 --> 00:07:25,980
+why should chicken go up too
+
+193
+00:07:26,270 --> 00:07:29,350
+Take that question with you to Principle No. 15
+
+194
+00:07:29,480 --> 00:07:31,940
+the Substitution Effect, where we'll pick it up again
