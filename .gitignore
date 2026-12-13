@@ -10,3 +10,6 @@
 工具/video-render/node_modules/
 工具/video-render/out/
 工具/video-render/public/
+# 抖音发布（工具/publish）：Chrome 登录态里是账号 cookie，发布回执的截图里有账号信息，都不进仓库
+.douyin-chrome/
+发布回执/
