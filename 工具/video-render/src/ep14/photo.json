@@ -1,6 +1,7 @@
 {
   "ep": "ep14",
   "folder": "14-100-收入效应-油价一涨先省的是饭钱",
+  "roughcut": "粗剪审核完毕.mp4",
   "badge": "14",
   "series": "100 个经济学原理",
   "photos": "ep14/photos",
@@ -26,6 +27,14 @@
       },
       {
         "at": [
+          "0.5",
+          "0.6"
+        ],
+        "mode": "full",
+        "max": 4.0
+      },
+      {
+        "at": [
           "1.1",
           "1.2"
         ],
@@ -37,7 +46,7 @@
           "1.4"
         ],
         "mode": "full",
-        "max": 6.0
+        "max": 7.0
       },
       {
         "at": [
@@ -64,11 +73,35 @@
       },
       {
         "at": [
+          "2.3",
+          "2.4"
+        ],
+        "mode": "full",
+        "max": 5.0
+      },
+      {
+        "at": [
+          "2.4",
+          "2.5"
+        ],
+        "mode": "full",
+        "max": 3.0
+      },
+      {
+        "at": [
+          "2.5",
+          "2.6"
+        ],
+        "mode": "full",
+        "max": 3.5
+      },
+      {
+        "at": [
           "2.7",
           "2.8"
         ],
         "mode": "full",
-        "max": 6.0
+        "max": 5.0
       },
       {
         "at": [
@@ -91,7 +124,7 @@
           "end"
         ],
         "mode": "full",
-        "max": 8.0
+        "max": 2.5
       }
     ]
   },
@@ -113,14 +146,9 @@
           "to": "8.57",
           "label": "每升",
           "at": 0,
-          "delay": 225,
-          "dur": 48
-        },
-        {
-          "type": "t",
-          "text": "两个礼拜前还是 7.08",
-          "at": 0,
-          "delay": 387
+          "word": "价格",
+          "delay": 249,
+          "dur": 90
         }
       ]
     },
@@ -139,14 +167,6 @@
       "move": "still",
       "enterSfx": null,
       "arollSide": "right",
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -163,7 +183,7 @@
           },
           {
             "at": 0,
-            "delay": 153,
+            "delay": 60,
             "page": 0,
             "hl": [
               [
@@ -172,17 +192,11 @@
                 0.5078,
                 0.0893
               ]
-            ],
-            "focus": [
-              0.2038,
-              0.2545,
-              0.5078,
-              0.0893
             ]
           },
           {
             "at": 0,
-            "delay": 315,
+            "delay": 200,
             "page": 0,
             "hl": [
               [
@@ -191,17 +205,11 @@
                 0.4317,
                 0.0893
               ]
-            ],
-            "focus": [
-              0.2915,
-              0.1205,
-              0.4317,
-              0.0893
             ]
           },
           {
             "at": 0,
-            "delay": 402,
+            "delay": 308,
             "page": 0,
             "hl": [
               [
@@ -209,26 +217,21 @@
                 0.6562,
                 0.1567,
                 0.0893
-              ],
+              ]
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 350,
+            "page": 0,
+            "hl": [
               [
                 0.0282,
                 0.7902,
                 0.3323,
                 0.0893
               ]
-            ],
-            "focus": [
-              0.0282,
-              0.7902,
-              0.3323,
-              0.0893
             ]
-          },
-          {
-            "at": 0,
-            "delay": 483,
-            "page": 0,
-            "focus": null
           }
         ]
       },
@@ -236,20 +239,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "按机制本该涨得更多",
-          "at": 0,
-          "delay": 153,
-          "box": "left"
-        },
-        {
-          "type": "h",
-          "text": "2013 年以来首次调控",
-          "at": 0,
-          "delay": 414,
-          "box": "left"
         }
       ]
     },
@@ -265,15 +254,10 @@
       "items": [
         {
           "type": "h",
-          "text": "北京一家加油站外",
+          "text": "排队的车：一百多米",
           "at": 0,
-          "delay": 135
-        },
-        {
-          "type": "h",
-          "text": "排队加油：一百多米",
-          "at": 0,
-          "delay": 315
+          "word": "排出去",
+          "delay": 184
         }
       ]
     },
@@ -283,50 +267,23 @@
       "photo": "S04",
       "move": "in",
       "origin": "BR",
-      "boxes": {
-        "note": "ML"
-      },
       "items": [
         {
           "type": "h",
           "text": "伤的只是油钱",
           "at": 0,
-          "delay": 14,
+          "delay": 122,
           "color": "dim",
           "until": 0,
-          "untilDelay": 459
+          "untilDelay": 358
         },
         {
           "type": "flap",
           "from": "伤的只是油钱",
           "to": "先省的是饭钱",
           "at": 0,
-          "delay": 459
-        },
-        {
-          "type": "t",
-          "text": "工资没少，能买到的东西少了",
-          "at": 0,
-          "delay": 45,
-          "box": "note",
-          "color": "white",
-          "until": 0,
-          "untilDelay": 171
-        },
-        {
-          "type": "t",
-          "text": "美国一项研究",
-          "at": 0,
-          "delay": 324,
-          "box": "note"
-        },
-        {
-          "type": "t",
-          "text": "油价涨一倍，下馆子的钱砍掉一半左右",
-          "at": 0,
-          "delay": 414,
-          "box": "note",
-          "color": "white"
+          "word": "下馆子",
+          "delay": 358
         }
       ]
     },
@@ -340,22 +297,22 @@
       "photo": "S04",
       "move": "out",
       "origin": "MR",
+      "items": [
+        {
+          "type": "t",
+          "text": "INCOME EFFECT",
+          "at": 0,
+          "delay": 114,
+          "box": "en"
+        }
+      ],
       "boxes": {
         "en": {
           "x": 90,
           "y": 596,
           "w": 900
         }
-      },
-      "items": [
-        {
-          "type": "t",
-          "text": "INCOME EFFECT",
-          "at": 0,
-          "delay": 240,
-          "box": "en"
-        }
-      ]
+      }
     },
     {
       "id": "payday",
@@ -371,8 +328,6 @@
       "photo": "S05",
       "move": "in",
       "origin": "BR",
-      "card": "notch",
-      "cardLabel": "这个词的名字",
       "boxes": {
         "q": "BL"
       },
@@ -381,38 +336,20 @@
           "type": "h",
           "text": "收入效应",
           "at": 0,
-          "delay": 108,
+          "word": "收入效应",
+          "delay": 62,
           "font": "song",
           "textfx": "gradient",
-          "size": 112
-        },
-        {
-          "type": "t",
-          "text": "INCOME EFFECT",
-          "at": 0,
-          "delay": 138
-        },
-        {
-          "type": "t",
-          "text": "网上一个百科词条",
-          "at": 0,
-          "delay": 288,
-          "box": "q"
-        },
-        {
-          "type": "t",
-          "text": "讲到「消费不足」那一节：",
-          "at": 0,
-          "delay": 441,
-          "box": "q",
+          "size": 112,
           "until": 0,
-          "untilDelay": 585
+          "untilDelay": 290
         },
         {
           "type": "t",
-          "text": "关键是提高消费者的收入",
+          "text": "提高消费者的收入",
           "at": 0,
-          "delay": 585,
+          "word": "写着",
+          "delay": 360,
           "box": "q",
           "quote": true
         }
@@ -426,7 +363,7 @@
       "origin": "BR",
       "swap": {
         "at": 0,
-        "delay": 648,
+        "delay": 476,
         "photo": "S06",
         "move": "in",
         "origin": "BR"
@@ -436,15 +373,10 @@
       "items": [
         {
           "type": "h",
-          "text": "涨了价也少买不了多少",
+          "text": "汽油：**少买不了多少**",
           "at": 0,
-          "delay": 351
-        },
-        {
-          "type": "h",
-          "text": "**汽油就是这一种**",
-          "at": 0,
-          "delay": 486
+          "word": "汽油",
+          "delay": 413
         }
       ]
     },
@@ -466,18 +398,17 @@
           "type": "nums",
           "size": 96,
           "at": 0,
-          "delay": 270,
+          "delay": 230,
+          "until": 0,
+          "untilDelay": 493,
           "items": [
             {
-              "label": "3 月初",
               "value": "7.08"
             },
             {
-              "label": "3 月 10 日起",
               "value": "7.64"
             },
             {
-              "label": "3 月 24 日起",
               "value": "8.57",
               "color": "gold"
             }
@@ -487,14 +418,16 @@
           "type": "h",
           "text": "一升多 1.49，涨了两成",
           "at": 0,
-          "delay": 333,
+          "word": "一升",
+          "delay": 321,
           "box": "calc"
         },
         {
           "type": "h",
           "text": "加满一箱：多掏 74.5 元",
           "at": 0,
-          "delay": 540,
+          "word": "加满",
+          "delay": 493,
           "box": "calc"
         }
       ]
@@ -515,31 +448,36 @@
       "origin": "BR",
       "swap": {
         "at": 0,
-        "delay": 747,
+        "delay": 538,
         "photo": "S10",
         "move": "in",
         "origin": "BR"
       },
       "card": "tab",
-      "cardLabel": "美国 · 2000 年代",
+      "cardLabel": "一组 · 每周扫码数据",
+      "boxes": {
+        "two": {
+          "card": "tab",
+          "label": "另一组 · 家庭记账调查"
+        }
+      },
       "items": [
         {
           "type": "h",
           "text": "加州 180 家超市",
           "at": 0,
-          "delay": 288
+          "word": "加州",
+          "delay": 223,
+          "until": 0,
+          "untilDelay": 363
         },
         {
           "type": "h",
-          "text": "每周的扫码数据",
+          "text": "每家记两周",
           "at": 0,
-          "delay": 423
-        },
-        {
-          "type": "h",
-          "text": "家庭记账：每家记两周",
-          "at": 0,
-          "delay": 513
+          "word": "记账",
+          "delay": 410,
+          "box": "two"
         }
       ]
     },
@@ -550,14 +488,6 @@
       "move": "still",
       "enterSfx": null,
       "arollSide": "right",
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -574,12 +504,12 @@
         "beats": [
           {
             "at": 0,
-            "delay": 0,
+            "delay": 110,
             "page": 0
           },
           {
             "at": 0,
-            "delay": 225,
+            "delay": 226,
             "page": 0,
             "hl": [
               [
@@ -587,43 +517,83 @@
                 0.1273,
                 0.5245,
                 0.0714
-              ],
-              [
-                0.0198,
-                0.2238,
-                0.8348,
-                0.0714
               ]
-            ],
-            "focus": [
-              0.0198,
-              0.2238,
-              0.8348,
-              0.0714
             ]
           },
           {
             "at": 0,
-            "delay": 558,
+            "delay": 290,
             "page": 0,
-            "focus": null
+            "hl": [
+              [
+                0.2183,
+                0.2238,
+                0.6391,
+                0.0714
+              ]
+            ],
+            "gloss": "油价涨一倍 在外吃饭支出少45%–56%"
+          },
+          {
+            "at": 0,
+            "delay": 383,
+            "page": 0,
+            "hl": [
+              [
+                0.3909,
+                0.5139,
+                0.5266,
+                0.0714
+              ]
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 560,
+            "page": 0,
+            "focus": [
+              0.2183,
+              0.1273,
+              0.7555,
+              0.458
+            ]
           },
           {
             "at": 1,
-            "delay": 180,
+            "delay": 170,
             "page": 1
           },
           {
             "at": 1,
-            "delay": 360,
+            "delay": 271,
             "page": 1,
             "hl": [
               [
                 0.1155,
                 0.3643,
-                0.8582,
+                0.3394,
                 0.1158
-              ],
+              ]
+            ]
+          },
+          {
+            "at": 1,
+            "delay": 308,
+            "page": 1,
+            "hl": [
+              [
+                0.4594,
+                0.3643,
+                0.5143,
+                0.1158
+              ]
+            ]
+          },
+          {
+            "at": 1,
+            "delay": 370,
+            "page": 1,
+            "hl": [
               [
                 0.0198,
                 0.5211,
@@ -631,22 +601,17 @@
                 0.1158
               ]
             ],
-            "focus": [
-              0.1155,
-              0.3643,
-              0.8582,
-              0.1158
-            ]
+            "gloss": "油价涨一倍 麦片打折货份额+19%"
           },
           {
             "at": 1,
-            "delay": 576,
+            "delay": 485,
             "page": 1,
             "focus": null
           },
           {
             "at": 1,
-            "delay": 711,
+            "delay": 595,
             "page": 1,
             "focus": [
               0.0198,
@@ -661,44 +626,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "油价涨一倍",
-          "at": 0,
-          "delay": 180,
-          "box": "left",
-          "until": 1
-        },
-        {
-          "type": "h",
-          "text": "在外吃饭 −45%～−56%",
-          "at": 0,
-          "delay": 315,
-          "box": "left",
-          "until": 1
-        },
-        {
-          "type": "h",
-          "text": "超市买菜 +15%～19%",
-          "at": 0,
-          "delay": 423,
-          "box": "left",
-          "until": 1
-        },
-        {
-          "type": "h",
-          "text": "麦片：打折货份额 +19%",
-          "at": 1,
-          "delay": 468,
-          "box": "left"
-        },
-        {
-          "type": "h",
-          "text": "鸡肉：将近一半",
-          "at": 1,
-          "delay": 540,
-          "box": "left"
         }
       ]
     },
@@ -710,8 +637,9 @@
       "origin": "BR",
       "bars": {
         "at": 0,
-        "delay": 234,
-        "hiDelay": 270
+        "delay": 196,
+        "hiDelay": 231,
+        "dimDelay": 351
       },
       "boxes": {
         "stat": {
@@ -723,27 +651,31 @@
       "items": [
         {
           "type": "custom",
-          "name": "bars"
+          "name": "bars",
+          "until": 0,
+          "untilDelay": 630
         },
         {
           "type": "h",
           "text": "油钱占收入 6.21%",
           "at": 0,
-          "delay": 540,
+          "word": "加油",
+          "delay": 536,
           "box": "stat"
         },
         {
           "type": "t",
-          "text": "差不多是平均的两倍",
+          "text": "约是平均的两倍",
           "at": 0,
-          "delay": 738,
+          "word": "差不多",
+          "delay": 630,
           "box": "stat"
         }
       ]
     },
     {
       "id": "why",
-      "name": "为什么算收入效应：汽油不是麦片的替代品",
+      "name": "为什么算收入效应：只能算到钱紧了",
       "photo": "S11",
       "move": "in",
       "origin": "BR",
@@ -751,7 +683,6 @@
       "cardLabel": "为什么算收入效应",
       "boxes": {
         "quote": {
-          "bottom": 270,
           "card": "paper",
           "label": "作者原话"
         }
@@ -759,43 +690,21 @@
       "items": [
         {
           "type": "h",
-          "text": "汽油不是麦片的替代品",
+          "text": "**只能算到钱紧了**",
           "at": 0,
-          "delay": 180,
+          "word": "所以",
+          "delay": 234,
           "until": 0,
-          "untilDelay": 540
+          "untilDelay": 371
         },
         {
           "type": "t",
-          "text": "谁也不会拿麦片去顶汽油",
+          "text": "…as a short run income effect",
           "at": 0,
-          "delay": 279,
-          "until": 0,
-          "untilDelay": 540
-        },
-        {
-          "type": "h",
-          "text": "只能算到钱紧了上",
-          "at": 0,
-          "delay": 468,
-          "until": 0,
-          "untilDelay": 540
-        },
-        {
-          "type": "t",
-          "text": "we interpret these findings\nas a short run income effect",
-          "at": 0,
-          "delay": 540,
+          "word": "论文",
+          "delay": 371,
           "box": "quote",
-          "size": 40,
           "quote": true
-        },
-        {
-          "type": "t",
-          "text": "这是短期的收入效应",
-          "at": 0,
-          "delay": 657,
-          "box": "quote"
         }
       ]
     },
@@ -806,14 +715,6 @@
       "move": "still",
       "enterSfx": null,
       "arollSide": "right",
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -830,15 +731,22 @@
           },
           {
             "at": 0,
-            "delay": 216,
+            "delay": 100,
             "page": 0,
             "hl": [
               [
                 0.2863,
                 0.2162,
-                0.6721,
+                0.4205,
                 0.0459
-              ],
+              ]
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 187,
+            "page": 0,
+            "hl": [
               [
                 0.0225,
                 0.2664,
@@ -846,66 +754,38 @@
                 0.0459
               ]
             ],
-            "focus": [
-              0.2863,
-              0.2162,
-              0.6721,
-              0.0459
-            ]
+            "gloss": "购买力降了 哪怕实际收入没变"
           },
           {
             "at": 0,
-            "delay": 414,
+            "delay": 282,
             "page": 0,
             "hl": [
               [
-                0.1579,
+                0.4975,
                 0.6397,
-                0.7764,
-                0.0459
-              ],
-              [
-                0.0225,
-                0.69,
-                0.2363,
+                0.4378,
                 0.0459
               ]
             ],
-            "focus": [
-              0.1579,
-              0.6397,
-              0.7764,
-              0.0459
-            ]
+            "gloss": "别以为一样东西涨价 只影响它自己"
           },
           {
             "at": 0,
-            "delay": 765,
+            "delay": 400,
             "page": 0,
             "hl": [
-              [
-                0.8287,
-                0.8624,
-                0.143,
-                0.0459
-              ],
               [
                 0.0225,
                 0.9127,
                 0.3247,
                 0.0459
               ]
-            ],
-            "focus": [
-              0.0225,
-              0.9127,
-              0.3247,
-              0.0459
             ]
           },
           {
             "at": 0,
-            "delay": 795,
+            "delay": 600,
             "page": 0,
             "focus": null
           }
@@ -915,28 +795,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "涨价 = 购买力降了",
-          "at": 0,
-          "delay": 117,
-          "box": "left",
-          "font": "song"
-        },
-        {
-          "type": "h",
-          "text": "哪怕到手的收入一分没变",
-          "at": 0,
-          "delay": 279,
-          "box": "left"
-        },
-        {
-          "type": "t",
-          "text": "教材的例子：2005 年冬天取暖费暴涨\n有人就少下了几次馆子",
-          "at": 0,
-          "delay": 576,
-          "box": "left"
         }
       ]
     },
@@ -947,44 +805,56 @@
       "move": "in",
       "origin": "BR",
       "card": "solid",
-      "boxes": {
-        "map": "BL"
-      },
       "swap": {
         "at": 0,
-        "delay": 450,
+        "delay": 410,
         "photo": "S16",
         "move": "in",
         "origin": "BR"
+      },
+      "boxes": {
+        "map": "TL"
       },
       "items": [
         {
           "type": "h",
           "text": "价格变了，",
           "at": 0,
-          "delay": 190
+          "delay": 152,
+          "until": 0,
+          "untilDelay": 386
         },
         {
           "type": "h",
           "text": "工资就等于变了",
           "at": 0,
-          "delay": 214
+          "delay": 166,
+          "until": 0,
+          "untilDelay": 386
         },
         {
-          "type": "t",
-          "text": "工资是箱子 · 油钱是羽绒服",
+          "type": "stack",
           "at": 0,
-          "delay": 603,
+          "word": "工资",
+          "nth": 2,
+          "delay": 517,
           "box": "map",
-          "color": "white"
-        },
-        {
-          "type": "t",
-          "text": "下馆子：最好拿出来的那一件",
-          "at": 0,
-          "delay": 756,
-          "box": "map",
-          "color": "white"
+          "items": [
+            {
+              "big": "工资",
+              "small": "就是箱子",
+              "color": "white"
+            },
+            {
+              "big": "油钱",
+              "small": "就是羽绒服",
+              "color": "white"
+            },
+            {
+              "big": "下馆子",
+              "small": "最先被拿出来"
+            }
+          ]
         }
       ]
     },
@@ -998,50 +868,27 @@
       "cardLabel": "2014 年 · 美国油价大跌",
       "boxes": {
         "cn": {
-          "bottom": 270,
           "card": "tab",
-          "label": "2026 年 11 月 · 国内油价"
-        },
-        "aside": "BL"
+          "label": "2026-11-12 · 国内调价"
+        }
       },
       "items": [
         {
-          "type": "t",
-          "text": "另一项研究：一大批人的逐笔消费",
+          "type": "h",
+          "text": "省一块，花一块",
           "at": 0,
-          "delay": 153,
+          "word": "省下来",
+          "delay": 205,
           "until": 0,
-          "untilDelay": 513
-        },
-        {
-          "type": "t",
-          "text": "省下来的油钱",
-          "at": 0,
-          "delay": 297
+          "untilDelay": 380
         },
         {
           "type": "h",
-          "text": "差不多省一块花一块",
+          "text": "加满一箱少花约 26 块",
           "at": 0,
-          "delay": 351
-        },
-        {
-          "type": "h",
-          "text": "连着降了两次",
-          "at": 0,
-          "delay": 513,
-          "box": "cn",
-          "until": 0,
-          "untilDelay": 751
-        },
-        {
-          "type": "t",
-          "text": "11-12 那次：一箱少花 26 块左右",
-          "at": 0,
-          "delay": 639,
-          "box": "cn",
-          "until": 0,
-          "untilDelay": 751
+          "word": "加满",
+          "delay": 520,
+          "box": "cn"
         }
       ]
     },
@@ -1055,51 +902,50 @@
       "cardLabel": "边界",
       "boxes": {
         "cn": {
-          "bottom": 270,
           "card": "tab",
           "label": "今年国内汽油"
         },
-        "pp": "BL"
+        "pp": "TL"
       },
       "items": [
         {
           "type": "h",
           "text": "研究：美国 2000 年代",
           "at": 0,
-          "delay": 18
-        },
-        {
-          "type": "t",
-          "text": "油价翻倍；中国没找到同类研究",
-          "at": 0,
-          "delay": 207
+          "delay": 8,
+          "until": 0,
+          "untilDelay": 238
         },
         {
           "type": "h",
           "text": "北京 3 月：约 +21%",
           "at": 0,
-          "delay": 333,
+          "word": "今年",
+          "delay": 238,
           "box": "cn",
           "until": 0,
-          "untilDelay": 652
+          "untilDelay": 560
         },
         {
           "type": "t",
-          "text": "前三季度汽油同比 +7.3%",
+          "text": "前三季度同比 +7.3%",
           "at": 0,
-          "delay": 531,
+          "word": "前三季度",
+          "delay": 386,
           "box": "cn",
           "color": "white",
           "until": 0,
-          "untilDelay": 652
+          "untilDelay": 560
         },
         {
-          "type": "t",
-          "text": "19% 是相对涨幅，不是 19 个百分点",
+          "type": "h",
+          "text": "+19% 是相对涨幅",
           "at": 0,
-          "delay": 652,
+          "word": "原来",
+          "delay": 729,
           "box": "pp",
-          "color": "white"
+          "until": 0,
+          "untilDelay": 946
         }
       ]
     },
@@ -1111,28 +957,20 @@
       "origin": "BC",
       "box": "TW",
       "grad": "top",
-      "arollSide": "left",
-      "boxes": {
-        "tab": {
-          "card": "tab",
-          "label": "躲不掉的大头"
-        }
+      "swap": {
+        "at": 0,
+        "delay": 301,
+        "photo": "S08",
+        "move": "in",
+        "origin": "BR"
       },
       "items": [
         {
           "type": "h",
-          "text": "油钱 · 房租 · 月供",
-          "at": 0,
-          "delay": 243,
-          "box": "tab",
-          "until": 0,
-          "untilDelay": 459
-        },
-        {
-          "type": "h",
           "text": "涨价，就是变相降薪",
           "at": 0,
-          "delay": 467,
+          "word": "变相",
+          "delay": 158,
           "size": 140,
           "stagger": 3,
           "em": [
@@ -1140,7 +978,9 @@
             9
           ],
           "sfx": "impact",
-          "vol": 0.3
+          "vol": 0.3,
+          "until": 0,
+          "untilDelay": 466
         }
       ]
     },
@@ -1161,14 +1001,15 @@
       "origin": "BR",
       "swap": {
         "at": 0,
-        "delay": 296,
+        "delay": 268,
         "photo": "S15",
         "move": "in",
         "origin": "BR"
       },
       "card": "tab",
-      "cardLabel": "2019 年 · 国家统计局",
+      "cardLabel": "2019 年 · 肉价",
       "boxes": {
+        "q": "TL",
         "next": "BL"
       },
       "items": [
@@ -1176,32 +1017,27 @@
           "type": "h",
           "text": "猪肉全年 +42.5%",
           "at": 0,
-          "delay": 333,
+          "word": "涨了",
+          "nth": 2,
+          "delay": 281,
           "until": 0,
-          "untilDelay": 621
-        },
-        {
-          "type": "h",
-          "text": "牛羊鸡鸭也跟着涨",
-          "at": 0,
-          "delay": 405,
-          "until": 0,
-          "untilDelay": 621
+          "untilDelay": 489
         },
         {
           "type": "t",
           "text": "受消费替代效应影响",
           "at": 0,
-          "delay": 477,
-          "quote": true,
-          "until": 0,
-          "untilDelay": 621
+          "word": "受消费",
+          "delay": 489,
+          "box": "q",
+          "quote": true
         },
         {
           "type": "h",
           "text": "下期 · 第 15 个 · 替代效应",
           "at": 0,
-          "delay": 810,
+          "word": "第15",
+          "delay": 719,
           "box": "next"
         }
       ]
