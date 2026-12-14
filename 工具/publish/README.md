@@ -41,7 +41,7 @@ python -m pytest 工具/publish/tests -q    # 护栏和解析的测试
 ## 第一步：发布包
 
 ```bash
-python 工具/publish/publish_pack.py "进行中/14-100-收入效应-油价一涨先省的是饭钱/油价一涨先省的是饭钱-发布清单.md"
+python 工具/publish/publish_pack.py "已完成/14-100-收入效应-油价一涨先省的是饭钱/油价一涨先省的是饭钱-发布清单.md"
 ```
 
 - `--title-index 2`：用第 2 个推荐标题（默认第 1 个）。
@@ -72,7 +72,7 @@ python 工具/publish/douyin_fill.py doctor
 ## 第三步：只填不发（fill）
 
 ```bash
-python 工具/publish/douyin_fill.py fill --pack "进行中/14-100-收入效应-油价一涨先省的是饭钱/发布回执/publish.json" --video "进行中/14-100-收入效应-油价一涨先省的是饭钱/油价一涨先省的是饭钱-成片-BGM.mp4" --cover "进行中/14-100-收入效应-油价一涨先省的是饭钱/油价一涨先省的是饭钱-封面.png"
+python 工具/publish/douyin_fill.py fill --pack "已完成/14-100-收入效应-油价一涨先省的是饭钱/发布回执/publish.json" --video "已完成/14-100-收入效应-油价一涨先省的是饭钱/油价一涨先省的是饭钱-成片-BGM.mp4" --cover "已完成/14-100-收入效应-油价一涨先省的是饭钱/油价一涨先省的是饭钱-封面.png"
 ```
 
 开浏览器之前先校验，没过就停下来说原因：视频、封面在不在，标题 ≤ 30 字，文案 ≤ 1000 字，定时在 2 小时以后、14 天以内。
