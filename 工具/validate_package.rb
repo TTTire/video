@@ -98,6 +98,13 @@ def validate_title_length(errors, label, title)
   errors << "#{label} Chinese visible title has #{count} Han characters; maximum is 13" if count > 13
 end
 
+def normalize_title_key(text)
+  text.to_s
+      .sub(/\A\d+\s*\/\s*100\s*[｜|：:\-\s]*/, '')
+      .gsub(/[\s\/\p{P}\p{S}]+/, '')
+      .downcase
+end
+
 card_title = card.lines.first.to_s.sub(/^#\s*/, '').sub(/\s*[—–-]+\s*讲稿卡\s*\z/, '')
 validate_title_length(errors, '讲稿卡 title', card_title)
 
@@ -112,6 +119,15 @@ end
 cover_title = checklist[/^封面标题：[ \t]*\r?\n(?:\r?\n)*[ \t]*`?([^`\r\n]+)`?[ \t]*$/, 1]
 errors << 'cover title not found for title-length validation' unless cover_title
 validate_title_length(errors, 'cover title', cover_title) if cover_title
+
+if cover_title && !recommended_titles.empty?
+  norm_cover = normalize_title_key(cover_title)
+  norm_main = normalize_title_key(recommended_titles.first)
+  if !norm_cover.empty? && !norm_main.empty? &&
+     (norm_cover == norm_main || norm_main.include?(norm_cover) || norm_cover.include?(norm_main))
+    warn "WARN: 封面字「#{cover_title}」和主推标题「#{recommended_titles.first}」重复或互为截短（请按封面 Skill 改成数字对比或判断句）"
+  end
+end
 
 cover_fields = ['封面标题：', '备选标题：', '一句视觉方案：']
 cover_fields.each do |field|
@@ -152,6 +168,36 @@ puts "template_phrase_counts=#{template_counts}"
 # “不是”是正常口语词，只在“不是……而是……”成串出现时才提醒
 not_but = spoken.scan(/不是[^。\n]{0,20}而是/).length
 warn format('WARN: 「不是…而是」出现 %d 次; 检查是否重复使用同一反转句式', not_but) if not_but > 3
+
+# 发布文案：禁用 AI 腔和模板句（「这就是」「不是…而是」）只报 WARN，和讲稿卡的 FAIL 分开
+copy_section = +''
+in_copy = false
+in_fence = false
+checklist.each_line do |line|
+  if line.match?(/\A\s*(?:```|~~~)/)
+    in_fence = !in_fence
+  elsif !in_fence && line.start_with?('## ')
+    in_copy = line.strip.match?(/\A##\s+发布文案\z/)
+    next
+  end
+  copy_section << line if in_copy
+end
+unless copy_section.empty?
+  copy_forbidden = forbidden_terms.each_with_object({}) do |term, h|
+    c = copy_section.scan(term).length
+    h[term] = c if c.positive?
+  end
+  warn "WARN: 发布文案含禁用 AI 腔: #{copy_forbidden}" unless copy_forbidden.empty?
+
+  copy_templates = {}
+  copy_zhejiushi = copy_section.scan('这就是').length
+  copy_templates['这就是'] = copy_zhejiushi if copy_zhejiushi.positive?
+  copy_not_but = copy_section.scan(/不是[^。\n]{0,20}而是/).length
+  copy_templates['不是…而是'] = copy_not_but if copy_not_but.positive?
+  unless copy_templates.empty?
+    warn "WARN: 发布文案含模板句: #{copy_templates}（抖音正文改用具体事实和问句收尾，避免概念盖章）"
+  end
+end
 
 # 口吻浓度：基准是本人写的公众号稿三篇，标尺见 工具/video-script-creator/references/本人口吻-来自随记.md「九」
 spoken_k = [point_han_count, 1].max / 1000.0

@@ -31,7 +31,7 @@ from typing import Callable, NamedTuple
 
 from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
-from publish_pack import TIME_FORMAT, check_douyin, check_schedule, check_title
+from publish_pack import TIME_FORMAT, check_douyin, check_schedule, check_title, risk_is_clear
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 UPLOAD_URL = "https://creator.douyin.com/creator-micro/content/upload"
@@ -496,6 +496,7 @@ class FillPlan:
     ai_declaration: bool
     receipt_dir: Path
     warnings: list[str] = field(default_factory=list)
+    risk: str | None = None
 
 
 def build_plan(pack: dict, pack_path: Path, *, video: str | Path, cover: str | Path | None = None,
@@ -539,13 +540,18 @@ def build_plan(pack: dict, pack_path: Path, *, video: str | Path, cover: str | P
             ok, reason = check_schedule(when, now)
             if not ok:
                 problems.append(f"定时 {when:{TIME_FORMAT}} {reason}：换一个 --schedule，或 --no-schedule 不定时")
+    raw_risk = pack.get("risk")
+    risk = raw_risk.strip() if isinstance(raw_risk, str) and raw_risk.strip() else None
+    if risk and not risk_is_clear(risk):
+        warnings.append("发布清单「发布风险（录后）」列有风险项，点发布前请逐条核对")
     if problems:
         raise FillError("\n".join(problems))
     return FillPlan(pack_path=Path(pack_path), video=video, cover=cover, title=title, text=text,
                     body=douyin.get("body") or "", topics=topics,
                     topics_on_own_line=bool(douyin.get("topics_on_own_line")), schedule=when,
                     ai_declaration=ai_declaration,
-                    receipt_dir=Path(receipt_dir) if receipt_dir else Path(pack_path).parent, warnings=warnings)
+                    receipt_dir=Path(receipt_dir) if receipt_dir else Path(pack_path).parent,
+                    warnings=warnings, risk=risk)
 
 
 STEP_NAMES = {"login": "登录", "upload": "上传视频", "title": "标题", "description": "正文和话题",
@@ -614,6 +620,7 @@ def run_fill(d: Driver, plan: FillPlan, *, wait_enter: Callable[[str], bool],
         "publish_button_visible": publish_visible,
         "page_url": d.url,
         "screenshot": str(shot) if shot else None,
+        "risk": plan.risk,
         "warnings": plan.warnings,
     }
     receipt_path = plan.receipt_dir / "receipt.json"
@@ -732,6 +739,13 @@ def print_plan(plan: FillPlan) -> None:
     print(f"正文 {len(plan.body)} 字，话题：{' '.join('#' + t for t in plan.topics)}")
     print(f"自主声明：{'内容由AI生成' if plan.ai_declaration else '不勾'}")
     print(f"定时：{plan.schedule.strftime(TIME_FORMAT) if plan.schedule else '不定时（你点发布就是立即发布）'}")
+    if plan.risk:
+        if risk_is_clear(plan.risk):
+            print(f"发布风险（录后）：{plan.risk}")
+        else:
+            print("发布风险（录后）—— 发前最后核对：")
+            for line in plan.risk.split("\n"):
+                print(f"  {line}")
     for warning in plan.warnings:
         print(f"提醒：{warning}")
 
@@ -739,6 +753,10 @@ def print_plan(plan: FillPlan) -> None:
 def print_receipt(receipt: dict) -> None:
     print(f"截图：{receipt['screenshot'] or '没截成'}")
     print(f"回执：{receipt['receipt']}")
+    if receipt.get("risk") and not risk_is_clear(receipt["risk"]):
+        print("发布风险（录后）—— 点发布前最后看一眼：")
+        for line in receipt["risk"].split("\n"):
+            print(f"  {line}")
     if receipt["manual_todo"]:
         print("要你在浏览器里手动补的：")
         for item in receipt["manual_todo"]:
