@@ -359,3 +359,34 @@ def test_publish_button_disguised_as_done_is_refused_and_the_rest_still_fills(tm
     assert status["cover"] == "blocked" and status["ai_declaration"] == "ok" and status["schedule"] == "ok"
     assert ("click", "cover_done") not in page.log and not page.published
     assert receipt["manual_todo"][0].startswith("封面：拒绝点击")
+
+
+def test_fill_plan_and_receipt_surface_post_recording_risk(tmp_path, media, capsys):
+    video, cover = media
+    risk_text = "| 00:10 | 这只股票必涨 | 投资建议与收益承诺 | 高 | 删整句 | 接 00:13 |"
+    pack = make_pack() | {"risk": risk_text}
+    plan = df.build_plan(pack, tmp_path / "publish.json", video=video, cover=cover, now=NOW)
+    assert plan.risk == risk_text
+    assert any("发布风险（录后）" in w for w in plan.warnings)
+
+    df.print_plan(plan)
+    out_plan = capsys.readouterr().out
+    assert "发布风险（录后）—— 发前最后核对：" in out_plan
+    assert "这只股票必涨" in out_plan
+
+    page = FakePage()
+    receipt = df.run_fill(df.Driver(page, clock=page.clock), plan, wait_enter=not_called,
+                          log=lambda _: None, now_fn=lambda: NOW)
+    assert receipt["risk"] == risk_text
+    df.print_receipt(receipt)
+    out_receipt = capsys.readouterr().out
+    assert "发布风险（录后）—— 点发布前最后看一眼：" in out_receipt
+    assert "这只股票必涨" in out_receipt
+
+    # 无风险时只打印确认行、不追加风险警告
+    plan_clear = df.build_plan(make_pack() | {"risk": "无"}, tmp_path / "publish.json",
+                               video=video, cover=cover, now=NOW)
+    assert plan_clear.risk == "无"
+    assert not any("发布风险（录后）" in w for w in plan_clear.warnings)
+    df.print_plan(plan_clear)
+    assert "发布风险（录后）：无" in capsys.readouterr().out

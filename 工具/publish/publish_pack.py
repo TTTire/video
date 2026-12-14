@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -27,6 +28,9 @@ SCHEDULE_LABELS = ("首选", "次选", "保底")
 TIME_FORMAT = "%Y-%m-%d %H:%M"
 WEEKDAYS = "一二三四五六日"
 CHECKLIST_SUFFIX = "-发布清单"
+SERIES_PREFIX = re.compile(r"^\d+\s*/\s*100\s*[｜|：:\-\s]*")
+PRINCIPLE_FOLDER = re.compile(r"^\d+-100-([^-]+)(?:-|$)")
+RISK_CLEAR = re.compile(r"^无(?:$|[。，,（(：:\s])")
 
 HAN = re.compile(r"[\u2e80-\u2fdf\u3005\u3007\u3021-\u3029\u3038-\u303b\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003134f]")
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -205,6 +209,59 @@ def check_douyin(text: str, topics: list[str]) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def normalize_title_key(text: str | None) -> str:
+    cleaned = SERIES_PREFIX.sub("", text or "")
+    return "".join(
+        ch for ch in cleaned
+        if not ch.isspace() and unicodedata.category(ch)[0] not in ("P", "S")
+    ).lower()
+
+
+def check_cover_title(cover_title: str | None, title: str | None) -> list[str]:
+    if not cover_title or not title:
+        return []
+    norm_cover = normalize_title_key(cover_title)
+    norm_title = normalize_title_key(title)
+    if norm_cover and norm_title and (
+        norm_cover == norm_title or norm_cover in norm_title or norm_title in norm_cover
+    ):
+        return [f"封面字「{cover_title}」和主标题「{title}」重复或互为截短：封面请改成数字对比或判断句"]
+    return []
+
+
+def extract_principle_name(folder_name: str) -> str | None:
+    match = PRINCIPLE_FOLDER.match(folder_name or "")
+    return match.group(1).strip() if match else None
+
+
+def check_topics_and_tags(topics: list[str], tags: list[str], folder_name: str) -> list[str]:
+    warnings: list[str] = []
+    principle = extract_principle_name(folder_name)
+    concept_words = {"100个经济学原理", "经济学"}
+    if principle:
+        concept_words.add(principle)
+    concept_hits = [t for t in topics if re.sub(r"\s+", "", t) in concept_words]
+    if len(concept_hits) > 1:
+        warnings.append(
+            f"抖音话题里概念词过多（{len(concept_hits)} 个：{'、'.join('#' + t for t in concept_hits)}）：建议保留 ≤ 1 个，其余换大众搜索词"
+        )
+    norm_tags = {re.sub(r"\s+", "", t).lower() for t in tags}
+    if "ai" in norm_tags and "人工智能" in norm_tags:
+        warnings.append("B 站标签同时包含「AI」和「人工智能」：近义重复，建议二选一")
+    return warnings
+
+
+def parse_risk(section: str | None) -> str | None:
+    if not section:
+        return None
+    text = _tidy([line.rstrip() for line in section.split("\n")]).strip()
+    return text or None
+
+
+def risk_is_clear(risk: str | None) -> bool:
+    return bool(risk) and bool(RISK_CLEAR.match(risk.strip()))
+
+
 def check_schedule(when: datetime, now: datetime) -> tuple[bool, str | None]:
     lead = when - now
     if lead < timedelta(0):
@@ -323,9 +380,13 @@ def build_pack(checklist: Path, *, title_index: int = 1, now: datetime | None = 
     if bilibili is None:
         warnings.append("「## 发布文案」里没找到「B 站：」那一段")
 
+    cover_title = parse_cover_title(find_section(sections, "封面图片") or "")
+    warnings += check_cover_title(cover_title, title)
+
     tags = parse_tags(find_section(sections, "标签") or "")
     if not tags:
         warnings.append("「## 标签」是空的")
+    warnings += check_topics_and_tags(douyin["topics"] if douyin else [], tags, checklist.parent.name)
 
     schedule = parse_schedule(find_section(sections, "发布时间") or "", now)
     if not any(o["label"] == "首选" for o in schedule["options"]):
@@ -339,6 +400,8 @@ def build_pack(checklist: Path, *, title_index: int = 1, now: datetime | None = 
     media, notes = discover_media(checklist)
     warnings += notes
 
+    risk = parse_risk(find_section(sections, "发布风险"))
+
     return {
         "schema": 1,
         "generated_at": now.isoformat(timespec="seconds"),
@@ -346,12 +409,13 @@ def build_pack(checklist: Path, *, title_index: int = 1, now: datetime | None = 
         "title": {"text": title, "index": title_index,
                   "length": len(title) if title else 0, "han_count": han_count(title) if title else 0,
                   "candidates": titles},
-        "cover_title": parse_cover_title(find_section(sections, "封面图片") or ""),
+        "cover_title": cover_title,
         "tags": tags,
         "douyin": douyin,
         "bilibili": bilibili,
         "schedule": schedule,
         "media": media,
+        "risk": risk,
         "warnings": warnings,
         "errors": errors,
     }
@@ -455,6 +519,13 @@ def print_summary(pack: dict, out: Path) -> None:
     if media["video_fallback"]:
         print(f"  4K 字幕版（没有 BGM）：{shown(media['video_fallback'])}")
     print(f"  封面：{shown(media['cover']) if media['cover'] else '没找到'}")
+    if pack.get("risk"):
+        if risk_is_clear(pack["risk"]):
+            print(f"发布风险（录后）：{pack['risk']}")
+        else:
+            print("发布风险（录后）—— 发前最后核对：")
+            for line in pack["risk"].split("\n"):
+                print(f"  {line}")
     for warning in pack["warnings"]:
         print(f"提醒：{warning}")
     for error in pack["errors"]:

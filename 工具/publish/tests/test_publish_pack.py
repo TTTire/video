@@ -168,6 +168,76 @@ def test_cli_writes_clean_utf8_json(tmp_path, capsys):
     assert "下一步（只填不发）" in capsys.readouterr().out
 
 
+def test_cover_title_duplicate_warning(tmp_path):
+    # SAMPLE 默认封面「一个样例 标题」与主标题「9/100｜一个样例标题」归一化一致 → 报 WARN，不报错
+    pack = pp.build_pack(write_checklist(tmp_path), now=NOW)
+    assert pack["errors"] == []
+    assert any("封面字" in w and "重复或互为截短" in w for w in pack["warnings"])
+
+    # 互为截短子串也报 WARN
+    short_cover = SAMPLE.replace("`一个样例 标题`", "`样例标题`")
+    pack_short = pp.build_pack(write_checklist(tmp_path / "short", short_cover), now=NOW)
+    assert any("封面字" in w and "重复或互为截短" in w for w in pack_short["warnings"])
+
+    # 改成数字对比或不同判断句后不报该 WARN
+    distinct = SAMPLE.replace("`一个样例 标题`", "`涨一倍 / 少一半`")
+    pack_ok = pp.build_pack(write_checklist(tmp_path / "ok", distinct), now=NOW)
+    assert not any("封面字" in w and "重复或互为截短" in w for w in pack_ok["warnings"])
+
+
+def test_topic_concept_and_tag_duplicate_warnings(tmp_path):
+    # 100 系列文件夹：提取原理名「收入效应」，抖音话题含 2 个以上概念词 → WARN
+    folder = tmp_path / "14-100-收入效应-油价一涨先省的是饭钱"
+    text = SAMPLE.replace("#经济学 #样例 #测试", "#经济学 #收入效应 #油价 #100个经济学原理")
+    pack = pp.build_pack(write_checklist(folder, text, name="油价一涨先省的是饭钱"), now=NOW)
+    assert pack["errors"] == []
+    assert any("概念词过多（3 个" in w and "#收入效应" in w for w in pack["warnings"])
+
+    # 概念词 ≤ 1 个不报 WARN
+    folder_ok = tmp_path / "14-100-收入效应-正常"
+    text_ok = SAMPLE.replace("#经济学 #样例 #测试", "#收入效应 #油价 #下馆子")
+    pack_ok = pp.build_pack(write_checklist(folder_ok, text_ok, name="正常"), now=NOW)
+    assert not any("概念词过多" in w for w in pack_ok["warnings"])
+
+    # B 站标签同时含 AI 和 人工智能 → WARN
+    ai_tags = SAMPLE.replace("经济学, 样例，测试、像素呼吸", "AI, 人工智能, 英伟达, 像素呼吸")
+    pack_ai = pp.build_pack(write_checklist(tmp_path / "ai", ai_tags), now=NOW)
+    assert any("同时包含「AI」和「人工智能」" in w for w in pack_ai["warnings"])
+
+
+def test_risk_section_parsing_and_summary(tmp_path, capsys):
+    # 旧期无「## 发布风险（录后）」：顶层 risk 为 None，不报错
+    pack_old = pp.build_pack(write_checklist(tmp_path / "old"), now=NOW)
+    assert pack_old["errors"] == []
+    assert pack_old["risk"] is None
+
+    # 无命中：「无（...）」原样读入，print_summary 打印单行确认
+    clear_md = SAMPLE + "\n## 发布风险（录后）\n\n无（已对照粗剪字幕核对）。\n"
+    pack_clear = pp.build_pack(write_checklist(tmp_path / "clear", clear_md), now=NOW)
+    assert pack_clear["risk"] == "无（已对照粗剪字幕核对）。"
+    assert pp.risk_is_clear(pack_clear["risk"])
+    pp.print_summary(pack_clear, tmp_path / "clear" / "publish.json")
+    out_clear = capsys.readouterr().out
+    assert "发布风险（录后）：无（已对照粗剪字幕核对）。" in out_clear
+
+    # 有命中：顶层 risk 保留表格内容，print_summary 打印发前最后核对提醒
+    risk_md = (
+        SAMPLE
+        + "\n## 发布风险（录后）\n\n"
+        + "| 时间 | 原话 | 类别 | 档 | 建议 | 删后接哪句 |\n"
+        + "|---|---|---|---|---|---|\n"
+        + "| 00:09 | 一定稳赚 | 投资建议与收益承诺 | 高 | 删整句 | 接 00:12 |\n"
+    )
+    pack_risk = pp.build_pack(write_checklist(tmp_path / "risk", risk_md), now=NOW)
+    assert pack_risk["errors"] == []
+    assert pack_risk["risk"] and "一定稳赚" in pack_risk["risk"]
+    assert not pp.risk_is_clear(pack_risk["risk"])
+    pp.print_summary(pack_risk, tmp_path / "risk" / "publish.json")
+    out_risk = capsys.readouterr().out
+    assert "发布风险（录后）—— 发前最后核对：" in out_risk
+    assert "一定稳赚" in out_risk
+
+
 # 真实发布清单：写法各不相同（话题跟在末句后面 / 单独一行、带「提醒」、AI 栏目没有系列号）
 REAL = ["12-100-一价定律-黄牛为什么不炒茅台了", "13-100-恩格尔定律-花的钱有多少吃进了肚子",
         "14-100-收入效应-油价一涨先省的是饭钱", "AI时事08-AI做的歌为什么不给分钱了"]
