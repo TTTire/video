@@ -4,6 +4,8 @@
   "series": "100 个经济学原理",
   "photos": "ep15/photos",
   "chapterPhoto": "S05",
+  "folder": "15-100-替代效应-猪肉涨价鸡肉为什么也涨",
+  "roughcut": "粗剪审核通过素材.mp4",
   "aroll": {
     "src": "ep15/aroll.mp4",
     "idle": "bubble",
@@ -14,7 +16,7 @@
           "0.2"
         ],
         "mode": "full",
-        "max": 3.0
+        "max": 4.2
       },
       {
         "at": [
@@ -22,7 +24,7 @@
           "0.4"
         ],
         "mode": "full",
-        "max": 6.0
+        "max": 3.1
       },
       {
         "at": [
@@ -33,11 +35,19 @@
       },
       {
         "at": [
+          "1.2",
+          "1.3"
+        ],
+        "mode": "full",
+        "max": 4.5
+      },
+      {
+        "at": [
           "1.4",
           "1.5"
         ],
         "mode": "full",
-        "max": 6.0
+        "max": 4.6
       },
       {
         "at": [
@@ -52,7 +62,7 @@
           "2.4"
         ],
         "mode": "full",
-        "max": 3.5
+        "max": 2.5
       },
       {
         "at": [
@@ -60,7 +70,7 @@
           "2.5"
         ],
         "mode": "full",
-        "max": 4.0
+        "max": 4.5
       },
       {
         "at": [
@@ -76,7 +86,7 @@
           "3.3"
         ],
         "mode": "full",
-        "max": 3.5
+        "max": 3.0
       },
       {
         "at": [
@@ -91,7 +101,7 @@
           "end"
         ],
         "mode": "full",
-        "max": 8.0
+        "max": 9.0
       }
     ]
   },
@@ -107,8 +117,8 @@
       "box": {
         "card": "tab",
         "align": "left",
-        "cardW": 860,
-        "label": "2019-08-27 · 长沙"
+        "cardW": 760,
+        "label": "2019-08-27 · 长沙（元/公斤）"
       },
       "boxes": {
         "say": "BR"
@@ -116,24 +126,22 @@
       "items": [
         {
           "type": "h",
-          "text": "纯腿肉 47.6 元/公斤",
-          "at": 0,
-          "delay": 189
-        },
-        {
-          "type": "h",
-          "text": "排骨 59.8 元/公斤",
-          "at": 0,
-          "delay": 279
-        },
-        {
-          "type": "h",
           "text": "猪肉价格又涨了！",
           "quote": true,
-          "size": 64,
+          "size": 60,
           "box": "say",
           "at": 0,
-          "delay": 423
+          "word": "猪肉",
+          "delay": 200,
+          "until": 0,
+          "untilDelay": 270
+        },
+        {
+          "type": "h",
+          "text": "纯腿肉 47.6\n排骨 59.8",
+          "at": 0,
+          "word": "纯腿肉",
+          "delay": 270
         }
       ]
     },
@@ -143,31 +151,13 @@
       "photo": "S02",
       "move": "in",
       "origin": "ML",
-      "box": {
-        "card": "tab",
-        "align": "left",
-        "cardW": 860,
-        "label": "长沙 · 火星农贸市场"
-      },
       "items": [
         {
-          "type": "t",
-          "text": "卖鸡鸭的老板说",
-          "at": 0,
-          "delay": 60
-        },
-        {
           "type": "h",
-          "text": "活鸡以前平均每天卖十几只，\n现在可以多卖一倍",
-          "quote": true,
+          "text": "活鸡日销：翻倍",
           "at": 0,
-          "delay": 288
-        },
-        {
-          "type": "t",
-          "text": "价格比月初有小幅上涨",
-          "at": 0,
-          "delay": 468
+          "word": "活鸡",
+          "delay": 206
         }
       ]
     },
@@ -208,30 +198,27 @@
           "color": "dim",
           "box": "old",
           "at": 0,
-          "delay": 108,
+          "word": "各涨各的",
+          "delay": 150,
           "strikeAt": 0,
-          "strikeDelay": 209,
+          "strikeDelay": 258,
           "until": 0,
-          "untilDelay": 352
-        },
-        {
-          "type": "h",
-          "text": "只传染猪",
-          "at": 0,
-          "delay": 360
+          "untilDelay": 291
         },
         {
           "type": "h",
           "text": "猪肉产量 −21.3%",
           "at": 0,
-          "delay": 432
+          "word": "非洲猪瘟",
+          "delay": 291
         },
         {
           "type": "h",
-          "text": "**买猪肉的人走过去了**",
+          "text": "**买猪的人过去了**",
           "box": "end",
           "at": 0,
-          "delay": 558,
+          "word": "买猪肉",
+          "delay": 463,
           "sfx": "impact",
           "vol": 0.3
         }
@@ -247,6 +234,7 @@
       "photo": "S05",
       "move": "out",
       "origin": "ML",
+      "dim": 0.28,
       "box": "TR",
       "boxes": {
         "en": {
@@ -262,7 +250,7 @@
           "text": "SUBSTITUTION EFFECT",
           "box": "en",
           "at": 0,
-          "delay": 240
+          "delay": 195
         }
       ]
     },
@@ -284,50 +272,29 @@
         "card": "tab",
         "align": "left",
         "cardW": 860,
-        "label": "2019 年 8 月 · 长沙不少市民"
+        "label": "2019.08 · 长沙市民"
       },
       "boxes": {
         "pre": "TR"
       },
       "items": [
         {
-          "type": "t",
-          "text": "兜里的钱没变",
+          "type": "h",
+          "text": "猪肉贵 → 手伸向鸡",
           "box": "pre",
           "at": 0,
-          "delay": 216,
+          "word": "猪肉",
+          "nth": 1,
+          "delay": 191,
           "until": 0,
-          "untilDelay": 577
+          "untilDelay": 369
         },
         {
           "type": "h",
-          "text": "同样的钱，猪肉买得少了",
-          "box": "pre",
+          "text": "改吃鸡肉、鱼肉",
           "at": 0,
-          "delay": 351,
-          "until": 0,
-          "untilDelay": 577
-        },
-        {
-          "type": "h",
-          "text": "手伸向了旁边的鸡",
-          "box": "pre",
-          "at": 0,
-          "delay": 486,
-          "until": 0,
-          "untilDelay": 577
-        },
-        {
-          "type": "h",
-          "text": "餐桌上的猪肉，",
-          "at": 0,
-          "delay": 693
-        },
-        {
-          "type": "h",
-          "text": "换成了鸡肉、鱼肉",
-          "at": 0,
-          "delay": 738
+          "word": "长沙晚报",
+          "delay": 369
         }
       ]
     },
@@ -340,16 +307,7 @@
       "arollSide": "right",
       "enterSfx": null,
       "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left",
-          "card": "notch",
-          "label": "定义",
-          "sub": "SUBSTITUTION EFFECT",
-          "cardW": 860
-        }
+        "intro": "TR"
       },
       "doc": {
         "pages": [
@@ -362,12 +320,12 @@
         "beats": [
           {
             "at": 0,
-            "delay": 0,
+            "delay": 135,
             "page": 0
           },
           {
             "at": 0,
-            "delay": 189,
+            "delay": 165,
             "page": 0,
             "hl": [
               [
@@ -375,41 +333,27 @@
                 0.1463,
                 0.5461,
                 0.0572
-              ],
+              ]
+            ],
+            "gloss": "价格一变，少买相对变贵的"
+          },
+          {
+            "at": 0,
+            "delay": 292,
+            "page": 0,
+            "hl": [
               [
-                0.0163,
-                0.2059,
-                0.9537,
-                0.0572
-              ],
-              [
-                0.0163,
+                0.36,
                 0.2655,
-                0.8734,
+                0.515,
                 0.0572
               ]
             ],
-            "focus": [
-              0.0163,
-              0.1463,
-              0.9551,
-              0.1764
-            ]
+            "gloss": "多买相对变便宜的"
           },
           {
             "at": 0,
-            "delay": 333,
-            "page": 0,
-            "focus": [
-              0.0163,
-              0.2655,
-              0.8734,
-              0.0572
-            ]
-          },
-          {
-            "at": 0,
-            "delay": 560,
+            "delay": 465,
             "page": 0,
             "focus": null
           }
@@ -426,18 +370,14 @@
           "font": "song",
           "textfx": "gradient",
           "size": 112,
-          "box": "left",
+          "box": "intro",
           "at": 0,
-          "delay": 117,
+          "word": "替代效应",
+          "delay": 87,
+          "until": 0,
+          "untilDelay": 135,
           "sfx": "impact",
           "vol": 0.35
-        },
-        {
-          "type": "t",
-          "text": "价格一变：少买相对变贵的，\n多买相对变便宜的",
-          "box": "left",
-          "at": 0,
-          "delay": 260
         }
       ]
     },
@@ -456,7 +396,7 @@
       "boxes": {
         "this": {
           "x": 760,
-          "y": 400,
+          "y": 460,
           "w": 860,
           "align": "left",
           "card": "tab",
@@ -467,16 +407,19 @@
       "items": [
         {
           "type": "h",
-          "text": "你被换掉",
+          "text": "被动：被换掉",
           "at": 0,
-          "delay": 234
+          "word": "那期",
+          "nth": 2,
+          "delay": 134
         },
         {
           "type": "h",
-          "text": "你自己换着买",
+          "text": "主动：换着买",
           "box": "this",
           "at": 0,
-          "delay": 315
+          "word": "这期",
+          "delay": 219
         }
       ]
     },
@@ -490,16 +433,19 @@
       "items": [
         {
           "type": "h",
-          "text": "用户是谁便宜我用谁",
+          "text": "谁便宜我用谁",
           "quote": true,
           "at": 0,
-          "delay": 288
+          "word": "谁便宜",
+          "nth": 1,
+          "delay": 216
         },
         {
           "type": "h",
-          "text": "两个平台，就像猪肉和鸡肉",
+          "text": "外卖平台 = 替代品",
           "at": 0,
-          "delay": 495
+          "word": "两个平台",
+          "delay": 369
         }
       ]
     },
@@ -512,27 +458,21 @@
       "items": [
         {
           "type": "h",
-          "text": "鸡肉一分钱没涨，",
+          "text": "没涨价，**相对变便宜**",
           "at": 0,
-          "delay": 18,
+          "word": "没涨",
+          "delay": 29,
           "until": 0,
-          "untilDelay": 541
-        },
-        {
-          "type": "h",
-          "text": "**也显得便宜了**",
-          "at": 0,
-          "delay": 135,
-          "until": 0,
-          "untilDelay": 541
+          "untilDelay": 335
         },
         {
           "type": "t",
-          "text": "伸手那一刻，鸡肉的价签还没动",
+          "text": "比出来的便宜",
           "at": 0,
-          "delay": 333,
+          "word": "相对",
+          "delay": 150,
           "until": 0,
-          "untilDelay": 541
+          "untilDelay": 335
         }
       ]
     },
@@ -544,14 +484,6 @@
       "grad": "none",
       "arollSide": "right",
       "enterSfx": null,
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -568,64 +500,81 @@
           },
           {
             "at": 0,
-            "delay": 200,
+            "delay": 99,
+            "page": 0,
+            "hl": [
+              [
+                0.395,
+                0.6686,
+                0.145,
+                0.0363
+              ]
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 228,
             "page": 0,
             "hl": [
               [
                 0.2369,
                 0.6686,
-                0.2971,
+                0.155,
                 0.0363
               ]
-            ],
-            "focus": [
-              0.2369,
-              0.6686,
-              0.2971,
-              0.0363
             ]
           },
           {
             "at": 0,
-            "delay": 490,
-            "page": 0,
-            "focus": [
-              0.0138,
-              0.7553,
-              0.9587,
-              0.0796
-            ]
-          },
-          {
-            "at": 0,
-            "delay": 540,
+            "delay": 432,
             "page": 0,
             "hl": [
               [
                 0.3779,
                 0.7553,
-                0.5946,
-                0.0363
-              ],
-              [
-                0.0138,
-                0.7986,
-                0.1407,
+                0.152,
                 0.0363
               ]
-            ],
-            "focus": [
-              0.3779,
-              0.7553,
-              0.1465,
-              0.0347
             ]
           },
           {
             "at": 0,
-            "delay": 700,
+            "delay": 505,
             "page": 0,
-            "focus": null
+            "hl": [
+              [
+                0.538,
+                0.7553,
+                0.315,
+                0.0363
+              ]
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 640,
+            "page": 0,
+            "hl": [
+              [
+                0.86,
+                0.7553,
+                0.113,
+                0.0363
+              ]
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 678,
+            "page": 0,
+            "hl": [
+              [
+                0.0138,
+                0.7986,
+                0.142,
+                0.0363
+              ]
+            ]
           }
         ]
       },
@@ -633,37 +582,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "猪肉全年 +42.5%",
-          "box": "left",
-          "at": 0,
-          "delay": 204
-        },
-        {
-          "type": "t",
-          "text": "11 月：比上一年涨了 1.1 倍",
-          "box": "left",
-          "at": 0,
-          "delay": 282,
-          "until": 0,
-          "untilDelay": 532
-        },
-        {
-          "type": "h",
-          "text": "受消费替代效应影响",
-          "quote": true,
-          "box": "left",
-          "at": 0,
-          "delay": 545
-        },
-        {
-          "type": "t",
-          "text": "牛 12.1% · 羊 11.9%\n鸡 11.7% · 鸭 8.1%",
-          "box": "left",
-          "at": 0,
-          "delay": 615
         }
       ]
     },
@@ -675,7 +593,7 @@
       "origin": "ML",
       "swap": {
         "at": 1,
-        "delay": 342,
+        "delay": 265,
         "photo": "S14",
         "move": "in",
         "origin": "ML"
@@ -683,44 +601,40 @@
       "items": [
         {
           "type": "h",
-          "text": "**买猪肉的人跑过来了**",
+          "text": "**买猪的人跑过来了**",
           "at": 0,
-          "delay": 54,
+          "word": "买猪肉",
+          "delay": 29,
           "until": 1
         },
         {
           "type": "t",
-          "text": "严格讲：鸡肉涨价，是替代效应的结果",
+          "text": "一人换买，鸡价不动",
           "at": 0,
-          "delay": 135,
-          "until": 1
-        },
-        {
-          "type": "h",
-          "text": "一个人换着买：鸡价不动",
-          "at": 0,
-          "delay": 270,
+          "word": "一个人",
+          "delay": 226,
           "until": 1
         },
         {
           "type": "stack",
           "w": 760,
           "at": 1,
-          "delay": 108,
+          "word": "成千上万",
+          "delay": 100,
           "items": [
             {
               "big": "成千上万",
-              "small": "一起往鸡摊走",
+              "small": "一起走向鸡摊",
               "color": "white"
             },
             {
               "big": "需求 ↑",
-              "small": "鸡肉的需求整体上来",
+              "small": "鸡肉需求骤增",
               "color": "white"
             },
             {
               "big": "价 ↑",
-              "small": "鸡一时多养不出来"
+              "small": "一时多养不出"
             }
           ]
         }
@@ -736,26 +650,22 @@
         "card": "tab",
         "align": "left",
         "cardW": 860,
-        "label": "在家吃的 · 一人一年 · 公斤"
+        "label": "在家吃 · 人均公斤"
       },
       "items": [
         {
           "type": "h",
           "text": "猪肉 22.8 → ((20.3))",
           "at": 0,
-          "delay": 351
+          "word": "22",
+          "delay": 290
         },
         {
           "type": "h",
           "text": "禽类 9.0 → [[10.8]]",
           "at": 0,
-          "delay": 459
-        },
-        {
-          "type": "t",
-          "text": "外卖、食堂、饭馆不算在里面",
-          "at": 0,
-          "delay": 549
+          "word": "禽类",
+          "delay": 480
         }
       ]
     },
@@ -767,14 +677,6 @@
       "grad": "none",
       "arollSide": "right",
       "enterSfx": null,
-      "boxes": {
-        "left": {
-          "x": 90,
-          "y": 160,
-          "w": 860,
-          "align": "left"
-        }
-      },
       "doc": {
         "pages": [
           {
@@ -801,59 +703,46 @@
           },
           {
             "at": 0,
-            "delay": 40,
+            "delay": 30,
             "page": 0,
             "hl": [
-              [
-                0.3298,
-                0.1449,
-                0.3395,
-                0.1263
-              ],
               [
                 0.2816,
                 0.4616,
                 0.2626,
                 0.0805
               ]
-            ],
-            "focus": [
-              0.27,
-              0.13,
-              0.46,
-              0.42
             ]
           },
           {
             "at": 0,
-            "delay": 321,
-            "page": 1,
-            "hl": [
-              [
-                0.0062,
-                0.3189,
-                0.0475,
-                0.092
-              ]
-            ]
+            "delay": 100,
+            "page": 1
           },
           {
             "at": 0,
-            "delay": 432,
+            "delay": 130,
             "page": 1,
             "hl": [
               [
-                0.1237,
+                0.285,
                 0.8309,
-                0.467,
+                0.12,
                 0.092
               ]
-            ],
-            "focus": [
-              0.4121,
-              0.8309,
-              0.1785,
-              0.092
+            ]
+          },
+          {
+            "at": 0,
+            "delay": 225,
+            "page": 1,
+            "hl": [
+              [
+                0.41,
+                0.8309,
+                0.18,
+                0.092
+              ]
             ]
           },
           {
@@ -863,26 +752,20 @@
           },
           {
             "at": 1,
-            "delay": 243,
+            "delay": 105,
             "page": 2,
             "hl": [
               [
-                0.0442,
+                0.212,
                 0.8614,
-                0.8,
+                0.38,
                 0.0596
               ]
-            ],
-            "focus": [
-              0.3682,
-              0.8614,
-              0.242,
-              0.0596
             ]
           },
           {
             "at": 1,
-            "delay": 414,
+            "delay": 300,
             "page": 2,
             "focus": null
           }
@@ -892,45 +775,6 @@
         {
           "type": "custom",
           "name": "doc"
-        },
-        {
-          "type": "h",
-          "text": "鸡肉消费净增 220 万吨",
-          "box": "left",
-          "at": 0,
-          "delay": 252,
-          "until": 1
-        },
-        {
-          "type": "h",
-          "text": "**约 25%（测算）**",
-          "box": "left",
-          "at": 0,
-          "delay": 440,
-          "until": 1
-        },
-        {
-          "type": "t",
-          "text": "猪肉缺口里，鸡肉补上的那一块",
-          "box": "left",
-          "at": 0,
-          "delay": 500,
-          "until": 1
-        },
-        {
-          "type": "t",
-          "text": "一家卖鸡苗的上市公司 · 2019 年报",
-          "box": "left",
-          "at": 1,
-          "delay": 108
-        },
-        {
-          "type": "h",
-          "text": "鸡肉替代性消费需求增加",
-          "quote": true,
-          "box": "left",
-          "at": 1,
-          "delay": 280
         }
       ]
     },
@@ -944,52 +788,34 @@
         "card": "tab",
         "align": "left",
         "cardW": 860,
-        "label": "变穷了一点"
+        "label": "收入效应 · 变穷"
       },
       "boxes": {
         "this": {
           "x": 760,
-          "y": 400,
+          "y": 460,
           "w": 860,
           "align": "left",
           "card": "tab",
-          "label": "换着买",
+          "label": "替代效应 · 换买",
           "cardW": 860
-        },
-        "end": "BR",
-        "aside": "BR"
+        }
       },
       "items": [
         {
-          "type": "t",
-          "text": "收入效应 · 上一期讲过",
-          "box": "aside",
-          "at": 0,
-          "delay": 126,
-          "until": 0,
-          "untilDelay": 226
-        },
-        {
           "type": "h",
-          "text": "((所有的肉都少买))",
+          "text": "((各类肉都少买))",
           "at": 0,
-          "delay": 234
+          "word": "少买",
+          "delay": 226
         },
         {
           "type": "h",
           "text": "[[多买鸡肉]]",
           "box": "this",
           "at": 0,
-          "delay": 378
-        },
-        {
-          "type": "h",
-          "text": "**换着买那股力更大**",
-          "box": "end",
-          "at": 0,
-          "delay": 468,
-          "until": 0,
-          "untilDelay": 540
+          "word": "照样涨",
+          "delay": 372
         }
       ]
     },
@@ -1010,39 +836,26 @@
           "type": "h",
           "text": "种鸡前几年引得少",
           "at": 0,
-          "delay": 138
-        },
-        {
-          "type": "t",
-          "text": "年报里，这条排在猪瘟前面",
-          "box": "aside",
-          "at": 0,
-          "delay": 275,
+          "word": "前几年",
+          "delay": 153,
           "until": 0,
-          "untilDelay": 442
+          "untilDelay": 560
         },
         {
           "type": "h",
           "text": "禽肉产量 +12.3%",
           "at": 0,
-          "delay": 470
-        },
-        {
-          "type": "t",
-          "text": "量多了，价还涨",
-          "at": 0,
-          "delay": 559
+          "word": "禽肉",
+          "delay": 384
         },
         {
           "type": "h",
-          "text": "牛羊本来就在涨",
+          "text": "牛羊原本也在涨",
           "at": 0,
-          "delay": 692
+          "word": "牛羊肉",
+          "delay": 565
         }
-      ],
-      "boxes": {
-        "aside": "BR"
-      }
+      ]
     },
     {
       "id": "gold",
@@ -1065,29 +878,27 @@
           "type": "h",
           "text": "金价 +58.78%",
           "at": 0,
-          "delay": 128
-        },
-        {
-          "type": "h",
-          "text": "黄金首饰 ((−31.61%))",
-          "at": 0,
-          "delay": 225
-        },
-        {
-          "type": "h",
-          "text": "水贝一些铺位改卖铂金",
-          "box": "shop",
-          "at": 0,
-          "delay": 414,
+          "word": "金价",
+          "delay": 132,
           "until": 0,
-          "untilDelay": 640
+          "untilDelay": 430
         },
         {
           "type": "h",
-          "text": "**钱流到了隔壁的铂金柜**",
+          "text": "金饰 ((−31.61%))",
+          "at": 0,
+          "word": "黄金首饰",
+          "delay": 209,
+          "until": 0,
+          "untilDelay": 430
+        },
+        {
+          "type": "h",
+          "text": "**钱流向隔壁铂金柜**",
           "box": "shop",
           "at": 0,
-          "delay": 648
+          "word": "改卖",
+          "delay": 434
         }
       ]
     },
@@ -1101,7 +912,7 @@
       "grad": "top",
       "swap": {
         "at": 0,
-        "delay": 495,
+        "delay": 438,
         "photo": "S02",
         "move": "in",
         "origin": "ML"
@@ -1117,31 +928,26 @@
             7
           ],
           "at": 0,
-          "delay": 108,
+          "word": "旁边",
+          "delay": 111,
           "sfx": "impact",
           "vol": 0.3
         },
         {
           "type": "t",
-          "text": "最像它、能顶着用的那一样",
+          "text": "别人也在换",
           "at": 0,
-          "delay": 171,
+          "word": "别人",
+          "delay": 277,
           "until": 0,
-          "untilDelay": 487
+          "untilDelay": 438
         },
         {
           "type": "t",
-          "text": "你想换过去，别人多半也在换",
+          "text": "卖鸡翻倍 = 买猪人来",
           "at": 0,
-          "delay": 288,
-          "until": 0,
-          "untilDelay": 487
-        },
-        {
-          "type": "t",
-          "text": "活鸡多卖的那一倍，就是走过来的人",
-          "at": 0,
-          "delay": 612
+          "word": "活鸡",
+          "delay": 489
         }
       ]
     },
@@ -1164,7 +970,8 @@
           "type": "h",
           "text": "下期 · 第 16 个 · 吉芬悖论",
           "at": 0,
-          "delay": 378
+          "word": "下一期",
+          "delay": 339
         }
       ]
     }
@@ -1181,6 +988,5 @@
       "bg": "#0A0807",
       "dim": "#CFC7BC"
     }
-  },
-  "folder": "15-100-替代效应-猪肉涨价鸡肉为什么也涨"
+  }
 }
