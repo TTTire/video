@@ -144,6 +144,148 @@ class RulesTest(unittest.TestCase):
         kept = (pauses[0]["start"] - e1) + (e1 + 0.85 - pauses[0]["end"])
         self.near(kept, pc.PAUSE_KEEP, tol=0.05, msg="留下的停顿")
 
+    def test_voiceless_consonant_vowel_tail_is_not_bridged_or_cut(self):
+        """缺陷 1 回归：清辅音 80ms 成阻间隙 + 160ms 韵母字尾 + 后续停顿，绝不把韵母当无字短响并进停顿切掉字尾。"""
+        t = Talk(self.tmp, 16.0)
+        # 情况 A：清辅音间隙 0.08s + 韵母 0.16s + 真实停顿 0.40s（合起来 0.64s > 0.55s，但真停顿只有 0.40s 不应压）
+        e1 = t.sentence(0.5, "就是那件羽绒服，")
+        t.sound(e1 + 0.08, e1 + 0.24, -22.0)                  # 「服」的韵母尾
+        e2 = t.sentence(e1 + 0.64, "后面接下一句，")
+        # 情况 B：清辅音间隙 0.08s + 韵母 0.16s + 真实停顿 0.85s（真停顿要压，但起点必须在韵母之后）
+        t.sound(e2 + 0.08, e2 + 0.24, -22.0)                  # 「句」的韵母尾
+        t.sentence(e2 + 1.09, "最后收尾。")
+        items, _, _, _ = propose(t)
+        pauses = of_type(items, "停顿")
+        self.assertEqual(len(pauses), 1, [it["note"] for it in pauses])
+        self.assertGreaterEqual(pauses[0]["start"], e2 + 0.24 + 0.08, "切点起点必须避开韵母字尾")
+        self.assertNotIn("短响", pauses[0]["note"])
+
+    def test_word_spanning_right_edge_island_is_not_cut(self):
+        """缺陷 1 回归（EP15 58.35「鸡」）：长停顿后刚开口的短音节 + 80ms 字间谷，不能把刚开口的字当成短响切掉。"""
+        sil = pc.Silence([(1.00, 3.26), (3.34, 3.42)], 6.0)
+        words = [
+            {"word": "完。", "start": 0.60, "end": 0.98, "seg": 0},
+            {"word": "鸡", "start": 2.92, "end": 3.52, "seg": 0},
+            {"word": "肉", "start": 3.52, "end": 3.72, "seg": 0},
+        ]
+        runs = pc.bridged_runs(sil, words)
+        self.assertEqual(len(runs), 2, f"「鸡」不应被并进前一段静音: {runs}")
+        self.assertAlmostEqual(runs[0][1], 3.26, places=2)
+
+    def test_swallowed_retake_across_long_pause_is_detected_and_aligned(self):
+        """缺陷 2 回归：Whisper 把长停顿后的重说起头并进拖长字（如 14 期「弹」、15 期「切」），提议删第一遍并在真正开口前收口。"""
+        t = Talk(self.tmp, 16.0)
+        e0 = t.sentence(0.5, "前面是正常铺垫。")
+        s1 = e0 + 0.5
+        e1 = t.sentence(s1, "之前第八期讲需求价格")
+        # 停顿 1.5s，随后重说「之前第八期讲需求价格弹」(共 1.6s 语音) 再接「性的时候我们聊过。」
+        restart_at = e1 + 1.5
+        t.sound(restart_at, restart_at + 1.6, SPEECH_DB)
+        # 模拟 Whisper 合并输出：把重说起头吞进单个「弹」字，start 落在静音里
+        s2_words = [{"word": "弹", "start": round(restart_at - 0.5, 3), "end": round(restart_at + 1.6, 3), "prob": 0.8}]
+        cur = restart_at + 1.6
+        for ch in "性的时候我们聊过":
+            s2_words.append({"word": ch, "start": round(cur, 3), "end": round(cur + CHAR, 3), "prob": 1.0})
+            cur += CHAR
+        s2_words[-1]["word"] += "。"
+        t.segments.append({"id": len(t.segments), "start": s2_words[0]["start"], "end": s2_words[-1]["end"],
+                           "text": "弹性的时候我们聊过。", "words": s2_words})
+        t.spans.append((restart_at + 1.6, cur, SPEECH_DB))
+        items, extras, _, _ = propose(t)
+        rt = of_type(items, "重说")
+        self.assertEqual(len(rt), 1, [it["type"] + it["note"] for it in items])
+        self.assertEqual(rt[0]["action"], "删")
+        self.assertIn("U6", rt[0]["flags"])
+        self.near(rt[0]["start"], e0 + pc.JOIN_BEFORE, tol=0.05, msg="删第一遍起头")
+        self.near(rt[0]["end"], restart_at - pc.JOIN_AFTER, tol=0.05, msg="收在第二遍真正开口前")
+        self.assertEqual([u for u in extras["uncertain"] if u["code"] == "U6" and not u.get("row")], [], "不重复报无剪点 U6")
+
+    def test_phantom_word_pulled_into_silence_is_relocated(self):
+        """缺陷 2 回归：停顿后句首字被 Whisper 拉进静音（如 14 期「大」/「因」、15 期章间「当然,」），归位到真正开口处，不误报 U7 也不切掉该字。"""
+        t = Talk(self.tmp, 18.0)
+        e1 = t.sentence(0.5, "伤的也就是油钱，")
+        # 停顿 1.5s，真正开口在 e1 + 1.5；Whisper 把「大」标在静音开头
+        onset = e1 + 1.5
+        t.sound(onset, onset + 0.25, SPEECH_DB)
+        words_after = [{"word": "大", "start": round(e1 + 0.04, 3), "end": round(e1 + 0.44, 3), "prob": 0.9}]
+        cur = onset + 0.25
+        for ch in "不了少开两趟":
+            words_after.append({"word": ch, "start": round(cur, 3), "end": round(cur + CHAR, 3), "prob": 1.0})
+            cur += CHAR
+        words_after[-1]["word"] += "。"
+        t.segments.append({"id": len(t.segments), "start": words_after[0]["start"], "end": words_after[-1]["end"],
+                           "text": "大不了少开两趟。", "words": words_after})
+        t.spans.append((onset + 0.25, cur, SPEECH_DB))
+        items, extras, _, _ = propose(t)
+        self.assertEqual(of_type(items, "残句"), [], f"「大」归位后不应误报残句: {items}")
+        self.assertEqual([u for u in extras["uncertain"] if u["code"] == "U7"], [])
+        pauses = of_type(items, "停顿")
+        self.assertEqual(len(pauses), 1)
+        self.assertLess(pauses[0]["end"], onset, "停顿剪点绝不能切掉「大」")
+
+    def test_non_retake_cross_silence_word_not_false_cut(self):
+        """缺陷 2 回归（EP14「从哪｜里」）：跨静音但静音后只有单字正常语音时长（0.35s）时，只修正起点并压停顿，不误判重说。"""
+        t = Talk(self.tmp, 12.0)
+        e1 = t.sentence(0.5, "油钱会从哪")
+        onset = e1 + 1.0
+        t.sound(onset, onset + 0.32, SPEECH_DB)
+        ws = [{"word": "里", "start": round(onset - 0.55, 3), "end": round(onset + 0.32, 3), "prob": 0.95}]
+        cur = onset + 0.32
+        for ch in "挤出来呢":
+            ws.append({"word": ch, "start": round(cur, 3), "end": round(cur + CHAR, 3), "prob": 1.0})
+            cur += CHAR
+        ws[-1]["word"] += "？"
+        t.segments.append({"id": len(t.segments), "start": ws[0]["start"], "end": ws[-1]["end"],
+                           "text": "里挤出来呢？", "words": ws})
+        t.spans.append((onset + 0.32, cur, SPEECH_DB))
+        items, extras, _, _ = propose(t)
+        self.assertEqual(of_type(items, "重说"), [], f"正常停顿不应误删: {items}")
+        self.assertEqual([u for u in extras["uncertain"] if u["code"] == "U6"], [])
+
+    def test_transcribe_postprocess_local_retranscribe_recovers_retake(self):
+        """缺陷 2 源头回归（transcribe.postprocess_segments）：对跨静音拖长字只切静音后音频局部重转写，恢复被吞掉的重说起头。"""
+        import transcribe as tr
+        from types import SimpleNamespace
+
+        t = Talk(self.tmp, 10.0)
+        e1 = t.sentence(0.5, "当价格")
+        onset = e1 + 1.2
+        t.sound(onset, onset + 1.8, SPEECH_DB)
+        ws = [
+            {"word": "一", "start": round(onset - 0.4, 3), "end": round(onset + 1.0, 3), "prob": 0.7},
+            {"word": "变，", "start": round(onset + 1.0, 3), "end": round(onset + 1.2, 3), "prob": 1.0},
+            {"word": "就", "start": round(onset + 1.2, 3), "end": round(onset + 1.4, 3), "prob": 1.0},
+        ]
+        t.segments.append({"id": 1, "start": ws[0]["start"], "end": ws[-1]["end"], "text": "一变，就", "words": ws})
+        _, wav = t.render()
+        audio = pc.read_audio(wav, pc.SR)
+
+        class FakeModel:
+            def __init__(self, words_rel):
+                self.words_rel = words_rel
+                self.calls = 0
+
+            def transcribe(self, clip, **kw):
+                self.calls += 1
+                seg = SimpleNamespace(words=[SimpleNamespace(word=w, start=a, end=b, probability=0.99)
+                                             for w, a, b in self.words_rel])
+                return [seg], None
+
+        # 局部重转写从 clip_start = onset - 0.12 开始，返回完整第二遍「当价格一变，」
+        fake = FakeModel([("当", 0.12, 0.32), ("价", 0.32, 0.52), ("格", 0.52, 0.72), ("一", 0.72, 1.12), ("变，", 1.12, 1.32)])
+        segs, glitches, recovered = tr.postprocess_segments(json.loads(json.dumps(t.segments)), audio=audio, model=fake)
+        self.assertEqual(fake.calls, 1)
+        self.assertGreaterEqual(glitches, 1)
+        self.assertEqual(recovered, 1)
+        self.assertIn("当价格一变，", segs[1]["text"])
+
+        # 若局部重转写吐出幻觉句，则安全拒绝替换、仅保留起点修正
+        hallu = FakeModel([("请不吝点赞订阅转发", 0.12, 1.10)])
+        segs_h, _, rec_h = tr.postprocess_segments(json.loads(json.dumps(t.segments)), audio=audio, model=hallu)
+        self.assertEqual(rec_h, 0)
+        self.assertEqual(segs_h[1]["text"], "一变，就")
+        self.near(segs_h[1]["words"][0]["start"], onset, tol=0.05)
+
     def test_breath_inside_sentence_is_U4(self):
         t = Talk(self.tmp, 12.0)
         e1 = t.sentence(0.5, "数据中心一个季度")

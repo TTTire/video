@@ -78,6 +78,17 @@ class ReviewRows(unittest.TestCase):
         self.assertEqual([w["word"] for w in edit_cuts.dropped(words, 108.12, 108.52)], ["总"])   # 剪映里那 0.4 秒：会把「总」从字幕里去掉
         self.assertIsNone(edit_cuts.suggest([(107.62, 107.95)], words, 30), "0.33 秒本来就不长")
 
+    def test_pause_groups_does_not_swallow_voiceless_consonant_vowel_tail(self):
+        """清辅音成阻间隙（0.08s）+ 韵母字尾（0.16s）+ 随后静音（0.60s）：不把字尾当没字的短响并进停顿；
+        但长停顿内部连续多下杂音仍并成同一组停顿。"""
+        words = [{"word": "服,", "start": 10.00, "end": 10.22}, {"word": "下", "start": 11.10, "end": 11.30}]
+        # 10.14-10.22 是 f 成阻间隙(0.08s)，10.22-10.38 是韵母 u(0.16s)，10.38-10.98 是真停顿(0.60s)
+        groups = edit_cuts.pause_groups([(10.14, 10.22), (10.38, 10.98)], words)
+        self.assertEqual(groups, [[(10.38, 10.98)]])
+        # 长停顿（前段已有 0.60s 静音）里连续两下杂音：照常并成同一停顿
+        cough_groups = edit_cuts.pause_groups([(20.00, 20.60), (20.68, 20.80), (20.86, 21.40)], [])
+        self.assertEqual(cough_groups, [[(20.00, 20.60), (20.68, 20.80), (20.86, 21.40)]])
+
 
 if __name__ == "__main__":
     unittest.main()
