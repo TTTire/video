@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import ffmpeg_bin, fmt_time, load_json, parse_time  # noqa: E402
-from propose_cuts import BURST_MAX, BURST_SIDE, CLAUSE_KEEP, PAUSE_KEEP, SENT_END  # noqa: E402
+from propose_cuts import BURST_MAX, BURST_SIDE, CLAUSE_KEEP, PAUSE_KEEP, SENT_END, has_word_in_island  # noqa: E402
 
 NEAR = 0.6        # 「留 t」找剪点的范围（秒）
 EPS = 1e-6
@@ -125,14 +125,17 @@ def silences(media: Path, a: float, b: float, min_len: float = SIL_MIN) -> list[
 
 
 def pause_groups(sil: list[tuple[float, float]], words: list[dict]) -> list[list[tuple[float, float]]]:
-    """静音段连成停顿：两段之间只夹一下 ≤ BURST_MAX、没有字的短响（咂嘴、吸气），而且有一边静音 ≥ BURST_SIDE，就算同一个停顿
-    （和 propose_cuts 量停顿一样）。只要里面有一段 ≥ SIL_MIN 的。"""
-    mids = [(w["start"] + w["end"]) / 2 for w in words]
+    """静音段连成停顿：两段之间只夹一下 ≤ BURST_MAX、没有字的短响（咂嘴、吸气），而且前面已经静音 ≥ BURST_SIDE
+    （避免清辅音 50–150ms 成阻间隙把后面的韵母误当短响），就算同一个停顿（和 propose_cuts 一样）。只要里面有一段 ≥ SIL_MIN 的。"""
+    sorted_words = sorted(words, key=lambda w: (w["start"], w["end"]))
+    mids = sorted((w["start"] + w["end"]) / 2 for w in sorted_words)
     groups: list[list[tuple[float, float]]] = []
     for s, e in sil:
         if groups:
-            ps, pe = groups[-1][-1]
-            if s - pe <= BURST_MAX and (pe - ps >= BURST_SIDE or e - s >= BURST_SIDE) and not any(pe <= m <= s for m in mids):
+            grp_start = groups[-1][0][0]
+            _, pe = groups[-1][-1]
+            if (s - pe <= BURST_MAX and pe - grp_start >= BURST_SIDE
+                    and not has_word_in_island(sorted_words, mids, pe, s, e)):
                 groups[-1].append((s, e))
                 continue
         groups.append([(s, e)])

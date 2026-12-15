@@ -61,7 +61,10 @@ PAUSE_KEEP = 0.35     # 压完留这么多（两边各一半）
 CLAUSE_PAUSE_MIN = 0.55  # 逗号 / 句内停顿
 CLAUSE_KEEP = 0.25
 BURST_MAX = 0.25      # 两段静音中间夹的短响不超过这么长就并进停顿
-BURST_SIDE = 0.30     # 并的时候至少一边静音有这么长
+BURST_SIDE = 0.30     # 并的时候前面那段静音至少有这么长（清辅音成阻间隙仅 0.05–0.15s，不把后面的韵母并进停顿）
+BURST_WORD_TAIL = 0.12  # 词跨过短响且在右侧静音后剩余不足这么多 → 该短响本身就是这个字，不并
+STRETCH_SIL_MIN = 0.45  # 跨静音拖长字判定：静音至少这么长
+STRETCH_AFTER_MIN = 0.45  # 静音后单字仍拖着至少这么长的有声语音 → 疑似吞了重说起头
 
 HEAD_LEAD = 0.20      # 片头：第一个字前留
 TAIL_KEEP = 0.90      # 片尾：最后一个字后留
@@ -243,6 +246,88 @@ def speech_start(sil: Silence | None, t: float) -> float:
         if b - a >= 0.2 and t - 0.5 <= b <= t + 0.35:
             return b
     return t
+
+
+def voiced_duration(db, a: float, b: float) -> float:
+    """db 能量轨在 [a, b) 内高于静音阈值的总时长（秒）。"""
+    if db is None or b <= a:
+        return 0.0
+    import numpy as np
+    i0, i1 = max(0, int(a / HOP)), min(len(db), int(b / HOP))
+    if i1 <= i0:
+        return 0.0
+    return float(np.sum(db[i0:i1] >= SIL_DB) * HOP)
+
+
+def repair_words_with_silence(words: list[dict], sil: Silence | None) -> tuple[list[dict], list[dict]]:
+    """按音频能量修正 Whisper 跨长静音的两类典型时间戳错位（不修改入参列表）：
+    1. 跨静音拖长字：词的 start 落进前一段 ≥ 0.35s 的静音里（静音前无实声）→ 把 start 贴回静音结束（真正开口处）；
+       若原时长 ≥ LONG_CHAR 且静音 ≥ STRETCH_SIL_MIN、静音后单字仍有 ≥ STRETCH_AFTER_MIN 的有声语音，记为疑似吞重说异常。
+    2. 静音前幻影首字：1–2 字的词大半落进随后的 ≥ 0.45s 静音里、自身几乎无有声能量（≤ 0.10s，或紧贴前词尾且 ≤ 0.15s / ≤ 30%），
+       实为停顿后下一句的开头字 → 挪回静音后、下一词之前（同时归入下一词的 seg），避免误拆短句与误报 U7。
+    返回 (修正后的词列表, 疑似吞重说异常列表)。"""
+    if sil is None or sil.db is None or not words:
+        return words, []
+    out = [dict(w) for w in words]
+    stretched: list[dict] = []
+
+    # 1. 跨静音起头拉长字：把 start 贴到静音结束；记录静音后仍有异常长有声段的词
+    for i, w in enumerate(out):
+        orig_s, orig_e = w["start"], w["end"]
+        orig_dur = orig_e - orig_s
+        sils = [(a, b) for a, b in sil.overlapping(orig_s - 0.05, orig_e)
+                if b - a >= 0.35 and orig_s < b < orig_e]
+        if not sils:
+            continue
+        sa, sb = max(sils, key=lambda r: min(r[1], orig_e) - max(r[0], orig_s))
+        if sb - orig_s >= 0.15 and orig_e - sb >= 0.12 and voiced_duration(sil.db, orig_s, sa) <= 0.12:
+            w["start"] = round(sb, 3)
+            after_v = voiced_duration(sil.db, sb, orig_e)
+            nch = max(1, len(norm(w["word"])))
+            if orig_dur >= LONG_CHAR and sb - sa >= STRETCH_SIL_MIN and after_v >= max(STRETCH_AFTER_MIN, 0.35 * nch):
+                stretched.append({"idx": i, "sil": (sa, sb), "orig_start": orig_s, "orig_end": orig_e,
+                                  "after_v": round(after_v, 3)})
+
+    # 2. 停顿后句首字被 Whisper 往前拉进静音开头（从右往左修，支持连续两个字被拉）
+    for i in range(len(out) - 2, -1, -1):
+        w = out[i]
+        nxt = out[i + 1]
+        nch = len(norm(w["word"]))
+        if nch == 0 or nch > 2 or ends_sentence(w["word"]):
+            continue
+        cov = [(a, b) for a, b in sil.overlapping(w["start"] - 0.05, max(w["end"] + 0.35, nxt["start"]))
+               if a <= w["end"] + 0.05 and b >= w["end"] + 0.15 and b - a >= STRETCH_SIL_MIN]
+        if not cov:
+            continue
+        sa, sb = cov[0]
+        if nxt["start"] < sb - 0.15:
+            continue
+        if nxt["start"] - w["end"] < 0.40 and sb - w["start"] < STRETCH_SIL_MIN:
+            continue
+        dur = max(w["end"] - w["start"], 1e-6)
+        in_sil = min(w["end"], sb) - max(w["start"], sa)
+        vd = voiced_duration(sil.db, w["start"], w["end"])
+        prev = out[i - 1] if i > 0 else None
+        abut_prev = prev is not None and w["start"] <= prev["end"] + 0.02
+        if in_sil < 0.25 or in_sil / dur < 0.55:
+            continue
+        if not (vd <= 0.10 or (vd <= 0.17 and abut_prev and vd / dur <= 0.30)):
+            continue
+        # 找 nxt["start"] 之前最近一段 ≥ 0.2s 静音的终点，作为下一句真正开口时刻
+        before_sils = [b for a, b in sil.overlapping(nxt["start"] - 0.8, nxt["start"] + 0.05)
+                       if b - a >= 0.2 and b <= nxt["start"] + 0.05]
+        onset = before_sils[-1] if before_sils else nxt["start"]
+        if onset >= nxt["start"] - 0.05:
+            new_end = max(w["start"], nxt["start"] - 0.01)
+            new_start = max(sa, new_end - 0.22)
+        else:
+            new_start = onset
+            new_end = min(nxt["start"], onset + 0.35)
+        w["start"] = round(new_start, 3)
+        w["end"] = round(max(new_end, new_start + 0.05), 3)
+        w["seg"] = nxt["seg"]
+
+    return out, stretched
 
 
 # ---------------------------------------------------------------- 词的查找
@@ -531,6 +616,44 @@ def numbers_of(text: str) -> list[str]:
     return [cn2num(x) for x in NUM_RE.findall(n)] + sorted(set(UNIT_RE.findall(n)))
 
 
+def swallowed_retake_items(stretched: list[dict], units: list[dict], words: list[dict], sil: Silence | None,
+                           items: list[dict]) -> tuple[list[dict], set[int]]:
+    """跨长静音后单字拖长异常（Whisper 常把长停顿后的重说起头并进这一个字）：
+    静音前若是未说完的正文短句（不带句末标点、1–18 字、尚未被重说类删除），提议删掉该前一遍起头到真正开口前（留 JOIN_AFTER），
+    并标 U6 请人核对。返回 (提议行, 已处理的词下标集合)。"""
+    if not stretched:
+        return [], set()
+    spans = spans_of(items)
+    w2u = {wi: ui for ui, u in enumerate(units) for wi in u["idx"]}
+    out, handled = [], set()
+    for st in stretched:
+        i = st["idx"]
+        ui = w2u.get(i)
+        if ui is None or ui == 0:
+            continue
+        pu = units[ui - 1]
+        n = pu["norm"]
+        sa, sb = st["sil"]
+        if not (1 <= len(n) <= 18) or ends_sentence(pu["text"]) or is_aside(pu):
+            continue
+        if unit_deleted(pu, words, spans) or sa - pu["end"] > 1.3:
+            continue
+        start = cut_start(sil, words, pu["idx"][0])
+        end = cut_end(sil, words, i)
+        if end - start < 0.2:
+            continue
+        wtxt = norm(words[i]["word"]) or words[i]["word"].strip()
+        kept = "".join(words[k]["word"] for k in range(i, min(len(words), i + 16))).strip()
+        it = {"type": "重说", "start": start, "end": end,
+              "note": f"删疑似被吞重说起头「{pu['text'][:40]}」→ 接「…{kept[:16]}」（「{wtxt}」跨 {sb - sa:.1f}s 静音后拖 {st['after_v']:.2f}s）"}
+        add_flag(it, "U6", f"「{wtxt}」跨 {sb - sa:.1f}s 静音后有 {st['after_v']:.2f}s 语音（疑似 Whisper 把重说起头并进了这个字）："
+                           f"删「{pu['text'][:24]}」→ 接「…{kept[:14]}」；核对一下起止，不是重说就改成「留」")
+        out.append(it)
+        handled.add(i)
+        spans = spans_of(items + out)
+    return out, handled
+
+
 def orphan_items(units: list[dict], words: list[dict], sil: Silence | None, items: list[dict]) -> list[dict]:
     """U7 孤立短片段：≤ 6 字、没说完（不带句末标点）、后面空 ≥ 1s、没配上任何重说、也不是哪个重说留下的那遍。
     七期里这种片段大多是起头没说下去（「但名字是」「他会问,」）：≤ 5 字且空 ≥ 1.5s 的默认删，其余写成「留」的行给人定。"""
@@ -639,8 +762,24 @@ def filler_items(units: list[dict], words: list[dict], sil: Silence | None) -> l
 
 
 # ---------------------------------------------------------------- 停顿
+def has_word_in_island(words: list[dict], mids: list[float], pb: float, a: float, b: float) -> bool:
+    """短响区间 [pb, a] 里有没有字：
+    1. 有词的中点落在 [pb, a] 内；或
+    2. 有词的时间范围跨过整个 [pb, a] 且在右侧静音终点 b 之后剩余不足 BURST_WORD_TAIL（说明该短响就是这个字本身，
+       而不是下一个字前面夹着的咂嘴/吸气——后者在 b 之后有完整字长）。"""
+    if bisect_left(mids, pb) < bisect_right(mids, a):
+        return True
+    for w in words:
+        if w["start"] > pb + 0.02:
+            break
+        if w["end"] >= a - 0.02 and w["end"] - b < BURST_WORD_TAIL:
+            return True
+    return False
+
+
 def bridged_runs(sil: Silence, words: list[dict]) -> list[tuple[float, float, int, float]]:
-    """静音段；两段中间只夹一下 ≤ BURST_MAX 的短响（没有字落在里面）且至少一边 ≥ BURST_SIDE 时并成一段。
+    """静音段；两段中间只夹一下 ≤ BURST_MAX 的短响（没有字落在里面）且前面已有 ≥ BURST_SIDE 静音时并成一段。
+    要求前面已静音 ≥ BURST_SIDE，避免把清辅音（爆破/送气/擦音）50–150ms 成阻间隙后面的韵母误当短响并进停顿。
     返回 (起, 止, 并掉的短响数, 最后一段静音的起点)：最后一下短响到这里为止。"""
     mids = sorted(word_mid(w) for w in words)
     out: list[tuple[float, float, int, float]] = []
@@ -648,8 +787,7 @@ def bridged_runs(sil: Silence, words: list[dict]) -> list[tuple[float, float, in
         if out:
             pa, pb, n, _ = out[-1]
             island = a - pb
-            has_word = bisect_left(mids, pb) < bisect_right(mids, a)
-            if island <= BURST_MAX and (pb - pa >= BURST_SIDE or b - a >= BURST_SIDE) and not has_word:
+            if island <= BURST_MAX and pb - pa >= BURST_SIDE and not has_word_in_island(words, mids, pb, a, b):
                 out[-1] = (pa, b, n + 1, a)
                 continue
         out.append((a, b, 0, a))
@@ -840,10 +978,13 @@ def inner_cut_rows(items: list[dict], words: list[dict]) -> list[int]:
     return rows
 
 
-def standalone_uncertain(words: list[dict], spans: list[tuple[float, float]]) -> list[dict]:
+def standalone_uncertain(words: list[dict], spans: list[tuple[float, float]],
+                         skip_idx: set[int] = frozenset()) -> list[dict]:
     """没有对应剪点、只是提醒去听的：U6 单字拖长（可能吞了重复或停顿）。"""
     out = []
-    for w in words:
+    for i, w in enumerate(words):
+        if i in skip_idx:
+            continue
         t = norm(w["word"])
         if CJK_RE.match(t) and w["end"] - w["start"] > LONG_CHAR and not inside(word_mid(w), spans):
             out.append({"code": "U6", "start": w["start"], "end": w["end"],
@@ -858,11 +999,14 @@ def propose(words: list[dict], *, sil: Silence | None = None, duration: float, s
     extras: dict = {"uncertain": [], "inner_cuts": [], "warnings": []}
     if not words:
         return [], extras
+    words, stretched = repair_words_with_silence(words, sil)
     units = units_of(words, sil)
     items = retake_items(units, words, sil, window, similarity)
     items += aside_items(units, words, sil)
     items += meta_items(units, words, sil)
     items += filler_items(units, words, sil)
+    sw_items, handled_u6 = swallowed_retake_items(stretched, units, words, sil, items)
+    items += sw_items
     items += orphan_items(units, words, sil, items)
     spans = spans_of(items)
     items += edge_items(words, spans, sil, duration)
@@ -876,7 +1020,7 @@ def propose(words: list[dict], *, sil: Silence | None = None, duration: float, s
     extras["inner_cuts"] = inner_cut_rows(items, words)
     unc = [{"code": code, "start": it["start"], "end": it["end"], "row": it["n"], "text": text}
            for it in items for code, text in it.get("unc", [])]
-    unc += standalone_uncertain(words, spans_of(items))
+    unc += standalone_uncertain(words, spans_of(items), handled_u6)
     unc.sort(key=lambda u: (u["start"], u["code"]))
     extras["uncertain"] = unc
     return items, extras

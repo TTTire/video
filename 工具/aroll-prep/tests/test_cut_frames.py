@@ -82,6 +82,34 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(len(keeps), 1)
         self.assertTrue(on_grid(keeps[0]["dst_end"]))
 
+    def test_retime_words_boundary_float_epsilon_no_stopiteration(self):
+        """14 期实测回归：词中点落在保留段整帧边界且带约 1e-14 浮点误差时，retime_words 不报 StopIteration 且正确裁边。"""
+        keeps = [
+            {"src_start": 0.0, "src_end": 3912 / FPS, "dst_start": 0.0, "dst_end": 3912 / FPS},
+            {"src_start": 4032 / FPS, "src_end": 4200 / FPS, "dst_start": 3912 / FPS, "dst_end": 4080 / FPS},
+        ]
+        # (134.26 + 134.54) / 2 == 134.39999999999998，比 4032/30 == 134.4 小 2.84e-14
+        w_start_edge = {"word": "这", "start": 134.26, "end": 134.54, "prob": 0.96}
+        self.assertLess((w_start_edge["start"] + w_start_edge["end"]) / 2, keeps[1]["src_start"])
+        # 右边界 +2.84e-14 误差
+        w_end_edge = {"word": "末", "start": 139.86, "end": 140.14000000000004, "prob": 1.0}
+        self.assertGreater((w_end_edge["start"] + w_end_edge["end"]) / 2, keeps[1]["src_end"])
+        # 两端都跨出保留段、中点在保留段内
+        w_both = {"word": "跨", "start": 133.0, "end": 141.0, "prob": 1.0}
+        data = {"media": "src.mp4", "segments": [{"id": 0, "start": 133.0, "end": 141.0, "text": "这末跨",
+                                                  "words": [w_start_edge, w_end_edge, w_both]}]}
+        retimed = cut.retime_words(data, keeps)
+        ws = retimed["segments"][0]["words"]
+        self.assertEqual([w["word"] for w in ws], ["这", "末", "跨"])
+        self.assertEqual(ws[0]["start"], round(keeps[1]["dst_start"], 3))
+        self.assertEqual(ws[0]["end"], round(keeps[1]["dst_start"] + 0.14, 3))
+        self.assertEqual(ws[1]["start"], round(keeps[1]["dst_end"] - 0.14, 3))
+        self.assertEqual(ws[1]["end"], round(keeps[1]["dst_end"], 3))
+        self.assertEqual(ws[2]["start"], round(keeps[1]["dst_start"], 3))
+        self.assertEqual(ws[2]["end"], round(keeps[1]["dst_end"], 3))
+        # 容差内略小于 0 的源时间映射不产生负值
+        self.assertEqual(cut.remap(-1e-14, keeps), 0.0)
+
 
 def ff(*args) -> None:
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *map(str, args)], check=True)

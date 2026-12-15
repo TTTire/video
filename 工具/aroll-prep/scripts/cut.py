@@ -167,11 +167,23 @@ def render(src: Path, keeps: list[dict], out: Path, height: int, fps: int, enc: 
 
 
 # ---------------------------------------------------------------- 字幕重定时
-def remap(t: float, keeps: list[dict]) -> float | None:
+REMAP_TOL = 1e-6
+
+
+def find_keep(t: float, keeps: list[dict], tol: float = REMAP_TOL) -> dict | None:
+    """找到覆盖源时间 t 的保留段（统一容差，避免整帧边界 1e-14 浮点误差漏判）。"""
     for k in keeps:
-        if k["src_start"] - 1e-6 <= t <= k["src_end"] + 1e-6:
-            return k["dst_start"] + (t - k["src_start"])
+        if k["src_start"] - tol <= t <= k["src_end"] + tol:
+            return k
     return None
+
+
+def remap(t: float, keeps: list[dict]) -> float | None:
+    k = find_keep(t, keeps)
+    if k is None:
+        return None
+    clamped = min(max(t, k["src_start"]), k["src_end"])
+    return k["dst_start"] + (clamped - k["src_start"])
 
 
 UNSURE_RE = re.compile(r"^(- U\d+ )([\d:.]+)（(.*?)(?:，粗剪 [^）]*)?）：")
@@ -212,16 +224,16 @@ def retime_words(data: dict, keeps: list[dict]) -> dict:
         words = []
         for w in s["words"]:
             mid = (w["start"] + w["end"]) / 2
-            m = remap(mid, keeps)
-            if m is None:
+            k = find_keep(mid, keeps)
+            if k is None:
                 continue
             ns = remap(w["start"], keeps)
             ne = remap(w["end"], keeps)
-            # 跨边界的词：被删掉的那半截裁掉
+            # 跨边界的词：被删掉的那半截裁掉（直接复用 mid 命中的保留段 k，避免二次无容差查找报 StopIteration）
             if ns is None:
-                ns = next(k["dst_start"] for k in keeps if k["src_start"] <= mid <= k["src_end"])
+                ns = k["dst_start"]
             if ne is None:
-                ne = next(k["dst_end"] for k in keeps if k["src_start"] <= mid <= k["src_end"])
+                ne = k["dst_end"]
             words.append({**w, "start": round(ns, 3), "end": round(max(ne, ns + 0.01), 3)})
         if not words:
             continue
